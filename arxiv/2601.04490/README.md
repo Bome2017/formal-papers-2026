@@ -59,7 +59,7 @@ Every compiled mathematical result of `arXiv:2601.04490v2` is true and formalize
 
 ## Formalization Notes
 
-All compiled mathematical statements in `esson_born.tex` (`arXiv:2601.04490v2`) are formalized faithfully under their exact stated hypotheses with **no** unrepairable discrepancies against the staged manuscript.
+All compiled mathematical statements in `esson_born.tex` (`arXiv:2601.04490v2`) are formalized faithfully under their exact stated hypotheses with **no** unrepairable discrepancies against the source manuscript.
 
 **Notes on revision history and retained Appendix A verification modules:**
 - The staged source `esson_born.tex` (`arXiv:2601.04490v2`) withdraws the earlier January 2026 $O(n^{-1/2})$ convergence-rate and core/tail truncation claims and replaces them with the empty-region proposition (Proposition 2.1), the Katz--Petrov / Bikelis upper bound (Theorem 3.1), the characteristic-function expansion (Lemmas 3.3 and 3.4), the general impossibility theorem (Theorem 3.5), and the exact rate corollary (Corollary 3.6).

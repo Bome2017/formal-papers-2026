@@ -19,7 +19,7 @@ operator", arXiv:2601.09392 (v3), https://arxiv.org/abs/2601.09392. Original pap
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
-See Papers/arxiv_2601_09392/README.md.
+See README.md.
 -/
 
 public import PaperLib.Analysis.Fredholm.ToeplitzIndex

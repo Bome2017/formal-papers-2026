@@ -4,7 +4,7 @@ module
    Adapted from S. Shahsavand, M. Abolghasemi (https://arxiv.org/abs/2609.28803); copyright (c)
    2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2609.28803/README.md.
+   README.md.
 -/
 
 /-
@@ -16,7 +16,7 @@ Original paper copyright (c) 2026 S. Shahsavand and M. Abolghasemi, licensed und
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See Papers/arxiv-2609.28803/README.md.
+no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.Dual

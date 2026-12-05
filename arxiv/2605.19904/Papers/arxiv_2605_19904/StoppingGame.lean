@@ -3,7 +3,7 @@ module
    Adapted from Jia Huang (https://arxiv.org/abs/2605.19904); copyright (c) 2026 the author(s),
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2605_19904/README.md. -/
+   README.md. -/
 public import PaperLib.Combinatorics.Words.Bifix
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Moments.MGFAnalytic

@@ -3,7 +3,7 @@ module
    Adapted from Sachin Bhalekar (https://arxiv.org/abs/2605.22019); copyright (c) 2026 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2605_22019/README.md. -/
+   README.md. -/
 public import Papers.arxiv_2605_22019.PantographEquation
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic

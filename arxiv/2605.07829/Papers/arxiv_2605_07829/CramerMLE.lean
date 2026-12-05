@@ -7,7 +7,7 @@ module
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See Papers/arxiv_2605_07829/README.md. -/
+   endorsement by the original authors is implied. See README.md. -/
 public import PaperLib.Statistics.Asymptotic.UniformSLLN
 public import Papers.arxiv_2605_07829.Defs
 public import TauCeti.Analysis.Matrix.EuclideanLin

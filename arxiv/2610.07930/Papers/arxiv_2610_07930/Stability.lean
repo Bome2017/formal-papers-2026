@@ -9,7 +9,7 @@ arXiv:2610.07930v1 (v1), https://arxiv.org/abs/2610.07930v1. Original paper copy
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See
-Papers/arxiv_2610_07930/README.md. -/
+README.md. -/
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn

@@ -7,7 +7,7 @@ https://arxiv.org/abs/2606.23096. Original paper copyright (c) 2026 the author(s
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2606_23096/README.md. -/
+README.md. -/
 
 public import PaperLib.InformationTheory.KullbackLeibler.Gaussian
 public import Papers.arxiv_2606_23096.Defs

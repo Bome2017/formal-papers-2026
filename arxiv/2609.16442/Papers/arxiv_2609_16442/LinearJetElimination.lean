@@ -19,7 +19,7 @@ alpha-Models", arXiv:2609.16442 (v1), https://arxiv.org/abs/2609.16442v1. Origin
 provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2609_16442/README.md.
+README.md.
 -/
 
 public import PaperLib.RingTheory.Derivation.Autoreduced

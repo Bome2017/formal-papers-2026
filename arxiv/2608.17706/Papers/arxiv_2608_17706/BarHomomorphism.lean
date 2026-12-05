@@ -9,7 +9,7 @@ and Guodong Zhou, licensed under Creative Commons Attribution 4.0 International
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in
 Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2608_17706/README.md. -/
+README.md. -/
 
 public import PaperLib.RingTheory.HochschildCohomology.Cohomology
 public import Mathlib.Data.Finset.NatAntidiagonal

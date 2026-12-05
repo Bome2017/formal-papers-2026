@@ -8,7 +8,7 @@ https://arxiv.org/abs/2603.11002. Original paper copyright (c) 2026 the author(s
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv-2603.11002/README.md.
+README.md.
 -/
 
 public import PaperLib.Analysis.ODE.LocalStability

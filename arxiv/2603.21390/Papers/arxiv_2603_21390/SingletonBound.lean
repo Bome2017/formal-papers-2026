@@ -9,7 +9,7 @@ arXiv:2603.21390, https://arxiv.org/abs/2603.21390. Original paper copyright
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See
-Papers/arxiv_2603_21390/README.md. -/
+README.md. -/
 
 public import PaperLib.LinearAlgebra.FiniteDimensional.SubspaceCount
 public import Papers.arxiv_2603_21390.AtomicCount

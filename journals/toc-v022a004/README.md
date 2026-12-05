@@ -57,8 +57,8 @@ It also establishes a polynomial-size simulation of $\mathrm{Res\text{-}Lin}$ in
 ## Source & Attribution
 
 - **Title**: *A Lower Bound for Polynomial Calculus with Extension Rule*
-- **Author(s)**: Yaroslav Alekseev ®
-- **Copyright**: Copyright © Yaroslav Alekseev ® (retained under CC BY 3.0).
+- **Author(s)**: Yaroslav Alekseev
+- **Copyright**: Copyright © Yaroslav Alekseev (retained under CC BY 3.0).
 - **Source**: `toc-v022a004`; DOI: https://doi.org/10.4086/toc.2026.v022a004; Theory of Computing
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) (https://creativecommons.org/licenses/by/3.0/, legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Sections 5–6 of CC BY 3.0; see https://creativecommons.org/licenses/by/3.0/legalcode).

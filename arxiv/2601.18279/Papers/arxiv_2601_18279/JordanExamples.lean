@@ -9,7 +9,7 @@ Original paper copyright (c) 2026 Jiale Tang and Bin Zhu, licensed under CC BY 4
 https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors or copyright holders is implied.
-See Papers/arxiv_2601_18279/README.md.
+See README.md.
 -/
 
 public import PaperLib.Analysis.Matrix.Keldysh

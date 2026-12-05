@@ -15,8 +15,8 @@ None.
 ## Source & Attribution
 
 - **Title**: *A note on two functional inequalities*
-- **Author(s)**: W{\l}odzimierz Fechner
-- **Copyright**: Copyright © 2026 W{\l}odzimierz Fechner (retained under CC BY 4.0).
+- **Author(s)**: Włodzimierz Fechner
+- **Copyright**: Copyright © 2026 Włodzimierz Fechner (retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2611.11403 (`arXiv:2611.11403v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

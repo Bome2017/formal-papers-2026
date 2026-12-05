@@ -3,8 +3,8 @@
 ## Source & Attribution
 
 - **Title**: *On the $\Delta$-primitive squares conjecture*
-- **Author(s)**: Franco Golfieri and Victor N. Schv\"ollner
-- **Copyright**: Copyright © 2026 Franco Golfieri and Victor N. Schv\"ollner (retained under CC BY 4.0).
+- **Author(s)**: Franco Golfieri and Victor N. Schvöllner
+- **Copyright**: Copyright © 2026 Franco Golfieri and Victor N. Schvöllner (retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2611.11574 (`arXiv:2611.11574v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

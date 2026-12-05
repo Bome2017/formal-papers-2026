@@ -6,7 +6,7 @@ module
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv_2603_08280/README.md.
+   README.md.
 -/
 public import Papers.arxiv_2603_08280.Pgl21Embedding
 public import Mathlib.Algebra.Polynomial.Basic

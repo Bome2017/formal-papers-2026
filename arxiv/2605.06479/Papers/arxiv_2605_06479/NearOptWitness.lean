@@ -7,7 +7,7 @@ copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proof translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv-2605.06479/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2605_06479.NearOptimality
 public import TauCeti.Probability.Distributions.Uniform.Basic

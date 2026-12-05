@@ -3,7 +3,7 @@ module
    Adapted from Navot Israeli, Vitaly Shaferman, Oded Golan (https://arxiv.org/abs/2606.13012v1);
    copyright (c) 2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2606_13012/README.md. -/
+   README.md. -/
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Navot Israeli, Vitaly Shaferman, and Oded Golan,

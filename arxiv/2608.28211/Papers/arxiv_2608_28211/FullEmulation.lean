@@ -3,7 +3,7 @@ module
    Adapted from S. Bardyla, L. Elliott, Y. Péresse (https://arxiv.org/abs/2608.28211); copyright
    (c) 2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2608_28211/README.md. -/
+   README.md. -/
 /-
 Source paper attribution (adapted work):
 Adapted from S. Bardyla, L. Elliott, and Y. Péresse, "Maximal subgroups of homeomorphism groups",

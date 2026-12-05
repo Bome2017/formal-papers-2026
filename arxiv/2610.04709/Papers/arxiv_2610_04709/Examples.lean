@@ -6,7 +6,7 @@ https://arxiv.org/abs/2610.04709. Original paper copyright (c) 2026 Valeriya Kir
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv_2610_04709/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2610_04709.UpperTriangular
 public import Mathlib.Algebra.CharP.Basic

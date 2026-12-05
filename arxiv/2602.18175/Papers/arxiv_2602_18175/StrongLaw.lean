@@ -7,7 +7,7 @@ spaces", arXiv:2602.18175 (v1), https://arxiv.org/abs/2602.18175v1. Original pap
 2026 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2602_18175/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_18175.GaussianModel

@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: David Fern\'andez-Duque, "Dynamic
-   Topological Completeness for $\mathbb R^2$", arXiv:2611.12499,
-   https://arxiv.org/abs/2611.12499v1. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: David Fernández-Duque, "Dynamic Topological
+   Completeness for $\mathbb R^2$", arXiv:2611.12499, https://arxiv.org/abs/2611.12499v1. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2611_12499.TreeEmbeddings

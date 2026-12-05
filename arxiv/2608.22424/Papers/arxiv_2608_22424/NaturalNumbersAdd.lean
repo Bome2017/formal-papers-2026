@@ -6,7 +6,7 @@ https://arxiv.org/abs/2608.22424. Original paper copyright (c) 2026 the authors,
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
-is implied. See Papers/arxiv_2608_22424/README.md. -/
+is implied. See README.md. -/
 
 public import Mathlib.Order.Sublattice
 public import Papers.arxiv_2608_22424.FryingPan

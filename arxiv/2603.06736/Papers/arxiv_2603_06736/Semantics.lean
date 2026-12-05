@@ -7,7 +7,7 @@ Original paper copyright (c) 2026 Joaquim Reizi Higuchi, licensed under CC BY 4.
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv_2603_06736/README.md. -/
+README.md. -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic

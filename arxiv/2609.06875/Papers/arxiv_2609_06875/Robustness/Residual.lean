@@ -11,7 +11,7 @@ International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
 (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 Provided without warranties (see Section 5 of CC BY 4.0, Disclaimer of Warranties).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See Papers/arxiv_2609_06875/README.md.
+no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2609_06875.Reduction

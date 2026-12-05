@@ -4,7 +4,7 @@ module
    Adapted from Jeongbin Jo (https://arxiv.org/abs/2605.17996v1); copyright (c) 2026 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2605_17996/README.md.
+   README.md.
 -/
 
 /-
@@ -16,7 +16,7 @@ Original paper copyright (c) 2026 Jeongbin Jo, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original author is implied. See Papers/arxiv_2605_17996/README.md.
+no endorsement by the original author is implied. See README.md.
 -/
 
 public import PaperLib.NumericalAnalysis.FiniteDifference.DirichletLaplacian

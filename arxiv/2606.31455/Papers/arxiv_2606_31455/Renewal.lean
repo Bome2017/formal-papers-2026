@@ -7,7 +7,7 @@ paper copyright (c) 2026 Leonidas Kordalis and Samis Trevezas, licensed under CC
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv-2606.31455/README.md. -/
+README.md. -/
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Independence.InfinitePi

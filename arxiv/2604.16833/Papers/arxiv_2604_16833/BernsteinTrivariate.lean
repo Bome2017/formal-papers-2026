@@ -10,7 +10,7 @@ Original paper copyright (c) 2026 Vasudevarao Allu and Shobhit Kumar, licensed u
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2604_16833/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2604_16833.BernsteinBivariate

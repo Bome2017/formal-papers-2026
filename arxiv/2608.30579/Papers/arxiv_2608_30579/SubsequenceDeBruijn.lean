@@ -9,7 +9,7 @@ Original paper copyright (c) 2026 Tong Ye, Liu-Quan Yao, Shuai Yuan, Guanghui Wa
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by or affiliation with the original
-authors or copyright holders is implied. See Papers/arxiv-2608.30579/README.md.
+authors or copyright holders is implied. See README.md.
 -/
 
 public import Papers.arxiv_2608_30579.ConditionalFisherConvergence

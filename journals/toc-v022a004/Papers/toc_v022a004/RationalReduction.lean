@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Yaroslav Alekseev ®, "A Lower Bound for
+   Adapted (AI-generated Lean 4 formalization) from: Yaroslav Alekseev, "A Lower Bound for
    Polynomial Calculus with Extension Rule", toc-v022a004, DOI:
-   https://doi.org/10.4086/toc.2026.v022a004. Original paper copyright (c) the author(s),
-   licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/3.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   https://doi.org/10.4086/toc.2026.v022a004. Original paper copyright (c) the author(s), licensed
+   under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real

@@ -11,7 +11,7 @@ Original paper copyright (c) 2026 V. E. Piperigou & M.G. Vamvakari, licensed und
 https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements, definitions, and proofs translated and formalized in
 Lean 4; no endorsement by or affiliation with the original authors is implied.
-See Papers/arxiv-2606.13163/README.md.
+See README.md.
 -/
 
 public import Papers.arxiv_2606_13163.ChainTrials

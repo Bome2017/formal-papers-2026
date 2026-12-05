@@ -13,7 +13,7 @@ permutation of $\{1, 2\} \cup \{m \ge 1 : \omega(m) \ge 2\}$.
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-*(Note: No explicit `vN` version suffix is recorded in the staged arXiv metadata for `arXiv:2609.18054`; the staged manuscript is dated September 12, 2026 with publication date `2026-11-02`.)*
+*(Note: No explicit `vN` version suffix is recorded in the arXiv metadata for `arXiv:2609.18054`; the source manuscript is dated September 12, 2026 with publication date `2026-11-02`.)*
 
 ## Scope
 

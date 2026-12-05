@@ -10,7 +10,7 @@ module
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See
-   Papers/arxiv_2601_16576/README.md. -/
+   README.md. -/
 
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs

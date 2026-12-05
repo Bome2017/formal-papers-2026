@@ -4,7 +4,7 @@ module
    Adapted from Masashi Aiki, Mitsuo Higaki (https://arxiv.org/abs/2604.15655); copyright (c)
    2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2604_15655/README.md.
+   README.md.
 -/
 
 /-

@@ -10,7 +10,7 @@ author(s), licensed under CC BY 4.0
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See
-Papers/arxiv_2610_05558/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2610_05558.Setup
 

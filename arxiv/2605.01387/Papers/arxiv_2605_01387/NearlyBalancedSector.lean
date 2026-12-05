@@ -1,14 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ma\l{}gorzata Nowak-K\k{e}pczyk, "Stack
+   Adapted (AI-generated Lean 4 formalization) from: Małgorzata Nowak-Kępczyk, "Stack
    Constructions and Equality Cases for Laffey's Bound for Maximal Commutative Matrix Algebras",
    arXiv:2605.01387 (v4), https://arxiv.org/abs/2605.01387v4. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4 (licensed
-   under Apache-2.0); no endorsement by the original authors is implied. See
-   Papers/arxiv_2605_01387/README.md.
+   under Apache-2.0); no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2605_01387.NearlyBalancedSeeds

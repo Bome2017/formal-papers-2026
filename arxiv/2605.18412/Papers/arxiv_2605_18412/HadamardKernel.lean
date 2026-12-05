@@ -7,7 +7,7 @@ https://arxiv.org/abs/2605.18412. Dedicated to the public domain under Creative 
 Universal (https://creativecommons.org/publicdomain/zero/1.0/; legalcode:
 https://creativecommons.org/publicdomain/zero/1.0/legalcode), provided without warranties
 (CC0 1.0 Section 4(b)). Modifications: AI-generated Lean 4 formalization adapted from the source
-preprint; no endorsement by the original authors is implied. See Papers/arxiv-2605.18412/README.md.
+preprint; no endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Analysis.Prestarlike.Basic

@@ -8,7 +8,7 @@ module
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
    and proofs translated and formalized in Lean 4; no endorsement by the original authors is
-   implied. See Papers/arxiv-2609.17472/README.md. -/
+   implied. See README.md. -/
 
 public import Papers.arxiv_2609_17472.SincQuadrature
 import Mathlib.Analysis.MeanInequalitiesPow

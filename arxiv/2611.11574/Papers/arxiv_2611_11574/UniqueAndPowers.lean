@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Franco Golfieri and Victor N. Schv\"ollner,
-   "On the $\Delta$-primitive squares conjecture", arXiv:2611.11574 (v1),
+   Adapted (AI-generated Lean 4 formalization) from: Franco Golfieri and Victor N. Schvöllner, "On
+   the $\Delta$-primitive squares conjecture", arXiv:2611.11574 (v1),
    https://arxiv.org/abs/2611.11574. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

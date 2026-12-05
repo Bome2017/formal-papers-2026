@@ -8,7 +8,7 @@ module
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv-2607.06439/README.md.
+   README.md.
 -/
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs

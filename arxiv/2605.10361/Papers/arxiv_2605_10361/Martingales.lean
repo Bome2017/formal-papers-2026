@@ -3,7 +3,7 @@ module
    Adapted from David Beck-Tiefenbach et al. (https://arxiv.org/abs/2605.10361v1); copyright (c)
    2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2605.10361/README.md. -/
+   README.md. -/
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.Probability.Process.Stopping

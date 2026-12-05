@@ -8,7 +8,7 @@ Systems", arXiv:2605.06391, https://arxiv.org/abs/2605.06391. Original paper cop
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-original authors is implied. See Papers/arxiv_2605_06391/README.md.
+original authors is implied. See README.md.
 -/
 public import PaperLib.Optimization.Control.CovarianceSteering.BuresConvexity
 public import PaperLib.Optimization.Control.CovarianceSteering.FeedbackLMI

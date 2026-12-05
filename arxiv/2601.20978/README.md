@@ -12,7 +12,7 @@ Advection Equations with a Focus on Discontinuous Solutions* (`arXiv:2601.20978v
 - **Authors**: Omid Khosravi, Mehdi Tatari (Department of Mathematical Sciences, Isfahan University
   of Technology)
 - **Source**: <https://arxiv.org/abs/2601.20978> (`arXiv:2601.20978v2`, submitted `2026-09-06`,
-  updated `2026-09-09`; staged manuscript `PINNs_en.tex`)
+  updated `2026-09-09`; source manuscript `PINNs_en.tex`)
 - **Copyright**: Copyright © 2026 Omid Khosravi and Mehdi Tatari (retained by the authors under the
   terms of the license).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),

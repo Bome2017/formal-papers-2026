@@ -8,7 +8,7 @@ https://arxiv.org/abs/2606.17759v1. Original paper copyright (c) 2026 Syver Døv
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-original author is implied. See Papers/arxiv_2606_17759/README.md.
+original author is implied. See README.md.
 -/
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Basic.Real.Basic

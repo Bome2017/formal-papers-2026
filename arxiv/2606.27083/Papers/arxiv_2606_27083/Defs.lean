@@ -9,7 +9,7 @@ module
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section
    5 of CC BY 4.0). Modifications: mathematical statements and proofs translated and formalized
    in Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv_2606_27083/README.md.
+   README.md.
 -/
 
 public import PaperLib.Analysis.SpecialFunctions.DiscreteBessel.Defs

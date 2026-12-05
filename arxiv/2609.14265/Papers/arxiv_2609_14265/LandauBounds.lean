@@ -3,7 +3,7 @@ module
    Adapted from Nathan Myles Nichols (https://arxiv.org/abs/2609.14265); copyright (c) 2026 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2609_14265/README.md. -/
+   README.md. -/
 public import PaperLib.NumberTheory.SelbergDelange.SatheSelberg
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics

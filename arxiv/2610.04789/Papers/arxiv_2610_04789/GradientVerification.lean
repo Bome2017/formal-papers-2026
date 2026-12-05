@@ -10,7 +10,7 @@ module
    Adapted from Solmaz Kia (https://arxiv.org/abs/2610.04789v1); copyright (c) 2026 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2610_04789/README.md.
+   README.md.
 -/
 
 public import PaperLib.Analysis.Calculus.CubicTaylor

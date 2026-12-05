@@ -7,7 +7,7 @@ Packet Error Rate over Nakagami-$m$ Fading via a Logistic--Lerch Approximation",
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv_2608_21564/README.md. -/
+README.md. -/
 
 public import PaperLib.Analysis.SpecialFunctions.LerchTranscendent
 public import Papers.arxiv_2608_21564.Defs

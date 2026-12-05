@@ -20,7 +20,7 @@ Original paper copyright © 2026 Xiaoquan Xu, licensed under CC BY 4.0
 (disclaimer of warranties in Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original author or licensor is implied.
-See Papers/arxiv_2606_18796/README.md.
+See README.md.
 -/
 
 public import PaperLib.Topology.DomainTopology.SmythPower

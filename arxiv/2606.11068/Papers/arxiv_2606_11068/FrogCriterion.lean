@@ -4,7 +4,7 @@ module
    Adapted from Ramírez-González J. H., Prates Machado Fabio (https://arxiv.org/abs/2606.11068);
    copyright (c) 2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2606.11068/README.md.
+   README.md.
 -/
 
 /-

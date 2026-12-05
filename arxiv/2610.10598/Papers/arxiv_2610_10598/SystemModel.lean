@@ -23,7 +23,7 @@ author(s), licensed under Creative Commons Attribution 4.0 International
 warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in
 Lean 4; no endorsement by the original authors is implied.
-See Papers/arxiv_2610_10598/README.md.
+See README.md.
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base

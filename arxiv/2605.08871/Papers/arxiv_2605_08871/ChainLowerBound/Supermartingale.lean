@@ -8,7 +8,7 @@ Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2605_08871/README.md.
+README.md.
 -/
 
 public import Papers.arxiv_2605_08871.ChainLowerBound.Instance

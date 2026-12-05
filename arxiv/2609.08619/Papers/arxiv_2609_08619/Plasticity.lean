@@ -4,7 +4,7 @@ module
    Adapted from Grace Jolly et al. (https://arxiv.org/abs/2609.08619); copyright (c) 2026 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2609_08619/README.md.
+   README.md.
 -/
 
 /-
@@ -16,7 +16,7 @@ arXiv:2609.08619 (v1), https://arxiv.org/abs/2609.08619. Original paper copyrigh
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2609_08619/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2609_08619.SpectralDefs

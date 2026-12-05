@@ -14,7 +14,7 @@ public import Papers.arxiv_2609_18373.StepSizeSharpness
 /-!
 # The Sharp Step-Size Constant for One-Call Reflection Splittings on Monotone Inclusions
 
-Lean 4 (`v4.36.0-rc2`) formalization of Yekini Shehu, *"The sharp step-size constant for one-call
+Lean 4 (`v4.36.0`) formalization of Yekini Shehu, *"The sharp step-size constant for one-call
 reflection splittings on monotone inclusions"* (`arXiv:2609.18373v1`,
 `main.tex`), proved unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `megatheorem` axioms, zero open-conjecture

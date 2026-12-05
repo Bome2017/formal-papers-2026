@@ -19,7 +19,7 @@ https://arxiv.org/abs/2603.05809v1, DOI: 10.7169/facm/251013-23-12. Original pap
 provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original author is implied. See Papers/arxiv_2603_05809/README.md.
+no endorsement by the original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2603_05809.Sequence

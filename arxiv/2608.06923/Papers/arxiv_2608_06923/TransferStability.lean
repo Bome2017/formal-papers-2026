@@ -8,7 +8,7 @@ Original paper copyright (c) 2026 Xiaojun Chen, Jian Guo, Xin Guo, and Guan Wang
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See Papers/arxiv_2608_06923/README.md. -/
+no endorsement by the original authors is implied. See README.md. -/
 
 public import PaperLib.Optimization.VariationalAnalysis.NormalCone
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap

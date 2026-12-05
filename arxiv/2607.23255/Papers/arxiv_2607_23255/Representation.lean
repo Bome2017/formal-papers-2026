@@ -6,7 +6,7 @@ https://arxiv.org/abs/2607.23255v1. Original paper copyright (c) 2026 the author
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv-2607.23255/README.md. -/
+README.md. -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2607_23255.Defs

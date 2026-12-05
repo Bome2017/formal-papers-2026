@@ -10,7 +10,7 @@ module
    Adapted from Angelika Silbernagel, Christian H. Weiß (https://arxiv.org/abs/2604.13779);
    copyright (c) 2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2604.13779/README.md.
+   README.md.
 -/
 
 public import Mathlib.Data.Matrix.Mul
