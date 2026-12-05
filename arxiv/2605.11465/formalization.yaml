@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.11465"
+  description: "Lean 4 formalization of \"Beyond Polynomials: Optimal Locally Recoverable Codes from Good Rational Functions\" (arXiv:2605.11465)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Beyond Polynomials: Optimal Locally Recoverable Codes from Good Rational Functions"
+    authors:
+      - "Hengfeng Liu"
+      - "Sihem Mesnager"
+      - "Chunming Tang"
+      - "Xuemin Zheng"
+    id: "https://arxiv.org/abs/2605.11465"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.11465"
+    source_category: "arxiv"
+    arxiv: "2605.11465"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-22"
+    updated_date: "2026-10-23"
+    venue: "arXiv cs.IT (2026)"
+    note: "source_tarball_sha256=ab6c26c64a745cae5197f5b72368eb6d08b757f0207050c73afe33fa9bcc21bd"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

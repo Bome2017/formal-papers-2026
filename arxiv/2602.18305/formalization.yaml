@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.18305"
+  description: "Lean 4 formalization of \"On A. V. Anisimov's problem for finding a polynomial algorithm checking inclusion of context-free languages in group languages\" (arXiv:2602.18305)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On A. V. Anisimov's problem for finding a polynomial algorithm checking inclusion of context-free languages in group languages"
+    authors:
+      - "Krasimir Yordzhev"
+    id: "https://arxiv.org/abs/2602.18305"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.18305"
+    source_category: "arxiv"
+    arxiv: "2602.18305"
+    arxiv_version: "v1"
+    submitted_date: "2026-02-20"
+    updated_date: "2026-02-23"
+    doi: "10.2298/FIL2412157Y"
+    venue: "Filomat, 2024, Volume 38, Issue 12, Pages: 4157-4166"
+
+classification:
+  arxiv:
+    - "cs.FL"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

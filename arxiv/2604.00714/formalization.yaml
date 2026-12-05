@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.00714"
+  description: "Lean 4 formalization of \"Characterizations of fractional operators via integral transforms\" (arXiv:2604.00714)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Characterizations of fractional operators via integral transforms"
+    authors:
+      - "Daniel Cao Labora"
+      - "Marc Jornet"
+    id: "https://arxiv.org/abs/2604.00714"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.00714"
+    source_category: "arxiv"
+    arxiv: "2604.00714"
+    arxiv_version: "v2"
+    venue: "arXiv math.CA (2026)"
+    note: "source_tarball_sha256=497ab2da0a39ef5076b8ef1ae368f5fbf8c560a917a1484c8970363c2af767e2"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor implicit conventions made explicit: nonemptiness of the subsemigroup in Lemma 1.1 (subsemigroup_closure_eq_sub) and distributional angular Fourier compatibility (h_comp_four) for iterated convolutions in Theorem 6.1 (rieszPotential_characterization); see README.md Formalization Notes."
+
+review:
+  status: "agent-reviewed"

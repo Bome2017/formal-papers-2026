@@ -1,0 +1,52 @@
+# Formalization of `arXiv:2602.14786v3`
+
+Lean 4 formalization of Achraf Badahmane, Issa Ezzagouri, and Xian-Ming Gu, *A randomized global GMRES method for linear systems with multiple right-hand sides* (arXiv metadata title: *A randomized global GMRES method for matrix equations*, `arXiv:2602.14786v3`), covering all definitions, algorithms, propositions, and theorems in Sections 1–4 of `main.tex`.
+
+## Formalization Notes
+
+Notes comparing the compiled LaTeX source (`main.tex`, `arXiv:2602.14786v3`) with the Lean 4 formalization in `Papers.arxiv_2602_14786`:
+
+### Proposition 3.3: Deterministic Subspace-Embedding Conditioning
+
+- **Source location**: `main.tex` (`arXiv:2602.14786v3`), Section 3.2 (Proposition 3.3, lines 874–913).
+- **Formalization note**:
+  - The statement of Proposition 3.3 (line 876) assumes $\Theta$ is an $(\varepsilon, \delta, K+1)$-oblivious embedding and states the deterministic inequality $\|B - A X_k^r\|_F^2 \le \frac{1+\varepsilon}{1-\varepsilon}\|B - A X_k\|_F^2$ without carrying the failure probability $\delta$ (or noting that the joint column Krylov subspace $\mathcal{W}_{k+1}(A, R_0)$ can have dimension up to $(k+1)s$ when $s > 1$). Matching the paper's proof (lines 898–912), `rglGMRES_residual_sq_le_glGMRES` (`Papers/arxiv_2602_14786/RGlGMRES.lean`) conditions directly on the deterministic $\varepsilon$-subspace embedding event `Θ.IsSubspaceEmbedding (krylovColSubspace A (B - A * X₀) (k + 1)) ε` (and `rglGMRES_residual_sq_le_glGMRES_of_matrixEmbedding` provides the equivalent matrix subspace-embedding formulation via Definition 3.2).
+
+## Source & Attribution
+
+- **Title**: *A randomized global GMRES method for linear systems with multiple right-hand sides* (arXiv metadata title: *A randomized global GMRES method for matrix equations*)
+- **Author(s)**: Achraf Badahmane, Issa Ezzagouri, Xian-Ming Gu
+- **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
+- **Source**: https://arxiv.org/abs/2602.14786 (`arXiv:2602.14786v3`); arXiv math.NA / cs.NA (2026)
+- **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Coverage
+
+- **Mathematical coverage**: All definitions, algorithms, propositions, and theorems in Sections 1–4 of `main.tex` (`arXiv:2602.14786v3`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+  - **Section 2 (Gl-GMRES)**: Frobenius inner product/norm and $F$-orthonormality, global Krylov subspaces $\mathcal{K}_k(A, V)$ and polynomial characterization (Definition 2.1, Remark 2.1), horizontal concatenation and diamond block products (Definition 2.2), constructive Modified Gram–Schmidt Gl-Arnoldi process, upper-Hessenberg block Arnoldi relations (Proposition 2.1, Eq. (2.2)), Gl-GMRES Petrov–Galerkin and minimal-residual characterizations (Eqs. (2.4)–(2.5)), and pseudoinverse iterate existence.
+  - **Section 2.2 (Gl-GMRES convergence, Theorem 2.1)**: True spectral ($2 \to 2$ operator) norm $\|Z\|_2$ (`l2OperatorNorm`, verified $\|I\|_2 = 1$) and condition number $\kappa_2(Z) = \|Z\|_2 \|Z^{-1}\|_2$ (`Matrix.l2CondNumber`), normalized weight matrix $D_\gamma$ (Eq. (2.6)), unnormalized and normalized Vandermonde residual bounds (Eq. (2.8)), the Krylov–Vandermonde quadratic form inequality, exact attainment of the discrete min-max residual polynomial problem, and the condition-number min-max spectral bound (Eq. (2.9)).
+  - **Section 3.1 (Random sketching)**: Vector and matrix $\varepsilon$-subspace embeddings (Definitions 3.1–3.2), Frobenius inner-product distortion, matrix embedding from vector embedding (Proposition 3.1), and two-sided singular value bounds for matrix subspace embeddings (Proposition 3.2, Eq. (3.4)).
+  - **Section 3.2 (RGl-Arnoldi & RGl-GMRES)**: Sketched Frobenius inner product $\langle X, Y \rangle_\Theta$ (Definition 3.3, Eq. (3.6)), constructive RGl-Arnoldi and RGl-GMRES processes (Algorithms 1–2), sketching invariants $S_r = \Theta Q_r$, block Arnoldi relations (Eq. (3.7)), $\Theta$-orthonormality, sketched least-squares reduction (Eq. (3.9)), sketched Petrov–Galerkin characterization (Definition 3.4), sketched vs. unsketched residual bound $\|B - A X_k^r\|_F^2 \le \frac{1 + \varepsilon}{1 - \varepsilon} \|B - A X_k\|_F^2$ (Proposition 3.3), and the full RGl-GMRES convergence theorem (Theorem 3.1: normalized Vandermonde bound Eq. (3.12) and $\sqrt{\Gamma_\varepsilon} \kappa_2(Z)$ min-max spectral bound Eq. (3.13)).
+  - **Section 3.3 (Vectorized equivalence, Theorem 3.2)**: Column-stacking vectorization isometry $\mathrm{vec} : \mathbb{R}^{n \times s} \simeq_{\mathrm{li}} \mathbb{R}^{ns}$, structured Kronecker sketching $\mathbf{\Theta} = I_s \otimes \Theta$, Krylov subspace intertwining, exact equivalence between RGl-GMRES and classical RGMRES solution sets, and exact equality $\mathrm{vec}(X_k^r) = \mathcal{X}_k^r$ under sketched Krylov injectivity (and automatically under nonsingularity of $A$ plus subspace embedding).
+  - **Section 4 (Lyapunov matrix equation)**: Continuous-time Lyapunov operator $\mathcal{A}(X) = A X + X A^T$, Kronecker-sum equivalence $(I_n \otimes A + A \otimes I_n)\mathrm{vec}(X) = -\mathrm{vec}(B B^T)$ (Eq. (4.2)), and equivalence of Lyapunov RGl-GMRES (Algorithm 3) with classical RGMRES on the vectorized Kronecker system.
+  - **Non-vacuity and sharpness witnesses**: Concrete $2 \times 2$ non-symmetric multi-RHS witnesses jointly satisfying all hypotheses of Gl-Arnoldi, RGl-Arnoldi, subspace embedding, Proposition 3.3, Theorem 3.1, and Theorem 3.2, plus a rank-deficient sharpness witness.
+- **Section 5 (Numerical Results)**: Section 5 reports numerical experiments and benchmark tables on lid-driven cavity Navier–Stokes discretizations, complex convection–diffusion problems, and Lyapunov equations, and contains no mathematical theorems.
+
+## Module Structure
+
+All declarations live inside `namespace Papers.arxiv_2602_14786` and are re-exported by `Papers/arxiv_2602_14786.lean`:
+
+- [`Papers/arxiv_2602_14786.lean`](Papers/arxiv_2602_14786/) — Root umbrella module exporting the entire formalization.
+- [`Papers/arxiv_2602_14786/KrylovHelpers.lean`](Papers/arxiv_2602_14786/KrylovHelpers.lean) — Sequential Modified Gram–Schmidt orthogonalization helpers (`mgsRes`, `mgsCoeff`, `mgsFinalRes`).
+- [`Papers/arxiv_2602_14786/SpectralNorm.lean`](Papers/arxiv_2602_14786/SpectralNorm.lean) — True spectral ($2 \to 2$ operator) norm `l2OperatorNorm`, spectral condition number `Matrix.l2CondNumber`, `l2OperatorNorm_one`, complexification invariance `l2OperatorNorm_map_ofReal`, and spectral-to-Frobenius submultiplicativity `frobenius_norm_mul_le_l2OperatorNorm_mul`.
+- [`Papers/arxiv_2602_14786/Defs.lean`](Papers/arxiv_2602_14786/Defs.lean) — Frobenius inner product/norm, $F$-orthonormality, global Krylov subspaces (Definition 2.1, Remark 2.1), block horizontal concatenation and diamond products (Definition 2.2), matrix subspace embeddings (Definition 3.2), and sketched Frobenius inner product (Definition 3.3).
+- [`Papers/arxiv_2602_14786/SubspaceEmbedding.lean`](Papers/arxiv_2602_14786/SubspaceEmbedding.lean) — Column-wise Frobenius decompositions, vector subspace embedding singular value bounds, Frobenius inner-product distortion, matrix subspace embedding lifting (Proposition 3.1), and matrix subspace embedding singular value bounds (Proposition 3.2).
+- [`Papers/arxiv_2602_14786/GlGMRES.lean`](Papers/arxiv_2602_14786/GlGMRES.lean) — Constructive Gl-Arnoldi iteration, block Arnoldi relations (Proposition 2.1), $F$-orthonormality and Krylov span identities, Gl-GMRES optimality and Petrov–Galerkin characterizations, and pseudoinverse iterate existence.
+- [`Papers/arxiv_2602_14786/GlGMRESConvergence.lean`](Papers/arxiv_2602_14786/GlGMRESConvergence.lean) — Vandermonde matrix, weight and normalized weight matrices $D, D_\gamma$ (Eq. (2.6)), and Bellalij–Jbilou–Sadok unnormalized and normalized Vandermonde convergence bounds for Gl-GMRES (Theorem 2.1, Eq. (2.8)).
+- [`Papers/arxiv_2602_14786/GlGMRESMinMax.lean`](Papers/arxiv_2602_14786/GlGMRESMinMax.lean) — Krylov–Vandermonde quadratic form bound, spectrum characterization, discrete min-max residual polynomial attainment, and the Gl-GMRES condition-number min-max spectral convergence bound (Theorem 2.1, Eq. (2.9)).
+- [`Papers/arxiv_2602_14786/RGlArnoldi.lean`](Papers/arxiv_2602_14786/RGlArnoldi.lean) — Constructive RGl-Arnoldi iteration (Algorithms 1–2), sketching invariants $S_r = \Theta Q_r$, block Arnoldi relations (Eq. (3.7)), $\Theta$-orthonormality and Krylov span identities, sketched residual norm reduction, sketched Petrov–Galerkin equivalence (Definition 3.4), and pseudoinverse iterate existence.
+- [`Papers/arxiv_2602_14786/RGlGMRES.lean`](Papers/arxiv_2602_14786/RGlGMRES.lean) — Column Krylov containment, RGl-GMRES vs. Gl-GMRES residual bound (Proposition 3.3), full RGl-GMRES Vandermonde and min-max spectral convergence bounds (Theorem 3.1, Eqs. (3.12)–(3.13)), and concrete $2 \times 2$ non-vacuity and sharpness witnesses.
+- [`Papers/arxiv_2602_14786/Equivalence.lean`](Papers/arxiv_2602_14786/Equivalence.lean) — Vectorization isometry `Matrix.vecEuclideanEquiv`, structured Kronecker sketching $\mathbf{\Theta} = I_s \otimes \Theta$, classical RGMRES characterization, Theorem 3.2 vectorized equivalence $\mathrm{vec}(X_k^r) = \mathcal{X}_k^r$, and concrete $2 \times 2$ equivalence witness.
+- [`Papers/arxiv_2602_14786/Lyapunov.lean`](Papers/arxiv_2602_14786/Lyapunov.lean) — Continuous-time Lyapunov operator `Matrix.sylvesterAddLinearMap`, Kronecker-sum matrix `Matrix.kroneckerSum`, vectorization equivalence `lyapunov_eq_iff_kron`, and Lyapunov RGl-GMRES equivalence (Section 4, Algorithm 3).

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.07388"
+  description: "Lean 4 formalization of \"Frequency Domain Biot--Allard Equations for Isotropic and Anisotropic Poroelastic Media: Two-field formulations and iterative splitting\" (arXiv:2609.07388)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Frequency Domain Biot--Allard Equations for Isotropic and Anisotropic Poroelastic Media: Two-field formulations and iterative splitting"
+    authors:
+      - "Morten Jakobsen"
+      - "Jakob Seierstad Stokke"
+      - "Kundan Kumar"
+      - "Florin Adrian Radu"
+    id: "https://arxiv.org/abs/2609.07388"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.07388"
+    source_category: "arxiv"
+    arxiv: "2609.07388"
+    arxiv_version: "v2"
+    venue: "arXiv math.NA (2026)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.02614"
+  description: "Lean 4 formalization of \"Ruelle--Pollicott Theory for Metastable Systems: A Unified Framework for Tipping Transitions\" (arXiv:2609.02614)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Ruelle--Pollicott Theory for Metastable Systems: A Unified Framework for Tipping Transitions"
+    authors:
+      - "Mickaël D. Chekroun"
+      - "Valerio Lucarini"
+    id: "https://arxiv.org/abs/2609.02614"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.02614"
+    source_category: "arxiv"
+    arxiv: "2609.02614"
+    arxiv_version: "v1"
+    submitted_date: "2026-09-02"
+    updated_date: "2026-10-27"
+    venue: "arXiv math-ph (2026)"
+    note: "source_tarball_sha256=4223759bcb9652bfcf534938b358ecab09ee4f8c2197a516b7ee6a56c33cac7d"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+    - "math.PR"
+    - "math.SP"
+    - "nlin.CD"
+    - "physics.ao-ph"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None; standard nondegeneracy and regularity hypotheses are made explicit (see README.md#scope--modeling-hypotheses)."
+
+review:
+  status: "agent-reviewed"

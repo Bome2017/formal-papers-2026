@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.07002"
+  description: "Lean 4 formalization of \"Adaptive auditing of AI systems with anytime-valid guarantees\" (arXiv:2605.07002)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Adaptive auditing of AI systems with anytime-valid guarantees"
+    authors:
+      - "Siyu Zhou"
+      - "Patrick Vossler"
+      - "Venkatesh Sivaraman"
+      - "Yifan Mai"
+      - "Jean Feng"
+    id: "https://arxiv.org/abs/2605.07002"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.07002"
+    source_category: "arxiv"
+    arxiv: "2605.07002"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-21"
+    updated_date: "2026-10-22"
+    note: "source_tarball_sha256=29ddf9b67a92d2b378ba836fb266e80674433477b6eaf3a028d142c349777636"
+
+classification:
+  arxiv:
+    - "cs.AI"
+    - "math.ST"
+    - "stat.ML"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

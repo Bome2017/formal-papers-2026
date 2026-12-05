@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.21077"
+  description: "Lean 4 formalization of \"Pressure beneath a periodic travelling water-wave in constant-vorticity flow over a flat bed\" (arXiv:2602.21077)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Pressure beneath a periodic travelling water-wave in constant-vorticity flow over a flat bed"
+    authors:
+      - "Adrian Constantin"
+      - "Nicolas Gindrier"
+      - "Otmar Scherzer"
+    id: "https://arxiv.org/abs/2602.21077"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.21077"
+    source_category: "arxiv"
+    arxiv: "2602.21077"
+    arxiv_version: "v3"
+    submitted_date: "2026-07-22"
+    updated_date: "2026-07-23"
+    note: "source_tarball_sha256=d1190d96b22a7668744d0691ec974fa16b8aad283fd2d49d6baac18fe9b920a9"
+
+classification:
+  arxiv:
+    - "physics.flu-dyn"
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

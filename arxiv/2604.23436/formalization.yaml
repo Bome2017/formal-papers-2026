@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.23436"
+  description: "Lean 4 formalization of \"Inference of Online Newton Methods with Nesterov's Accelerated Sketching\" (arXiv:2604.23436)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Inference of Online Newton Methods with Nesterov's Accelerated Sketching"
+    authors:
+      - "Haoxuan Wang"
+      - "Xinchen Du"
+      - "Sen Na"
+    id: "https://arxiv.org/abs/2604.23436"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.23436"
+    source_category: "arxiv"
+    arxiv: "2604.23436"
+    arxiv_version: "v1"
+    submitted_date: "2026-05-29"
+    updated_date: "2026-06-01"
+    venue: "arXiv stat.ML (2026)"
+    note: "source_tarball_sha256=812dac8d9a6eeac3be5c03a9cafc084a60ade7e2919351f25dc075c8f7cab437"
+
+classification:
+  arxiv:
+    - "stat.ML"
+    - "cs.LG"
+    - "math.OC"
+    - "stat.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

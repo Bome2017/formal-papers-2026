@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.11725"
+  description: "Lean 4 formalization of \"SLAB: Time-Lag-Aware Deep Reinforcement Learning for Flexible Job-Shop Scheduling in PPVC Module Factories\" (arXiv:2607.11725)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "SLAB: Time-Lag-Aware Deep Reinforcement Learning for Flexible Job-Shop Scheduling in PPVC Module Factories"
+    authors:
+      - "Ziheng Zhang"
+      - "Dhivya Dharshini Kannan"
+      - "Wei Zhang"
+    id: "https://arxiv.org/abs/2607.11725"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.11725"
+    source_category: "arxiv"
+    arxiv: "2607.11725"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-24"
+    updated_date: "2026-10-27"
+    note: "source_tarball_sha256=7d7213d376881d5ddf75b580aa58465ed3b038f533ec4157d1a6b7c311721a6e"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.AI"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

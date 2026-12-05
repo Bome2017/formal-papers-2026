@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.16940"
+  description: "Lean 4 formalization of \"Properties of two Chebyshev-like polynomial sequences\" (arXiv:2607.16940v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Properties of two Chebyshev-like polynomial sequences"
+    authors:
+      - "Karl Dilcher"
+      - "Seon-Hong Kim"
+      - "Kenneth B. Stolarsky"
+    id: "https://arxiv.org/abs/2607.16940v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.16940v1"
+    source_category: "arxiv"
+    arxiv: "2607.16940"
+    arxiv_version: "v1"
+    submitted_date: "2026-07-18"
+    updated_date: "2026-07-21"
+
+classification:
+  arxiv:
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

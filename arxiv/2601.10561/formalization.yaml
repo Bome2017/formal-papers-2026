@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.10561"
+  description: "Lean 4 formalization of \"(a,b)-Fibonacci-Legendre Cordial Graphs and k-Pisano-Legendre Primes\" (arXiv:2601.10561)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "(a,b)-Fibonacci-Legendre Cordial Graphs and k-Pisano-Legendre Primes"
+    authors:
+      - "J. D. Andoyo"
+    id: "https://arxiv.org/abs/2601.10561"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.10561"
+    source_category: "arxiv"
+    arxiv: "2601.10561"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-15"
+    updated_date: "2026-04-02"
+    doi: "10.62072/acm.2026.09011"
+    note: "source_tarball_sha256=3ed14e0a2f851c9be24221dc7f878f6f58c59687f0ed5e0279a9608eca9cd84d"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

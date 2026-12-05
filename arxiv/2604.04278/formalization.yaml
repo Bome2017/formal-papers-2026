@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.04278"
+  description: "Lean 4 formalization of \"Efficient estimation of relative risk, odds ratio and their logarithms for rare events\" (arXiv:2604.04278)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Efficient estimation of relative risk, odds ratio and their logarithms for rare events"
+    authors:
+      - "Luis Mendo"
+    id: "https://arxiv.org/abs/2604.04278"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.04278"
+    source_category: "arxiv"
+    arxiv: "2604.04278"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-29"
+    updated_date: "2026-10-06"
+    doi: "10.1007/s44199-026-00191-w"
+    venue: "Journal of Statistical Theory and Applications, 2026"
+    note: "source_tarball_sha256=070c29220b93d7bd4d9ee6d2196ceeee503946def1b634f034b2be23d41ae143"
+
+classification:
+  arxiv:
+    - "stat.ME"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

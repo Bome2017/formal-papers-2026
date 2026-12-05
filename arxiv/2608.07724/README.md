@@ -1,0 +1,71 @@
+# Communication-Efficient Parallel Bruhat Decomposition (`arXiv:2608.07724`)
+
+Lean 4 formalization of *Communication-efficient parallel Bruhat decomposition* by Ioanna Evtushevskaya-Konovalova and Alexander Tiskin (`arXiv:2608.07724`).
+
+All definitions, algebraic decompositions, parallel Bulk Synchronous Parallel (BSP) schedules, complexity bounds, and trade-off comparisons in `main.tex` are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), reusing canonical Mathlib matrix, rank, permutation, and asymptotic (`Asymptotics.IsBigO`) carriers.
+
+## Source & Attribution
+
+- **Title**: *Communication-efficient parallel Bruhat decomposition*
+- **Author(s)**: Ioanna Evtushevskaya-Konovalova, Alexander Tiskin
+- **Copyright**: Copyright © 2026 Ioanna Evtushevskaya-Konovalova, Alexander Tiskin (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2608.07724 (`arXiv:2608.07724`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module Overview
+
+- `Papers/arxiv_2608_07724.lean`: root re-export module for `Papers.arxiv_2608_07724`.
+- `Papers/arxiv_2608_07724/Defs.lean`: subpermutation matrices (Definition 1), Malaschonok-normalized $LEU$-decomposition (Definition 2), classical Bruhat decomposition ($A = U_1 P U_2$), the BSP model (`BSPModel`, `BSPSchedule`, sequential `append` and parallel `parSplit`), banded matrices (Definition 3), bandwidth truncation, and antidiagonal strips.
+- `Papers/arxiv_2608_07724/BSPMatMul.lean`: Section 3.2 3D BSP dense matrix multiplication ($W = O(n^3/p)$, $H = O(n^2/p^{2/3})$, $S = O(1)$) and Section 5.1 Lemmas 1 and 2 (bandwidth doubling and 3D cuboid/parallelogram + 1D halo BSP multiplication of lower-banded matrices).
+- `Papers/arxiv_2608_07724/BlockRecursive.lean`: Section 4.1 5-step rectangular block-recursive $LEU$-decomposition, unconditional existence of normalized $LEU$-decomposition for arbitrary square matrices, and existence and uniqueness of the classical Bruhat permutation for nonsingular matrices.
+- `Papers/arxiv_2608_07724/BlockCost.lean`: Section 4.2 2D DAG recurrence unfolding, exact level sums, trade-off thresholds $\alpha_{\min} = 1 / (3 - \log_2 3)$ and $\alpha_{\max} = 2 / (3(2 - \log_2 3))$, asymptotic bounds, and recursive `BSPSchedule` realization.
+- `Papers/arxiv_2608_07724/StripRecursive.lean`: Section 5.2 Lemmas 3 and 4 (banded antidiagonal strip reduction, 3-layer staircase parallel BSP schedule, and banded pivot elimination), bandwidth truncation theorem, and Section 5.3 strip-recursive algorithm for arbitrary strips and full $n \times n$ matrices.
+- `Papers/arxiv_2608_07724/StripCost.lean`: Section 5.4 binary strip recurrence analysis ($\alpha_{\min} = 1/2$, $\alpha_{\max} = 2/3$), recursive `BSPSchedule` realization, and Section 6 strict communication-synchronization trade-off dominance over the block-recursive algorithm.
+
+## Source-to-Lean Correspondence
+
+| Source Reference | Mathematical Item | Lean Declaration (`Papers.arxiv_2608_07724.*`) | Module | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| §2 Def. 1 (`main.tex:64-66`) | Subpermutation matrix | `IsSubpermutation`, `isSubpermutation_iff_exists_pequiv` | `Defs.lean` | Exact | Equivalent to `PEquiv.toMatrix` |
+| §2 Def. 2 (`main.tex:67-70`) | Normalized $LEU$-decomposition | `IsLEUDecomposition`, `IsLeftRightLEU`, `exists_isLEUDecomposition` | `Defs.lean`, `BlockRecursive.lean` | Repaired (Case 1) | Malaschonok norm on zero rows/cols of $E$; see Notes |
+| §2 (`main.tex:54-62`) | Classical Bruhat decomposition & uniqueness | `IsClassicalBruhat`, `classicalBruhat_of_lau`, `classicalBruhat_perm_unique`, `existsUnique_classicalBruhat_perm` | `Defs.lean`, `BlockRecursive.lean` | Exact | Proved over any `Field K` |
+| §3.1 (`main.tex:93-103`) | BSP cost model ($W, H, S$, total cost) | `BSPModel`, `BSPSchedule`, `BSPSchedule.totalCost_eq`, `BSPSchedule.append`, `BSPSchedule.parSplit` | `Defs.lean` | Exact | Includes sequential & parallel composition laws |
+| §3.2 (`main.tex:105-124`) | 3D BSP dense matrix multiplication | `blockMul_eq_sum`, `bspMatMulSchedule`, `bspMatMulSchedule_totalWork_le`, `bspMatMulSchedule_totalComm_le`, `bspMatMul_isBigO` | `BSPMatMul.lean` | Exact | $W = O(n^3/p)$, $H = O(n^2/p^{2/3})$, $S = O(1)$ |
+| §4.1 (`main.tex:190-285`) | 5-step block-recursive $LEU$ scheme | `blockRecursiveStep_spec`, `exists_isRectLeftRightLEU`, `exists_isLeftRightLEU`, `exists_isStrongLeftRightLEU` | `BlockRecursive.lean` | Repaired (Case 1) | Fixes $u', U_2, u''$, and factor order; see Notes |
+| §4.2 (`main.tex:287-434`) | 2D DAG recurrence & exact level sums | `blockDagRec`, `blockDagPaths`, `blockDagRec_eq_sum`, `blockWorkLevelSum`, `blockCommLevelSum`, `blockSyncTotal` | `BlockCost.lean` | Exact | Includes `blockCommRatio_bounds` ($0.89 < r_H < 0.90$) |
+| §4.2 (`main.tex:445-506`) | Block-recursive trade-off & BSP schedule | `blockAlphaMin`, `blockAlphaMax`, `blockAlphaMin_bounds`, `blockAlphaMax_bounds`, `blockRecursive_cost_tradeoff`, `blockRecursive_cost_isBigO_mid`, `blockRecursive_cost_isBigO_high`, `blockRecursiveBSPSchedule` | `BlockCost.lean` | Exact | Exact bounds + `BSPSchedule` realization |
+| §5.1 Def. 3 (`main.tex:512-518`) | Lower/upper banded matrix | `IsLowerBanded`, `IsUpperBanded`, `lowerBandTrunc`, `upperBandTrunc` | `Defs.lean` | Exact | Preserves units and triangularity |
+| §5.1 Lemma 1 (`main.tex:520-522`) | Product of bandwidth-$k$ banded matrices | `isLowerBanded_mul`, `lemma1_isLowerBanded_mul`, `lemma1_isUpperBanded_mul` | `BSPMatMul.lean` | Exact | General `k₁ + k₂` and `2 * k` |
+| §5.1 Lemma 2 (`main.tex:524-567`) | BSP multiplication of lower-banded matrices | `lowerBanded_mul_eq_sum_cuboid_procs`, `bspBandedMatMulSchedule`, `lemma2_bspBandedMatMul_cost`, `lemma2_bspBandedMatMul_isBigO` | `BSPMatMul.lean` | Exact | $W = O(m^2 n / p)$, $H = O(m^{4/3} n^{2/3} / p^{2/3})$, $S = O(1)$ |
+| §5.2 Lemma 3 (`main.tex:573-580`) | Banded strip reduction & BSP cost | `lowerBandTrunc_mul_upperBandTrunc_eq_on_strip`, `lemma3_strip_reduction_banded`, `antidiag_three_layer_blocks`, `stripReductionBSPSchedule`, `lemma3_strip_reduction_bsp_cost`, `lemma3_strip_reduction_isBigO` | `StripRecursive.lean` | Repaired proof (Case 1) | 3-layer disjoint staircase + bandwidth truncation; see Notes |
+| §5.2 Lemma 4 (`main.tex:583-596`) | Banded elimination of reduced-strip pivots | `lemma4_strip_pivot_elimination_halfOpen`, `lemma4_strip_pivot_elimination` | `StripRecursive.lean` | Repaired (Case 1) | Disjoint next strip + downward recursion; see Notes |
+| §5.3 (`main.tex:598-608`) | Strip-recursive reduction algorithm | `stripRecursiveReduce_spec`, `stripRecursive_full_LEU`, `stripRecursive_full_bruhat_of_isUnit` | `StripRecursive.lean` | Exact | Full-matrix $LEU$ & classical Bruhat with bandwidth $< m$ |
+| §5.4 (`main.tex:610-658`) | Strip-recursive recurrence, trade-off & schedule | `stripRec`, `stripRec_eq_sum`, `stripAlphaMin`, `stripAlphaMax`, `stripRecursive_cost_tradeoff`, `stripRecursive_cost_isBigO_mid`, `stripRecursive_cost_isBigO_high`, `stripRecursiveBSPSchedule` | `StripCost.lean` | Exact | $\alpha_{\min} = 1/2$, $\alpha_{\max} = 2/3$ |
+| §6 (`main.tex:659-660`) | Trade-off comparison between both algorithms | `stripSyncExp`, `blockSyncExp`, `strip_dominates_block_tradeoff` | `StripCost.lean` | Exact | Proves $> 3.8\times$ synchronization exponent improvement |
+
+## Formalization Notes
+
+During formalization of `arXiv:2608.07724`, we encountered several local algebraic, boundary, and proof slips in `main.tex`. Each main algorithm and complexity theorem remains valid under sharp repairs; below we record each genuine mathematical discrepancy together with its compiling Lean 4 counterexample (proved under standard Lean axioms) and repaired theorem.
+
+1. **Zero rows and columns in Definition 2 (`main.tex:67-70`, `arXiv:2608.07724`)**: The text equates the zero rows (respectively, columns) of $E$ with the zero rows (respectively, columns) of $A$ and states that every square matrix admits such a decomposition. For the rank-1 matrix $A = \bigl(\begin{smallmatrix}1 & 1\\ 1 & 1\end{smallmatrix}\bigr)$, $A$ has no zero rows or columns, whereas every rank-1 $2 \times 2$ subpermutation matrix $E$ necessarily has a zero row and a zero column; this is witnessed by `Papers.arxiv_2608_07724.counterexample_literal_zero_row_LEU`. Using the standard Malaschonok normalization (requiring $L$ and $U$ to agree with the identity on the columns/rows indexed by zero rows/columns of $E$, which automatically contain all zero rows/columns of $A$), existence holds unconditionally for all square matrices (`Papers.arxiv_2608_07724.exists_isLEUDecomposition`).
+
+2. **Intermediate block-recursive update formulas and factor order in Section 4.1 (`main.tex:224, 241, 256, 282`, `arXiv:2608.07724`)**:
+   - At Step 2 (`main.tex:224`), the formula $u' = -b'_{01} e_{00}^\top$ reverses the matrix product relative to $u' = -e_{00}^\top b'_{01}$, leaving nonzero entries in pivot rows of $e_{00}$ (`Papers.arxiv_2608_07724.counterexample_step2_literal_uPrime`).
+   - At Step 3 (`main.tex:241`), $U_2 = \mathrm{diag}(u^*_{01}, u^*_{10})$ swaps the diagonal blocks relative to $\mathrm{diag}(u^*_{10}, u^*_{01})$, misaligning the right factors of $b^*_{01}$ and $b^*_{10}$ (`Papers.arxiv_2608_07724.counterexample_step3_literal_U2`).
+   - At Step 4 (`main.tex:256`), $u'' = -b''_{11} p_{10}^\top$ both reverses the product (and writes $p_{01}, p_{10}$ for $e_{01}, e_{10}$) and applies $l''$ and $u''$ simultaneously against $b''_{11}$ rather than sequentially ($b^{(3)}_{11} = b''_{11} + l'' e_{01}$, $u'' = -e_{10}^\top b^{(3)}_{11}$), which double-subtracts entries lying in both a pivot column of $e_{01}$ and a pivot row of $e_{10}$ (`Papers.arxiv_2608_07724.counterexample_step4_literal_simultaneous`).
+   - In the Summary (`main.tex:282`), the accumulated product is written in reversed order $L_1 L' L_2 L'' L_3 B U_3 U'' U_2 U' U_1 = E$ rather than $L_3 L'' L_2 L' L_1 B U_1 U' U_2 U'' U_3 = E$ (`Papers.arxiv_2608_07724.counterexample_summary_literal_order`).
+   - With these four corrections, the 5-step rectangular block-recursive scheme is verified unconditionally in `Papers.arxiv_2608_07724.blockRecursiveStep_spec` and `Papers.arxiv_2608_07724.exists_isRectLeftRightLEU`.
+
+3. **Parallel block independence in the proof of Lemma 3 (`main.tex:578`, `arXiv:2608.07724`)**: The proof partitions the antidiagonal strip horizontally into $n_0$-row blocks and applies column transvections independently in parallel within each block. Because adjacent horizontal blocks share column indices, column transvections in a lower block can introduce new nonzeros into the preceding block (`Papers.arxiv_2608_07724.counterexample_lemma3_horizontal_block_interference`). The statement of Lemma 3 remains true and is proved algebraically in `Papers.arxiv_2608_07724.lemma3_strip_reduction_banded` (using `lowerBandTrunc_mul_upperBandTrunc_eq_on_strip` to bound the bandwidth by $n_0 - 1 \le n_0$) and realized in parallel via a 3-layer staircase decomposition into pairwise row- and column-disjoint $n_0 \times n_0$ blocks (`Papers.arxiv_2608_07724.antidiag_three_layer_blocks`, `Papers.arxiv_2608_07724.lemma3_strip_reduction_bsp_cost`).
+
+4. **Target strip boundary and elimination formula in Lemma 4 (`main.tex:584, 588`, `arXiv:2608.07724`)**:
+   - The statement (`main.tex:584`) writes the target strip as $A'\langle k + m, k + 2 m\rangle$, overlapping the reduced strip $A\langle k, k + m\rangle$ on antidiagonal $k + m$ (whereas Section 5.3 at `main.tex:602` uses the disjoint strip starting at $k + m + 1$). A pivot on antidiagonal $k + m$ cannot be zeroed by any nonsingular triangular factors (`Papers.arxiv_2608_07724.counterexample_lemma4_overlap`).
+   - The proof (`main.tex:588`) sets $L_{r, i} = -A_{r, j}$ directly for all pivots $(i, j)$ in the first strip; when two pivot rows $i_1 < i_2$ in the first strip interact via a nonzero entry $A_{i_2, j_1}$ outside the reduced prefix, the one-shot formula leaves a nonzero residual (`Papers.arxiv_2608_07724.counterexample_lemma4_oneshot_L`).
+   - Passing to the disjoint consecutive strip and solving the resulting unit-triangular system by downward recursion per row (and symmetrically by transpose for $U$) yields unit lower- and upper-banded factors of bandwidth $\le 2m$ preserving the reduced prefix verbatim (`Papers.arxiv_2608_07724.lemma4_strip_pivot_elimination_halfOpen`, `Papers.arxiv_2608_07724.lemma4_strip_pivot_elimination`), closing the Section 5.3 strip-recursive algorithm unconditionally (`Papers.arxiv_2608_07724.stripRecursiveReduce_spec`, `Papers.arxiv_2608_07724.stripRecursive_full_LEU`).
+
+5. **Minor display approximations and typos in Sections 4.2, 5.1, and 5.4 (`main.tex:439, 499, 534, 639, 643`, `arXiv:2608.07724`)**:
+   - `main.tex:499` displays $\alpha_{\max} \approx 1.59$, whereas the exact expression $\alpha_{\max} = \frac{2}{3(2 - \log_2 3)}$ satisfies $1.60 < \alpha_{\max} < 1.61$ (`Papers.arxiv_2608_07724.blockAlphaMax_bounds`).
+   - `main.tex:439` prints $W(n, p) = O(n^3/p^{2/3})$ while lines 417, 462, and 493 give the sharp $O(n^3/p)$ bound verified in `Papers.arxiv_2608_07724.blockRecursive_cost_tradeoff`.
+   - `main.tex:534` omits the division slash in $m^{2/3} n^{1/3} p^{1/3}$ relative to Figure 3 (`main.tex:549, 561`), and `main.tex:639, 643` omit the $2^{d-i}$ call multiplicity factor when summing bottom-up, though the resulting closed-form bounds $O(n^3/p)$ and $O(n^2/p^{2/3})$ remain exact (`Papers.arxiv_2608_07724.stripRec_eq_sum`, `Papers.arxiv_2608_07724.stripRecursive_cost_tradeoff`).

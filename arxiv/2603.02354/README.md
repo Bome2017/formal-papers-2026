@@ -1,0 +1,33 @@
+# Uniqueness in Lorentz Spaces of the 2d Navier-Stokes Equations
+
+## Source & Attribution
+
+- **Title**: *Uniqueness in Lorentz Spaces of the 2d Navier-Stokes equation*
+- **Author(s)**: Alexandru F. Radu
+- **Copyright**: Copyright © 2026 Alexandru F. Radu (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2603.02354 (`arXiv:2603.02354v2`, submitted 2026-03-02, updated 2026-03-04); arXiv math.AP (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+This repository contains a `sorry`-free Lean 4 formalization of Alexandru F. Radu's preprint *Uniqueness in Lorentz Spaces of the 2d Navier-Stokes equation* (`arXiv:2603.02354v2`), formalized on the canonical Lorentz Banach space `MeasureTheory.Lorentz` (`Lorentz2q q`), the flat torus `UnitAddTorus (Fin 2)` (`Torus2`), and the unconditional `L² × L² → L¹` / `L¹ → L²` Oseen formulation.
+
+## Formalization Notes
+
+- **Corollary 4.4 (label `cor:B`, `Uniqueness_in_Lorentz_Spaces_of_the_2d_NSE_tex_file.tex:644-668`, `arXiv:2603.02354v2`)**: The statement of Corollary 4.4 writes the stability estimate $\sup_{t\in[T_0,T_0+\delta]}\|w(t)\|_{L^2} \le \|w(T_0)\|_{L^2}/(1-\kappa)$ (equation `eq:stability-est`) before introducing the smallness condition $\kappa := C\pi m < 1$ in the final sentence (`line 667`) and in the proof (`line 748`). When $\kappa > 1$ and $\|w(T_0)\|_{L^2} > 0$, dividing by $1 - \kappa < 0$ makes the right-hand side negative while the left-hand side is positive; this is demonstrated explicitly on genuine nonzero constant mild solutions in `Papers.arxiv_2603_02354.short_time_L2_stability_counterexample` and instantiated for a genuine Oseen kernel bound constant in `Papers.arxiv_2603_02354.exists_oseenKernel_const_and_short_time_L2_stability_counterexample`. The unconditional rearranged inequality $(1 - \kappa)\sup_{t\in[T_0,T_0+\delta]}\|w(t)\|_{L^2} \le \|w(T_0)\|_{L^2}$ (`line 746`) is formalized without assuming $\kappa < 1$ in `short_time_L2_stability_rearranged_of_kernel_bound` / `short_time_L2_stability_rearranged`, and the sharp estimate `eq:stability-est` with the intended hypothesis $\kappa < 1$ (`line 748`) is formalized in `short_time_L2_stability_of_kernel_bound` / `short_time_L2_stability`.
+
+## Section-to-Module Overview
+
+| Paper Section / Result | Source Label | Lean 4 Module & Key Declarations |
+|---|---|---|
+| §2.1 Functional-analytic setup & Leray symbol | `eq:NS-torus` | [`PrelimSpaces.lean`](Papers/arxiv_2603_02354/PrelimSpaces.lean) (`Torus2`, `μT2`, `Vec2`, `Mat2`); [`PeriodicOseen.lean`](Papers/arxiv_2603_02354/PeriodicOseen.lean) (`lerayProjFourierCoeff`, `IsDistributionalDivFreeT2`); [`PeriodicFourier.lean`](Papers/arxiv_2603_02354/PeriodicFourier.lean) (`fourierCoeff_oseenConvL1T2`, `isDistributionalDivFreeT2_oseenConvL1T2`, `const_isDistributionalDivFreeT2`) |
+| §2.2 Periodic heat semigroup, mild solutions, time restart | `eq:heat-L2-Linfty`, `eq:mild-0`, `eq:mild-restart-kernel` | [`PeriodicSemigroup.lean`](Papers/arxiv_2603_02354/PeriodicSemigroup.lean) (`heatSemigroupT2`, `norm_heatSemigroupT2_le`, `heatSemigroupT2_add`, `convL1ToL2T2`, `exists_eLpNormEssSup_heatSemigroupT2_le`); [`MildSolutions.lean`](Papers/arxiv_2603_02354/MildSolutions.lean) (`IsMildNavierStokesT2`, `IsMildNavierStokesT2.restart`) |
+| §2.3 Lemma 2.1 (Periodic Oseen kernel bounds) & Young's inequality | `lem:Kper-bounds`, `eq:Kper-L1`, `eq:Kper-Linfty`, `eq:Oseen-pointwise`, `eq:Young-L1-L2` | [`PeriodicTorus.lean`](Papers/arxiv_2603_02354/PeriodicTorus.lean) (`periodize2D`, `periodicHeatKernel`); [`PeriodicKernel.lean`](Papers/arxiv_2603_02354/PeriodicKernel.lean) (`oseenKernel2D`, `exists_abs_oseenKernel2D_le`, `periodicOseenKernel`, `exists_periodicOseenKernel_bounds`); [`PeriodicOseen.lean`](Papers/arxiv_2603_02354/PeriodicOseen.lean) (`oseenConvT2`, `oseenConvL1T2`, `exists_norm_oseenConvT2_apply_le`, `integral_periodicOseenKernel_eq_zero`) |
+| §2.4 Lemma 2.2 (Lorentz embedding $L^{2,q}(\mathbb{T}^2) \hookrightarrow L^2(\mathbb{T}^2)$) | `lem:L2q-into-L2`, `eq:lorentz-monotone` | [`PrelimSpaces.lean`](Papers/arxiv_2603_02354/PrelimSpaces.lean) (`Lorentz2q`, `lorentz2qToL2`, `norm_lorentz2qToL2_le`, `continuousOn_lorentz2qToL2_comp`, `eLpNorm_two_le_const_mul_eLorentzNorm`, `memLp_two_of_memLorentz`) |
+| §2.5 Lemma 2.3 ($L^\infty \times L^2 \to L^2$ product bound & $L^2 \times L^2 \to L^1$) | `lem:Linfty-L2` | [`PrelimSpaces.lean`](Papers/arxiv_2603_02354/PrelimSpaces.lean) (`vecOuter`, `eLpNorm_two_vecOuter_le_essSup_mul`, `outerLp`, `norm_outerLp_le_essSup_mul`, `lp2ToLp1`, `outerL1`, `norm_outerL1_le`, `outerL1_sub_self`) |
+| §3 Theorem 3.1 (Main uniqueness theorem in $C([0, T), L^{2,q}(\mathbb{T}^2))$) | `main`, `eq:S`, `eq:w-duhamel2`, `eq:Volterra` | [`MildSolutions.lean`](Papers/arxiv_2603_02354/MildSolutions.lean) (`IsMildNavierStokesT2.diff_restart`, `eRestartLinftyRate`, `HasRestartVanishingSmoothing`, `norm_diff_le_volterra_of_continuousOn`); [`MainTheorem.lean`](Papers/arxiv_2603_02354/MainTheorem.lean) (`intervalIntegral_rpow_neg_half_mul_eq_pi`, `uniqueness_lorentz_2q_of_restart_smoothing`) |
+| §4.1 Definition 4.1 & Corollary 4.2 (Uniqueness in $\mathcal{X}_0([0, T))$) | `def:X0`, `eq:X0-def`, `cor:A` | [`MildSolutions.lean`](Papers/arxiv_2603_02354/MildSolutions.lean) (`restartSmoothingClass`); [`MainTheorem.lean`](Papers/arxiv_2603_02354/MainTheorem.lean) (`uniqueness_in_restartSmoothingClass`) |
+| §4.2 Corollary 4.4 (Short-time $L^2$ stability under restart smoothing) | `cor:B`, `eq:Md-small`, `eq:stability-est` | [`MainTheorem.lean`](Papers/arxiv_2603_02354/MainTheorem.lean) (`short_time_L2_stability_rearranged_of_kernel_bound`, `short_time_L2_stability_rearranged`, `short_time_L2_stability_of_kernel_bound`, `short_time_L2_stability`, `short_time_L2_stability_counterexample`, `exists_oseenKernel_const_and_short_time_L2_stability_counterexample`) |
+| Nonzero intended-domain witness | — | [`MainTheorem.lean`](Papers/arxiv_2603_02354/MainTheorem.lean) (`const_isMildNavierStokesT2_and_in_restartSmoothingClass`, `const_unit_isMildNavierStokesT2_and_in_restartSmoothingClass`) |

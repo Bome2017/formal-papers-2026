@@ -1,0 +1,615 @@
+module
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Mandeep Kumar, Brij Kishore Tyagi, "On some
+   bounds for cardinal invariants of the space of quasicontinuous functions with the topology of
+   pointwise convergence", arXiv:2610.33506, https://arxiv.org/abs/2610.33506. Original paper
+   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2610_33506.FlooredInvariants
+public import Mathlib.NumberTheory.Real.Irrational
+public import Mathlib.Topology.Instances.CantorSet
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+
+import Mathlib.Analysis.Real.Cardinality
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+import Mathlib.Topology.Order.IntermediateValue
+import TauCeti.MeasureTheory.Measure.Lebesgue.CantorSet
+
+/-!
+# Cocountable-Real Separation Counterexample and Cantor Oscillation Tightness/Pseudocharacter
+
+Formalization of Example 3.2, Example 3.6, the unlabelled Remark after Example 3.6, and
+Example 3.9 from Section 3 of Mandeep Kumar and Brij Kishore Tyagi, *On some bounds for cardinal
+invariants of the space of quasicontinuous functions with the topology of pointwise convergence*
+(`arXiv:2610.33506`).
+
+## Main declarations
+
+- `Papers.arxiv_2610_33506.CocountableReal`,
+  `Papers.arxiv_2610_33506.CocountableReal.instT2Space`,
+  `Papers.arxiv_2610_33506.CocountableReal.not_regularSpace`,
+  `Papers.arxiv_2610_33506.CocountableReal.isClosed_ratSet`,
+  `Papers.arxiv_2610_33506.CocountableReal.not_exists_isQuasicontinuous_sep`,
+  `Papers.arxiv_2610_33506.CocountableReal.exm_qcts_compact_closed_sep_fail`:
+  Example 3.2, failure of compact–closed
+  separation in a Hausdorff space.
+- `Papers.arxiv_2610_33506.isQuasicontinuous_of_cantorOsc`,
+  `Papers.arxiv_2610_33506.cantorOscMap`,
+  `Papers.arxiv_2610_33506.cantorOscZero`,
+  `Papers.arxiv_2610_33506.cantorOscSet`,
+  `Papers.arxiv_2610_33506.cantorOscZero_mem_closure_cantorOscSet`,
+  `Papers.arxiv_2610_33506.cantorOscZero_notMem_closure_of_card_lt`,
+  `Papers.arxiv_2610_33506.continuum_le_pointTight_cantorOscZero`,
+  `Papers.arxiv_2610_33506.continuum_le_tight_pointwiseQuasicontinuousMap_real`,
+  `Papers.arxiv_2610_33506.tight_pointwiseQuasicontinuousMap_real`:
+  Example 3.6 and unlabelled Remark (lines 236–238), proving
+  $t(Q_p(\mathbb{R}, \mathbb{R})) = \mathfrak{c}$.
+- `Papers.arxiv_2610_33506.continuum_le_pointPseudochar_cantorOscZero`,
+  `Papers.arxiv_2610_33506.pseudochar_pointwiseQuasicontinuousMap_real`,
+  `Papers.arxiv_2610_33506.weakLindelofNum_real_lt_pseudochar`:
+  Example 3.9, proving $\psi(Q_p(\mathbb{R}, \mathbb{R})) = \mathfrak{c} >
+  wl(\mathbb{R})$.
+
+## Source correspondence
+
+- `On_some_bounds_for_cardinal_invariants.tex`:
+  - Example 3.2 (, lines 169–175).
+  - Example 3.6 (, lines 205–234).
+  - Unlabelled Remark (lines 236–238).
+  - Example 3.9 (, lines 261–263).
+
+## Formalization Notes
+
+None.
+-/
+
+public section
+
+open Cardinal Filter Function MeasureTheory Set TopologicalSpace Topology
+open scoped Topology
+
+namespace Papers.arxiv_2610_33506
+
+/-! ### 1. Example 3.2: Failure of quasicontinuous separation in a Hausdorff space -/
+
+/-- $\mathbb{R}$ equipped with the topology having basis $\{U \setminus C \mid U \subseteq
+\mathbb{R}\text{ open},\ C \text{ countable}\}$. -/
+@[ext]
+structure CocountableReal where
+  /-- The underlying real number. -/
+  toReal : ℝ
+
+namespace CocountableReal
+
+/-- Canonical coercion from Euclidean $\mathbb{R}$ to `CocountableReal`. -/
+@[expose] def ofReal (x : ℝ) : CocountableReal := ⟨x⟩
+
+theorem ofReal_def (x : ℝ) : ofReal x = ⟨x⟩ := rfl
+
+@[simp, grind =] theorem toReal_ofReal (x : ℝ) : (ofReal x).toReal = x := rfl
+
+@[simp, grind =] theorem ofReal_toReal (x : CocountableReal) : ofReal x.toReal = x := rfl
+
+theorem toReal_injective : Function.Injective toReal := fun _ _ h ↦ CocountableReal.ext h
+
+theorem ofReal_injective : Function.Injective ofReal := fun _ _ h ↦ congrArg toReal h
+
+/-- The topological basis $\mathcal{B} = \{U \setminus C \mid U \subseteq \mathbb{R}\text{ open},
+\ C \text{ countable}\}$ on `CocountableReal`. -/
+@[expose] def basis : Set (Set CocountableReal) :=
+  {B : Set CocountableReal | ∃ (U C : Set ℝ), IsOpen U ∧ C.Countable ∧ B = toReal ⁻¹' (U \ C)}
+
+theorem basis_def :
+    basis = {B : Set CocountableReal |
+      ∃ (U C : Set ℝ), IsOpen U ∧ C.Countable ∧ B = toReal ⁻¹' (U \ C)} := rfl
+
+@[simp, grind =] theorem mem_basis_iff {B : Set CocountableReal} :
+    B ∈ basis ↔ ∃ (U C : Set ℝ), IsOpen U ∧ C.Countable ∧ B = toReal ⁻¹' (U \ C) := Iff.rfl
+
+/-- The topology on `CocountableReal` generated by `CocountableReal.basis`. -/
+@[instance_reducible]
+instance instTopologicalSpace : TopologicalSpace CocountableReal :=
+  TopologicalSpace.generateFrom basis
+
+/-- `CocountableReal.basis` is a topological basis for `CocountableReal`. -/
+theorem isTopologicalBasis_basis : IsTopologicalBasis basis := by
+  refine ⟨?_, ?_, rfl⟩
+  · rintro _ ⟨U₁, C₁, hU₁, hC₁, rfl⟩ _ ⟨U₂, C₂, hU₂, hC₂, rfl⟩ x ⟨hx₁, hx₂⟩
+    refine ⟨toReal ⁻¹' ((U₁ ∩ U₂) \ (C₁ ∪ C₂)),
+      ⟨U₁ ∩ U₂, C₁ ∪ C₂, hU₁.inter hU₂, hC₁.union hC₂, rfl⟩, ?_, ?_⟩
+    · exact ⟨⟨hx₁.1, hx₂.1⟩, fun h ↦ h.elim hx₁.2 hx₂.2⟩
+    · intro y hy
+      exact ⟨⟨hy.1.1, fun h ↦ hy.2 (Or.inl h)⟩, ⟨hy.1.2, fun h ↦ hy.2 (Or.inr h)⟩⟩
+  · ext x
+    simp only [Set.mem_sUnion, mem_basis_iff, Set.mem_univ, iff_true]
+    exact ⟨Set.univ, ⟨Set.univ, ∅, isOpen_univ, Set.countable_empty,
+      by ext y; simp⟩, Set.mem_univ x⟩
+
+/-- The canonical projection `CocountableReal.toReal : CocountableReal → ℝ` is continuous. -/
+@[fun_prop]
+theorem continuous_toReal : Continuous toReal := by
+  rw [continuous_def]
+  intro U hUo
+  exact isTopologicalBasis_basis.isOpen ⟨U, ∅, hUo, Set.countable_empty, by ext x; simp⟩
+
+/-- `CocountableReal` is a Hausdorff space because its topology refines Euclidean $\mathbb{R}$. -/
+instance instT2Space : T2Space CocountableReal :=
+  T2Space.of_injective_continuous toReal_injective continuous_toReal
+
+/-- The subset of rational points $\mathbb{Q} \subseteq \mathrm{CocountableReal}$. -/
+@[expose] def ratSet : Set CocountableReal :=
+  {x : CocountableReal | x.toReal ∈ Set.range ((↑) : ℚ → ℝ)}
+
+theorem ratSet_def : ratSet = {x : CocountableReal | x.toReal ∈ Set.range ((↑) : ℚ → ℝ)} := rfl
+
+@[simp, grind =] theorem mem_ratSet_iff {x : CocountableReal} :
+    x ∈ ratSet ↔ x.toReal ∈ Set.range ((↑) : ℚ → ℝ) := Iff.rfl
+
+/-- `ratSet` ($\mathbb{Q}$) is closed in `CocountableReal` because $\mathbb{Q}$ is countable. -/
+theorem isClosed_ratSet : IsClosed ratSet := by
+  rw [← isOpen_compl_iff]
+  refine isTopologicalBasis_basis.isOpen
+    ⟨Set.univ, Set.range ((↑) : ℚ → ℝ), isOpen_univ, Set.countable_range _, ?_⟩
+  ext x
+  simp [mem_ratSet_iff]
+
+private lemma exists_Ioo_sdiff_subset_of_mem_isOpen {G : Set CocountableReal} (hGo : IsOpen G)
+    {x : CocountableReal} (hxG : x ∈ G) :
+    ∃ (a b : ℝ) (C : Set ℝ), x.toReal ∈ Set.Ioo a b ∧ C.Countable ∧
+      toReal ⁻¹' (Set.Ioo a b \ C) ⊆ G := by
+  rcases isTopologicalBasis_basis.isOpen_iff.mp hGo x hxG with
+    ⟨_, ⟨U, C, hUo, hCc, rfl⟩, hxUC, hUCG⟩
+  rcases Metric.isOpen_iff.mp hUo x.toReal hxUC.1 with ⟨ε, hε, hball⟩
+  rw [Real.ball_eq_Ioo] at hball
+  exact ⟨x.toReal - ε, x.toReal + ε, C, ⟨by linarith, by linarith⟩, hCc,
+    fun y hy ↦ hUCG ⟨hball hy.1, hy.2⟩⟩
+
+/-- For any irrational
+$p \in \mathbb{R}$, no quasicontinuous map $f : \mathrm{CocountableReal} \to \mathbb{R}$ sends
+$p$ to $0$ and all of $\mathbb{Q}$ to $1$. -/
+theorem not_exists_isQuasicontinuous_sep {p : ℝ} (hp : Irrational p) :
+    ¬ ∃ f : CocountableReal → ℝ,
+      IsQuasicontinuous f ∧ f (ofReal p) = 0 ∧ ∀ q ∈ ratSet, f q = 1 := by
+  rintro ⟨f, hfq, hfp0, hfQ⟩
+  have hp_not_rat : ofReal p ∈ ratSetᶜ := by
+    rintro ⟨q, hq⟩
+    exact hp ⟨q, by simpa using hq⟩
+  have hf_at_p := (isQuasicontinuousAt_iff.mp (hfq (ofReal p))) ratSetᶜ
+    isClosed_ratSet.isOpen_compl hp_not_rat (Set.Ioo (-1 / 2 : ℝ) (1 / 2)) isOpen_Ioo
+    (by rw [hfp0]; norm_num)
+  rcases hf_at_p with ⟨G, hGo, ⟨x₀, hx₀G⟩, hG_compl, hG_Ioo⟩
+  rcases exists_Ioo_sdiff_subset_of_mem_isOpen hGo hx₀G with
+    ⟨a, b, C, hx₀Ioo, hCc, hsubG⟩
+  have hab : a < b := lt_trans hx₀Ioo.1 hx₀Ioo.2
+  obtain ⟨q, hqa, hqb⟩ := exists_rat_btwn hab
+  have hq_rat : ofReal (q : ℝ) ∈ ratSet := mem_ratSet_iff.mpr ⟨q, rfl⟩
+  have hfq1 : f (ofReal (q : ℝ)) = 1 := hfQ (ofReal (q : ℝ)) hq_rat
+  let J : Set CocountableReal := toReal ⁻¹' Set.Ioo a b
+  have hJo : IsOpen J := isOpen_Ioo.preimage continuous_toReal
+  have hqJ : ofReal (q : ℝ) ∈ J := ⟨hqa, hqb⟩
+  have hf_at_q := (isQuasicontinuousAt_iff.mp (hfq (ofReal (q : ℝ)))) J hJo hqJ
+    (Set.Ioo (1 / 2 : ℝ) (3 / 2)) isOpen_Ioo (by rw [hfq1]; norm_num)
+  rcases hf_at_q with ⟨H, hHo, ⟨y₀, hy₀H⟩, hHJ, hH_Ioo⟩
+  rcases exists_Ioo_sdiff_subset_of_mem_isOpen hHo hy₀H with
+    ⟨c, d, C₁, hy₀Ioo, hC₁c, hsubH⟩
+  have hy₀_ab : y₀.toReal ∈ Set.Ioo a b := hHJ hy₀H
+  have hmax_lt_min : max a c < min b d :=
+    lt_trans (max_lt hy₀_ab.1 hy₀Ioo.1) (lt_min hy₀_ab.2 hy₀Ioo.2)
+  have hnot_cnt : ¬ (Set.Ioo (max a c) (min b d)).Countable := by
+    rw [Cardinal.Real.Ioo_countable_iff]
+    exact not_le_of_gt hmax_lt_min
+  have hnot_sub : ¬ Set.Ioo (max a c) (min b d) ⊆ C ∪ C₁ := fun hsub ↦
+    hnot_cnt ((hCc.union hC₁c).mono hsub)
+  rcases Set.not_subset.mp hnot_sub with ⟨r, hrIoo, hrNot⟩
+  have hrG : ofReal r ∈ G := hsubG ⟨⟨(le_max_left a c).trans_lt hrIoo.1,
+    hrIoo.2.trans_le (min_le_left b d)⟩, fun hrC ↦ hrNot (Or.inl hrC)⟩
+  have hrH : ofReal r ∈ H := hsubH ⟨⟨(le_max_right a c).trans_lt hrIoo.1,
+    hrIoo.2.trans_le (min_le_right b d)⟩, fun hrC₁ ↦ hrNot (Or.inr hrC₁)⟩
+  have hlt1 : f (ofReal r) < 1 / 2 := (hG_Ioo hrG).2
+  have hlt2 : (1 / 2 : ℝ) < f (ofReal r) := (hH_Ioo hrH).1
+  linarith
+
+/-- `CocountableReal` is not regular, since regularity would allow separating `{√2}` and `ℚ` by
+a quasicontinuous function. -/
+theorem not_regularSpace : ¬ RegularSpace CocountableReal := by
+  intro hreg
+  have hdisj : Disjoint ({ofReal (Real.sqrt 2)} : Set CocountableReal) ratSet :=
+    Set.disjoint_singleton_left.mpr fun ⟨q, hq⟩ ↦ irrational_sqrt_two ⟨q, by simpa using hq⟩
+  obtain ⟨f, hfp, hfQ⟩ := exists_quasicontinuousMap_eq_of_isCompact_isClosed isCompact_singleton
+    isClosed_ratSet hdisj (0 : ℝ) 1
+  exact not_exists_isQuasicontinuous_sep irrational_sqrt_two
+    ⟨f, f.isQuasicontinuous, hfp (ofReal (Real.sqrt 2)) (Set.mem_singleton _), hfQ⟩
+
+/-- `CocountableReal` is $T_2$ and non-regular, and the compact singleton `{ofReal √2}` and closed
+nonempty set `ratSet` are disjoint yet cannot be separated by any quasicontinuous map into
+$\mathbb{R}$. -/
+theorem exm_qcts_compact_closed_sep_fail :
+    T2Space CocountableReal ∧ ¬ RegularSpace CocountableReal ∧
+      IsCompact ({ofReal (Real.sqrt 2)} : Set CocountableReal) ∧
+      IsClosed ratSet ∧ ratSet.Nonempty ∧
+      Disjoint ({ofReal (Real.sqrt 2)} : Set CocountableReal) ratSet ∧
+      ¬ ∃ f : CocountableReal → ℝ,
+        IsQuasicontinuous f ∧ f (ofReal (Real.sqrt 2)) = 0 ∧ ∀ q ∈ ratSet, f q = 1 :=
+  ⟨inferInstance, not_regularSpace, isCompact_singleton, isClosed_ratSet,
+    ⟨ofReal 0, 0, by simp⟩,
+    Set.disjoint_singleton_left.mpr fun ⟨q, hq⟩ ↦ irrational_sqrt_two ⟨q, by simpa using hq⟩,
+    not_exists_isQuasicontinuous_sep irrational_sqrt_two⟩
+
+end CocountableReal
+
+/-! ### 2. Example 3.6 and Remark: $t(Q_p(\mathbb{R}, \mathbb{R})) = \mathfrak{c}$ -/
+
+section CantorOscillation
+
+private lemma continuousAt_sin_inv_infDist_cantorSet {x : ℝ} (hx : x ∉ cantorSet) :
+    ContinuousAt (fun y : ℝ ↦ Real.sin (1 / Metric.infDist y cantorSet)) x := by
+  have hpos : 0 < Metric.infDist x cantorSet :=
+    (isClosed_cantorSet.notMem_iff_infDist_pos ⟨0, zero_mem_cantorSet⟩).mp hx
+  have hdist : ContinuousAt (fun y : ℝ ↦ Metric.infDist y cantorSet) x :=
+    (Metric.continuous_infDist_pt cantorSet).continuousAt
+  exact Real.continuous_sin.continuousAt.comp (continuousAt_const.div hdist hpos.ne')
+
+/-- General Cantor oscillation quasicontinuity criterion: any function $g : \mathbb{R} \to
+\mathbb{R}$ satisfying $g(x) = \sin(1 / d(x, C))$ for $x \notin C$ and $g(c) \in [-1, 1]$ for
+$c \in C$ (where $C$ is the ternary Cantor set) is quasicontinuous. -/
+theorem isQuasicontinuous_of_cantorOsc {g : ℝ → ℝ}
+    (hoff : ∀ x : ℝ, x ∉ cantorSet → g x = Real.sin (1 / Metric.infDist x cantorSet))
+    (hon : ∀ c : ℝ, c ∈ cantorSet → g c ∈ Set.Icc (-1 : ℝ) 1) :
+    IsQuasicontinuous g := by
+  intro x
+  by_cases hx : x ∈ cantorSet
+  · rw [isQuasicontinuousAt_iff]
+    intro U hUo hxU V hVo hgxV
+    rcases Metric.isOpen_iff.mp hUo x hxU with ⟨ε, hε, hball⟩
+    have hvol_pos : 0 < volume (Set.Ioo (x - ε) (x + ε)) := by
+      rw [Real.volume_Ioo]
+      exact ENNReal.ofReal_pos.mpr (by linarith)
+    have hnot_sub : ¬ Set.Ioo (x - ε) (x + ε) ⊆ cantorSet := by
+      intro hsub
+      have hle : volume (Set.Ioo (x - ε) (x + ε)) ≤ 0 :=
+        (measure_mono hsub).trans_eq TauCeti.volume_cantorSet
+      exact hvol_pos.not_ge hle
+    rcases Set.not_subset.mp hnot_sub with ⟨x₀, hx₀Ioo, hx₀C⟩
+    have hd_pos : 0 < Metric.infDist x₀ cantorSet :=
+      (isClosed_cantorSet.notMem_iff_infDist_pos ⟨0, zero_mem_cantorSet⟩).mp hx₀C
+    have hdx : Metric.infDist x cantorSet = 0 := Metric.infDist_zero_of_mem hx
+    obtain ⟨k, hk⟩ := exists_nat_gt (1 / (2 * Real.pi * Metric.infDist x₀ cantorSet) + 1)
+    let θ : ℝ := Real.arcsin (g x)
+    let α : ℝ := θ + ((k + 1 : ℕ) : ℝ) * (2 * Real.pi)
+    have hθ_lb : -(Real.pi / 2) ≤ θ := Real.neg_pi_div_two_le_arcsin (g x)
+    have hα_gt : 1 / Metric.infDist x₀ cantorSet < α := by
+      have hmul1 : 1 / (2 * Real.pi * Metric.infDist x₀ cantorSet) < (k : ℝ) := by linarith
+      have hden1 : 0 < 2 * Real.pi * Metric.infDist x₀ cantorSet := by positivity
+      have hmul2 : 1 < (k : ℝ) * (2 * Real.pi * Metric.infDist x₀ cantorSet) :=
+        (div_lt_iff₀ hden1).mp hmul1
+      have hmul3 : 1 / Metric.infDist x₀ cantorSet < (k : ℝ) * (2 * Real.pi) := by
+        rw [div_lt_iff₀ hd_pos]
+        nlinarith [Real.pi_pos]
+      have hpi : 0 < 2 * Real.pi + θ := by linarith [Real.pi_pos, hθ_lb]
+      calc
+        1 / Metric.infDist x₀ cantorSet < (k : ℝ) * (2 * Real.pi) := hmul3
+        _ < (k : ℝ) * (2 * Real.pi) + (2 * Real.pi + θ) := lt_add_of_pos_right _ hpi
+        _ = α := by dsimp [α]; push_cast; ring
+    have hα_pos : 0 < α := lt_trans (one_div_pos.mpr hd_pos) hα_gt
+    let t : ℝ := 1 / α
+    have ht_pos : 0 < t := one_div_pos.mpr hα_pos
+    have ht_lt : t < Metric.infDist x₀ cantorSet := by
+      have h1 : 1 < α * Metric.infDist x₀ cantorSet := (div_lt_iff₀ hd_pos).mp hα_gt
+      exact (div_lt_iff₀ hα_pos).mpr (by linarith)
+    have hcont_dist : Continuous (fun y : ℝ ↦ Metric.infDist y cantorSet) :=
+      Metric.continuous_infDist_pt cantorSet
+    have hz_ex : ∃ z ∈ Set.Ioo (x - ε) (x + ε), Metric.infDist z cantorSet = t := by
+      rcases le_total x x₀ with hxx₀ | hx₀x
+      · obtain ⟨z, hzIcc, hdz⟩ :=
+          intermediate_value_Icc hxx₀ hcont_dist.continuousOn
+            (by rw [hdx]; exact ⟨ht_pos.le, ht_lt.le⟩)
+        exact ⟨z, ⟨by linarith [hzIcc.1, hx₀Ioo.1], by linarith [hzIcc.2, hx₀Ioo.2]⟩, hdz⟩
+      · obtain ⟨z, hzIcc, hdz⟩ :=
+          intermediate_value_Icc' hx₀x hcont_dist.continuousOn
+            (by rw [hdx]; exact ⟨ht_pos.le, ht_lt.le⟩)
+        exact ⟨z, ⟨by linarith [hzIcc.1, hx₀Ioo.1], by linarith [hzIcc.2, hx₀Ioo.2]⟩, hdz⟩
+    rcases hz_ex with ⟨z, hzIoo, hdz⟩
+    have hzC : z ∉ cantorSet := fun hzmem ↦ by
+      rw [Metric.infDist_zero_of_mem hzmem] at hdz
+      linarith
+    have hgz_val : g z = g x := by
+      rw [hoff z hzC, hdz, one_div_one_div]
+      dsimp [α, θ]
+      rw [Real.sin_add_nat_mul_two_pi, Real.sin_arcsin' (hon x hx)]
+    have hzU : z ∈ U := hball (by rw [Real.ball_eq_Ioo]; exact hzIoo)
+    have hzV : g z ∈ V := by rw [hgz_val]; exact hgxV
+    have hcont_gz : ContinuousAt g z := by
+      have hev : g =ᶠ[𝓝 z] fun y : ℝ ↦ Real.sin (1 / Metric.infDist y cantorSet) := by
+        filter_upwards [isClosed_cantorSet.isOpen_compl.mem_nhds hzC] with y hy
+        exact hoff y hy
+      exact (continuousAt_sin_inv_infDist_cantorSet hzC).congr hev.symm
+    rcases mem_nhds_iff.mp (Filter.inter_mem (hUo.mem_nhds hzU) (hcont_gz (hVo.mem_nhds hzV)))
+      with ⟨G, hGsub, hGo, hzG⟩
+    exact ⟨G, hGo, ⟨z, hzG⟩, fun y hy ↦ (hGsub hy).1, fun y hy ↦ (hGsub hy).2⟩
+  · have hev : g =ᶠ[𝓝 x] fun y : ℝ ↦ Real.sin (1 / Metric.infDist y cantorSet) := by
+      filter_upwards [isClosed_cantorSet.isOpen_compl.mem_nhds hx] with y hy
+      exact hoff y hy
+    exact ((continuousAt_sin_inv_infDist_cantorSet hx).congr hev.symm).isQuasicontinuousAt
+
+private lemma mk_cantorSet : #↥cantorSet = Cardinal.continuum := by
+  rw [Cardinal.mk_congr cantorSetEquivNatToBool, Cardinal.mk_arrow]
+  simp [Cardinal.two_power_aleph0]
+
+private lemma mk_iUnion_finset_lt_continuum {α ι : Type} {F : ι → Finset α}
+    (hι : #ι < Cardinal.continuum) :
+    #(⋃ i : ι, (F i : Set α)) < Cardinal.continuum := by
+  let p : (Σ i : ι, ↥(F i : Set α)) → ↥(⋃ i : ι, (F i : Set α)) :=
+    fun q ↦ ⟨q.2.1, Set.mem_iUnion.mpr ⟨q.1, q.2.2⟩⟩
+  have hp : Function.Surjective p := by
+    rintro ⟨x, hx⟩
+    rcases Set.mem_iUnion.mp hx with ⟨i, hxi⟩
+    exact ⟨⟨i, ⟨x, hxi⟩⟩, rfl⟩
+  have h1 : #(⋃ i : ι, (F i : Set α)) ≤ #(Σ i : ι, ↥(F i : Set α)) :=
+    Cardinal.mk_le_of_surjective hp
+  rw [Cardinal.mk_sigma] at h1
+  have h2 := Cardinal.sum_le_lift_mk_mul_iSup (fun i : ι ↦ #(↥(F i : Set α)))
+  rw [Cardinal.lift_id] at h2
+  have h3 : ⨆ i : ι, #(↥(F i : Set α)) ≤ Cardinal.aleph0 :=
+    ciSup_le' fun i ↦ (Cardinal.lt_aleph0_of_finite _).le
+  let κ : Cardinal.{0} := max #ι Cardinal.aleph0
+  have hκ_lt : κ < Cardinal.continuum := max_lt hι Cardinal.aleph0_lt_continuum
+  have hκ_inf : Cardinal.aleph0 ≤ κ := le_max_right _ _
+  have h4 : #ι * Cardinal.aleph0 ≤ κ := by
+    calc
+      #ι * Cardinal.aleph0 ≤ κ * κ := mul_le_mul' (le_max_left _ _) hκ_inf
+      _ = κ := Cardinal.mul_eq_self hκ_inf
+  exact (h1.trans h2).trans_lt ((mul_le_mul' le_rfl h3).trans_lt (h4.trans_lt hκ_lt))
+
+/-- The quasicontinuous function $f_F \in Q_p(\mathbb{R}, \mathbb{R})$ associated to a finite
+subset $F \subseteq C$, equal to $0$ on $F$, $1$ on
+$C \setminus F$, and $\sin(1 / d(x, C))$ off $C$. -/
+@[expose] noncomputable def cantorOscMap (F : Finset ↥cantorSet) :
+    PointwiseQuasicontinuousMap ℝ ℝ := by
+  classical
+  refine PointwiseQuasicontinuousMap.ofQuasicontinuousMap
+    ⟨fun x ↦ if hx : x ∈ cantorSet then if (⟨x, hx⟩ : ↥cantorSet) ∈ F then 0 else 1
+      else Real.sin (1 / Metric.infDist x cantorSet), ?_⟩
+  exact isQuasicontinuous_of_cantorOsc
+    (fun x hx ↦ dite_eq_right hx)
+    (fun c hc ↦ by rw [dite_eq_left hc]; split_ifs <;> norm_num)
+
+@[simp, grind =] theorem cantorOscMap_of_mem_finset (F : Finset ↥cantorSet) {c : ↥cantorSet}
+    (hcF : c ∈ F) : cantorOscMap F c.1 = 0 := by
+  classical
+  dsimp only [cantorOscMap]
+  rw [PointwiseQuasicontinuousMap.ofQuasicontinuousMap_apply, QuasicontinuousMap.mk_apply,
+    dite_eq_left c.2, ite_eq_left (by simpa using hcF)]
+
+@[simp, grind =] theorem cantorOscMap_of_mem_cantorSet_notMem (F : Finset ↥cantorSet)
+    {c : ↥cantorSet} (hcF : c ∉ F) : cantorOscMap F c.1 = 1 := by
+  classical
+  dsimp only [cantorOscMap]
+  rw [PointwiseQuasicontinuousMap.ofQuasicontinuousMap_apply, QuasicontinuousMap.mk_apply,
+    dite_eq_left c.2, ite_eq_right (by simpa using hcF)]
+
+@[simp, grind =] theorem cantorOscMap_of_notMem_cantorSet (F : Finset ↥cantorSet) {x : ℝ}
+    (hx : x ∉ cantorSet) :
+    cantorOscMap F x = Real.sin (1 / Metric.infDist x cantorSet) := by
+  classical
+  dsimp only [cantorOscMap]
+  rw [PointwiseQuasicontinuousMap.ofQuasicontinuousMap_apply, QuasicontinuousMap.mk_apply,
+    dite_eq_right hx]
+
+/-- The limit quasicontinuous function $h \in Q_p(\mathbb{R}, \mathbb{R})$ equal to $0$ on the
+Cantor set $C$ and $\sin(1 / d(x, C))$ off $C$. -/
+@[expose] noncomputable def cantorOscZero : PointwiseQuasicontinuousMap ℝ ℝ := by
+  classical
+  refine PointwiseQuasicontinuousMap.ofQuasicontinuousMap
+    ⟨fun x ↦ if x ∈ cantorSet then 0 else Real.sin (1 / Metric.infDist x cantorSet), ?_⟩
+  exact isQuasicontinuous_of_cantorOsc
+    (fun x hx ↦ ite_eq_right hx)
+    (fun c hc ↦ by rw [ite_eq_left hc]; norm_num)
+
+@[simp, grind =] theorem cantorOscZero_of_mem_cantorSet {c : ℝ} (hc : c ∈ cantorSet) :
+    cantorOscZero c = 0 := by
+  classical
+  dsimp only [cantorOscZero]
+  rw [PointwiseQuasicontinuousMap.ofQuasicontinuousMap_apply, QuasicontinuousMap.mk_apply,
+    ite_eq_left hc]
+
+@[simp, grind =] theorem cantorOscZero_of_notMem_cantorSet {x : ℝ} (hx : x ∉ cantorSet) :
+    cantorOscZero x = Real.sin (1 / Metric.infDist x cantorSet) := by
+  classical
+  dsimp only [cantorOscZero]
+  rw [PointwiseQuasicontinuousMap.ofQuasicontinuousMap_apply, QuasicontinuousMap.mk_apply,
+    ite_eq_right hx]
+
+/-- The set $A = \{f_F : F \subseteq C \text{ finite}\} \subseteq Q_p(\mathbb{R}, \mathbb{R})$. -/
+@[expose] noncomputable def cantorOscSet : Set (PointwiseQuasicontinuousMap ℝ ℝ) :=
+  Set.range cantorOscMap
+
+theorem cantorOscSet_def : cantorOscSet = Set.range cantorOscMap := rfl
+
+@[simp, grind =] theorem mem_cantorOscSet_iff {f : PointwiseQuasicontinuousMap ℝ ℝ} :
+    f ∈ cantorOscSet ↔ ∃ F : Finset ↥cantorSet, cantorOscMap F = f := Iff.rfl
+
+/-- In $Q_p(\mathbb{R}, \mathbb{R})$, $h \in \overline{A}$. -/
+theorem cantorOscZero_mem_closure_cantorOscSet : cantorOscZero ∈ closure cantorOscSet := by
+  classical
+  rw [mem_closure_iff]
+  intro W hWo hW0
+  rcases (PointwiseQuasicontinuousMap.hasBasis_nhds_cylinder cantorOscZero).mem_iff.mp
+      (hWo.mem_nhds hW0) with ⟨l, hl, hlW⟩
+  let F : Finset ↥cantorSet :=
+    (l.filterMap fun p ↦
+      if hx : p.1 ∈ cantorSet then some (⟨p.1, hx⟩ : ↥cantorSet) else none).toFinset
+  refine ⟨cantorOscMap F, hlW ?_, ⟨F, rfl⟩⟩
+  rw [PointwiseQuasicontinuousMap.mem_cylinder]
+  intro p hp
+  by_cases hpc : p.1 ∈ cantorSet
+  · have hpF : (⟨p.1, hpc⟩ : ↥cantorSet) ∈ F := by
+      rw [List.mem_toFinset, List.mem_filterMap]
+      exact ⟨p, hp, dite_eq_left hpc⟩
+    rw [cantorOscMap_of_mem_finset F hpF, ← cantorOscZero_of_mem_cantorSet hpc]
+    exact (hl p hp).2
+  · rw [cantorOscMap_of_notMem_cantorSet F hpc, ← cantorOscZero_of_notMem_cantorSet hpc]
+    exact (hl p hp).2
+
+/-- No subset $B \subseteq A$ of cardinality strictly less than $\mathfrak{c}$ has $h$ in its
+closure. -/
+theorem cantorOscZero_notMem_closure_of_card_lt {B : Set (PointwiseQuasicontinuousMap ℝ ℝ)}
+    (hBA : B ⊆ cantorOscSet) (hBcard : #B < Cardinal.continuum) :
+    cantorOscZero ∉ closure B := by
+  intro hcl
+  choose F hF using fun g : ↥B ↦ mem_cantorOscSet_iff.mp (hBA g.2)
+  have hS_lt : #(⋃ g : ↥B, (F g : Set ↥cantorSet)) < Cardinal.continuum :=
+    mk_iUnion_finset_lt_continuum hBcard
+  have hS_ne_univ : (⋃ g : ↥B, (F g : Set ↥cantorSet)) ≠ Set.univ := by
+    intro heq
+    have hmk : #(⋃ g : ↥B, (F g : Set ↥cantorSet)) = Cardinal.continuum := by
+      rw [heq, Cardinal.mk_univ, mk_cantorSet]
+    exact hS_lt.ne hmk
+  rcases (Set.ne_univ_iff_exists_notMem _).mp hS_ne_univ with ⟨c₀, hc₀S⟩
+  let H : Set (PointwiseQuasicontinuousMap ℝ ℝ) :=
+    PointwiseQuasicontinuousMap.subbaseSet c₀.1 (Set.Ioo (-1 / 2 : ℝ) (1 / 2))
+  have hHo : IsOpen H := PointwiseQuasicontinuousMap.isOpen_subbaseSet isOpen_Ioo
+  have hc₀H : cantorOscZero ∈ H := by
+    rw [PointwiseQuasicontinuousMap.mem_subbaseSet, cantorOscZero_of_mem_cantorSet c₀.2]
+    norm_num
+  rcases mem_closure_iff.mp hcl H hHo hc₀H with ⟨g, hgH, hgB⟩
+  have hc₀F : c₀ ∉ F ⟨g, hgB⟩ := fun hmem ↦ hc₀S (Set.mem_iUnion.mpr ⟨⟨g, hgB⟩, hmem⟩)
+  have hgval : g c₀.1 = 1 := by
+    have hg_eq : cantorOscMap (F ⟨g, hgB⟩) = g := hF ⟨g, hgB⟩
+    rw [← hg_eq, cantorOscMap_of_mem_cantorSet_notMem _ hc₀F]
+  rw [PointwiseQuasicontinuousMap.mem_subbaseSet, hgval] at hgH
+  linarith [hgH.2]
+
+/-- $t(h, Q_p(\mathbb{R}, \mathbb{R})) \ge \mathfrak{c}$.
+-/
+theorem continuum_le_pointTight_cantorOscZero :
+    Cardinal.continuum ≤ pointTight cantorOscZero := by
+  by_contra! hlt
+  have hlt_raw : pointTightness cantorOscZero < Cardinal.continuum :=
+    (le_max_right Cardinal.aleph0 _).trans_lt (by rwa [← pointTight_eq_max])
+  obtain ⟨B, hBA, hBcard, hcl⟩ := pointTightness_spec cantorOscZero_mem_closure_cantorOscSet
+  exact cantorOscZero_notMem_closure_of_card_lt hBA (hBcard.trans_lt hlt_raw) hcl
+
+/-- $t(Q_p(\mathbb{R}, \mathbb{R})) \ge \mathfrak{c}$. -/
+theorem continuum_le_tight_pointwiseQuasicontinuousMap_real :
+    Cardinal.continuum ≤ tight (PointwiseQuasicontinuousMap ℝ ℝ) := by
+  refine continuum_le_pointTight_cantorOscZero.trans ?_
+  rw [pointTight_eq_max, tight_eq_max]
+  exact max_le_max le_rfl (pointTightness_le_topologicalTightness cantorOscZero)
+
+/-- Unlabelled Remark:
+$t(Q_p(\mathbb{R}, \mathbb{R})) = \mathfrak{c}$. -/
+theorem tight_pointwiseQuasicontinuousMap_real :
+    tight (PointwiseQuasicontinuousMap ℝ ℝ) = Cardinal.continuum := by
+  refine le_antisymm ?_ continuum_le_tight_pointwiseQuasicontinuousMap_real
+  calc
+    tight (PointwiseQuasicontinuousMap ℝ ℝ) ≤ char (PointwiseQuasicontinuousMap ℝ ℝ) :=
+      tight_le_char
+    _ ≤ weightCard (PointwiseQuasicontinuousMap ℝ ℝ) := by
+      rw [char_eq_max, weightCard_eq_max]
+      exact max_le_max le_rfl (spaceCharacter_le_topologicalWeight _)
+    _ = Cardinal.continuum := weightCard_pointwiseQuasicontinuousMap_real
+
+end CantorOscillation
+
+/-! ### 3. Example 3.9: $\psi(Q_p(\mathbb{R}, \mathbb{R})) = \mathfrak{c} > wl(\mathbb{R})$ -/
+
+section PseudocharReal
+
+private lemma biInter_openNhds_eq_singleton {X : Type*} [TopologicalSpace X] [T1Space X]
+    (x : X) : (⋂ U ∈ openNhds x, U) = {x} := by
+  ext y
+  simp only [Set.mem_iInter, mem_openNhds_iff, Set.mem_singleton_iff]
+  constructor
+  · intro hy
+    by_contra hne
+    exact hy {y}ᶜ ⟨isClosed_singleton.isOpen_compl, Ne.symm hne⟩ rfl
+  · rintro rfl U ⟨_, hxU⟩
+    exact hxU
+
+/-- Lower bound $\mathfrak{c} \le \psi(h, Q_p(\mathbb{R}, \mathbb{R}))$ by single-point
+perturbation of `cantorOscZero` on the Cantor set. -/
+theorem continuum_le_pointPseudochar_cantorOscZero :
+    Cardinal.continuum ≤ pointPseudochar cantorOscZero := by
+  classical
+  rw [pointPseudochar_eq_max]
+  refine le_max_of_le_right ?_
+  rw [pointPseudocharacter_def]
+  refine le_csInf (nonempty_pointPseudocharacter_set cantorOscZero) ?_
+  rintro _ ⟨𝒰, ⟨hsub, hinter⟩, rfl⟩
+  by_contra! h𝒰_lt
+  choose l hl hls using fun U : ↥𝒰 ↦
+    (PointwiseQuasicontinuousMap.hasBasis_nhds_cylinder cantorOscZero).mem_iff.mp
+      ((mem_openNhds_iff.mp (hsub U.2)).1.mem_nhds (mem_openNhds_iff.mp (hsub U.2)).2)
+  let F : ↥𝒰 → Finset ℝ := fun U ↦ ((l U).map Prod.fst).toFinset
+  have hS_lt : #(⋃ U : ↥𝒰, (F U : Set ℝ)) < Cardinal.continuum :=
+    mk_iUnion_finset_lt_continuum h𝒰_lt
+  have hnot_sub : ¬ cantorSet ⊆ ⋃ U : ↥𝒰, (F U : Set ℝ) := fun hsubC ↦ by
+    have hle : Cardinal.continuum ≤ #(⋃ U : ↥𝒰, (F U : Set ℝ)) :=
+      mk_cantorSet ▸ Cardinal.mk_le_mk_of_subset hsubC
+    exact hS_lt.not_ge hle
+  rcases Set.not_subset.mp hnot_sub with ⟨c₀, hc₀C, hc₀S⟩
+  let gFun : ℝ → ℝ := fun x ↦ if x = c₀ then 1 else cantorOscZero x
+  have hgq : IsQuasicontinuous gFun := isQuasicontinuous_of_cantorOsc
+    (fun x hx ↦ by
+      have hne : x ≠ c₀ := fun heq ↦ hx (heq ▸ hc₀C)
+      simp only [gFun, ite_eq_right hne, cantorOscZero_of_notMem_cantorSet hx])
+    (fun c hc ↦ by
+      by_cases hcc : c = c₀
+      · simp only [gFun, ite_eq_left hcc]; norm_num
+      · simp only [gFun, ite_eq_right hcc, cantorOscZero_of_mem_cantorSet hc]; norm_num)
+  let h' : PointwiseQuasicontinuousMap ℝ ℝ :=
+    PointwiseQuasicontinuousMap.ofQuasicontinuousMap ⟨gFun, hgq⟩
+  have h'ne : h' ≠ cantorOscZero := by
+    intro heq
+    have hval : h' c₀ = cantorOscZero c₀ := DFunLike.congr_fun heq c₀
+    change gFun c₀ = cantorOscZero c₀ at hval
+    rw [show gFun c₀ = 1 from ite_eq_left rfl, cantorOscZero_of_mem_cantorSet hc₀C] at hval
+    norm_num at hval
+  have h'mem_𝒰 : h' ∈ ⋂ U ∈ 𝒰, U := by
+    simp only [Set.mem_iInter]
+    intro U hU
+    refine hls ⟨U, hU⟩ ?_
+    rw [PointwiseQuasicontinuousMap.mem_cylinder]
+    intro p hp
+    have hp_ne : p.1 ≠ c₀ := by
+      intro heq
+      apply hc₀S
+      refine Set.mem_iUnion.mpr ⟨⟨U, hU⟩, ?_⟩
+      rw [← heq]
+      exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨p, hp, rfl⟩)
+    change gFun p.1 ∈ p.2
+    rw [show gFun p.1 = cantorOscZero p.1 from ite_eq_right hp_ne]
+    exact (hl ⟨U, hU⟩ p hp).2
+  rw [hinter, biInter_openNhds_eq_singleton] at h'mem_𝒰
+  exact h'ne (Set.mem_singleton_iff.mp h'mem_𝒰)
+
+/-- $\psi(Q_p(\mathbb{R}, \mathbb{R})) = \mathfrak{c}$. -/
+theorem pseudochar_pointwiseQuasicontinuousMap_real :
+    pseudochar (PointwiseQuasicontinuousMap ℝ ℝ) = Cardinal.continuum := by
+  refine le_antisymm ?_ ?_
+  · calc
+      pseudochar (PointwiseQuasicontinuousMap ℝ ℝ) ≤ char (PointwiseQuasicontinuousMap ℝ ℝ) :=
+        pseudochar_le_char
+      _ ≤ weightCard (PointwiseQuasicontinuousMap ℝ ℝ) := by
+        rw [char_eq_max, weightCard_eq_max]
+        exact max_le_max le_rfl (spaceCharacter_le_topologicalWeight _)
+      _ = Cardinal.continuum := weightCard_pointwiseQuasicontinuousMap_real
+  · refine continuum_le_pointPseudochar_cantorOscZero.trans ?_
+    rw [pointPseudochar_eq_max, pseudochar_eq_max]
+    exact max_le_max le_rfl (pointPseudocharacter_le_spacePseudocharacter cantorOscZero)
+
+/-- $wl(\mathbb{R}) < \psi(Q_p(\mathbb{R}, \mathbb{R}))$,
+showing equality need not hold in $wl(X) \le \psi(Q_p(X, Y))$. -/
+theorem weakLindelofNum_real_lt_pseudochar :
+    weakLindelofNum ℝ < pseudochar (PointwiseQuasicontinuousMap ℝ ℝ) := by
+  rw [weakLindelofNum_real, pseudochar_pointwiseQuasicontinuousMap_real]
+  exact Cardinal.aleph0_lt_continuum
+
+end PseudocharReal
+
+end Papers.arxiv_2610_33506

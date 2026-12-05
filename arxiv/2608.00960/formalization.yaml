@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.00960"
+  description: "Lean 4 formalization of \"Self-similar structure of non-isothermal variable-density mushy Stefan problems and an improved low-Mach enthalpy method\" (arXiv:2608.00960)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Self-similar structure of non-isothermal variable-density mushy Stefan problems and an improved low-Mach enthalpy method"
+    authors:
+      - "Yavkreet Swami"
+      - "Amneet Pal Singh Bhalla"
+    id: "https://arxiv.org/abs/2608.00960"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.00960"
+    source_category: "arxiv"
+    arxiv: "2608.00960"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-07"
+    updated_date: "2026-11-10"
+    note: "source_tarball_sha256=91fde0e05febc1c7b23e926c7782ef124c39336a111b7d21b2c43ffd2aa38d7d"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

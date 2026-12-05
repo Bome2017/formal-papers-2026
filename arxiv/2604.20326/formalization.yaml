@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.20326"
+  description: "Lean 4 formalization of \"Sharp multiplier estimates for the higher-order Schwarzian derivatives of the Koebe function\" (arXiv:2604.20326)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sharp multiplier estimates for the higher-order Schwarzian derivatives of the Koebe function"
+    authors:
+      - "Jianjun Jin"
+    id: "https://arxiv.org/abs/2604.20326"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.20326"
+    source_category: "arxiv"
+    arxiv: "2604.20326"
+    arxiv_version: "v6"
+    updated_date: "2026-05-29"
+    venue: "arXiv math.CV (2026)"
+    note: "source_tarball_sha256=d5d90cdddbe6b9934e29898dfa015e6900b0574f23666db6082cf6058d19a4e5"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

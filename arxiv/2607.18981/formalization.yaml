@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.18981"
+  description: "Lean 4 formalization of \"On the digits of the sum of proper divisors\" (arXiv:2607.18981)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the digits of the sum of proper divisors"
+    authors:
+      - "Kübra Benli"
+      - "Cécile Dartyge"
+      - "Charlotte Dombrowsky"
+      - "Paul Pollack"
+      - "Lola Thompson"
+    id: "https://arxiv.org/abs/2607.18981"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.18981"
+    source_category: "arxiv"
+    arxiv: "2607.18981"
+    arxiv_version: "v1"
+    submitted_date: "2026-07-21"
+    updated_date: "2026-09-03"
+    note: "source_tarball_sha256=dc44e621ce89e54e9c015f73300423873cb22b222b0c4b172f0403f2ba4df175"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

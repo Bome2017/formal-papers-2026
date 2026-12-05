@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2602_17452"
+  description: "Lean 4 formalization of \"Jolt Atlas: Verifiable Inference via Lookup Arguments in Zero Knowledge\" (arxiv:2602.17452)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Jolt Atlas: Verifiable Inference via Lookup Arguments in Zero Knowledge"
+    authors:
+      - "Wyatt Benno"
+      - "Alberto Centelles"
+      - "Antoine Douchet"
+      - "Khalil Gibran"
+    id: "arxiv:2602.17452"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.17452"
+    source_category: "arxiv"
+    arxiv: "2602.17452"
+    arxiv_version: "v1"
+    language: "en"
+    note: "Affiliation: ICME Labs. arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "cs.CR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

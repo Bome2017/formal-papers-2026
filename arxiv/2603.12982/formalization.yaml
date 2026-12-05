@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.12982"
+  description: "Lean 4 formalization of \"RUNNs: Ritz-Uzawa Neural Networks for Solving Variational Problems\" (arXiv:2603.12982)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "RUNNs: Ritz-Uzawa Neural Networks for Solving Variational Problems"
+    authors:
+      - "Pablo Herrera"
+      - "Jamie M. Taylor"
+      - "Carlos Uriarte"
+      - "Ignacio Muga"
+      - "David Pardo"
+      - "Kristoffer G. van der Zee"
+    id: "https://arxiv.org/abs/2603.12982"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.12982"
+    source_category: "arxiv"
+    arxiv: "2603.12982"
+    arxiv_version: "v1"
+    submitted_date: "2026-04-12"
+    updated_date: "2026-04-14"
+    note: "source_tarball_sha256=c74897922f9e7f45f2ce11deb35facf2e33c4802f0d5d29223414ffe076d5fea"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,94 @@
+# Formalization of `arXiv:2610.22189v3`
+
+Lean 4 formalization of the mathematical model, well-posedness theory, small-gain stability and input-to-state stability (ISS) analysis, stationary equilibria, explicit boundary maps, and analytical numerical-experiment parameterizations from `manuscript.tex` (`arXiv:2610.22189v3`, compiled through `\end{document}` at line 2039).
+
+All declarations live in `namespace Papers.arxiv_2610_22189` and compile **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, no external literature axioms, and zero `sorry`s. Statement discrepancies discovered in the small-gain assumptions, proof estimates, friction margin, and variable-area equilibrium stress are verified with explicit counterexamples on genuine physical carriers and sharply repaired across the formalization (see `## Formalization Notes` below).
+
+## Source & Attribution
+
+- **Title**: *The role of distributed friction dynamics on heave-induced motion of offshore drilling systems: modelling, analysis, and simulations*
+- **Author(s)**: Luigi Romano, Ole Morten Aamo
+- **Copyright**: Copyright © 2026 Luigi Romano, Ole Morten Aamo (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2610.22189 (`arXiv:2610.22189v3`); arXiv physics.app-ph (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Mathematical Content
+
+This formalization covers all mathematical definitions, lemmas, theorems, remarks, appendices, nominal parameters, and analytical signal metrics in `arXiv:2610.22189v3`:
+
+1. **Physical Hydraulic–Structural Model & Distributed FrBD Rheology (Section 2, Section 4 analytical definitions)**:
+   - Coupled hyperbolic PDEs for drillstring mud pressure/flow `(p_p, q_p)`, annulus mud pressure/flow `(p_a, q_a)`, bottom-hole mud pressure/flow `(p_b, q_b)`, and axial drillstring stress/velocity `(σ, v)`, together with Fanning viscous drag, mud-clinging factor, effective tension `A_s σ_e`, normal contact load `F_n`, and physical open-pipe / closed-pipe / bit boundary conditions (`Model.lean`).
+   - Generalized Kelvin–Voigt friction with bristle dynamics (FrBD) ODE subsystem (`n_1 + n_2 + 1` states, `regAbs ε v = √(v² + ε)`).
+   - Nominal Table 1 physical parameters (`table1WellboreGeometry`, `table1KelvinVoigtRheology`), piecewise inclination profile (`piecewiseInclinationPipe`), spatial tanh friction law (`spatialFrictionCoeff`), and Section 4 analytical frequency-domain / spectral metrics (`fundamentalHarmonicGain`, `totalHarmonicDistortion`, `raoWeightedSpectrum`, `spectralCoherenceSq`).
+2. **Riemann Formulation, Boundary Maps & Stationary Equilibria (Section 3.1, Appendix B)**:
+   - Characteristic impedances `Z_f, Z_s`, positive wave speeds `λ_i`, symmetric invertible wave-speed matrix `Λ = diag(Λ₀, -Λ₀)`, block Riemann matrices `R(z)` and `L(z) = R(z)⁻¹`, velocity gain `C_v = 1 / √2`, ODE/PDE Riemann source terms, and classical transformation from physical PDEs (`Riemann.lean`).
+   - Explicit `8 × 8` and `8 × 3` linear boundary maps for open- and closed-pipe configurations (`openPipeBoundaryMap`, `closedPipeBoundaryMap`), equivalence with physical boundary conditions, global `ℓ^1`-Lipschitz bounds, exact stationary equilibria `stationaryState`, and verification that the corrected axial stress satisfies all PDEs and boundary conditions for arbitrary `C^1` areas while identifying the exact residual when `A_s'(z) ≠ 0` in the paper's `paperStationaryStress` (`BoundaryAndEquilibria.lean`).
+3. **Local & Global Well-Posedness (Section 3.2.1, Appendices A.1–A.2)**:
+   - Backward characteristics `(z_i^±, τ_i^±)`, zeroth-order boundary compatibility `ZerothOrderCompatible`, Duhamel generalised solutions on `[0, T]`, `[0, t_max)`, and `[0, ∞)` (`Characteristics.lean`).
+   - `ℓ^1` state norms, unified `Fin 8` characteristic coordinates, and exponential characteristic rescaling isomorphism (`Rescaling.lean`).
+   - Banach fixed-point local existence, uniqueness, cocycle concatenation, maximal existence time `t_max ∈ (0, ∞]` (`0 < tMax` in `ℝ≥0∞`), and `C^0([0, 1]; ℓ^1)` blow-up alternative (`thm_local_wellPosedness`, `LocalWellPosedness.lean`).
+   - Unconditional dissipative integrating-factor bound on the FrBD ODEs (requiring no growth bound on `μ`) and Grönwall–Bellman global well-posedness (`thm_global_wellPosedness`, `GlobalWellPosedness.lean`), instantiated concretely for constant-inclination laminar wellbores with open- and closed-pipe boundary maps (`WellboreGeometry.global_wellPosedness_of_straight_laminar`, `LaminarGrowth.lean`).
+4. **Friction Dissipation & Small-Gain Stability / ISS (Section 3.2.2, Appendix A.3)**:
+   - Symmetric positive-definite matrix `Q(z)`, Lyapunov storage function `V(X, z)`, smallest-eigenvalue coercivity, uniform Lyapunov ISS estimates (`lemma_friction_stability`, `lemma_friction_riemann_bound`), and exponential fading-memory bounds for `0 < R.ε` (`FrictionDissipation.lean`, `FrictionFadingMemory.lean`), plus universal positivity `0 < constCf1` for all `R.ε ≥ 0` (`constCf1_pos_universal`).
+   - Subsystem `C^0([0, 1]; ℓ^2(ℝ^2))` and full norms, strict/closed invariant boxes, `IsEtaPartition`, repaired characteristic gains `repairedK`, interconnection matrix `Θ`, decay matrix `A`, proof-aligned input matrix `bGainMatrix` (`SmallGainOperators.lean`), spectral-radius Schur-stability and Neumann-resolvent perturbation bounds (`MatrixResolvent.lean`), trajectory-level causal resolvent bounds (`SmallGainTrajectory.lean`), bootstrap box invariance, uniform ISS for all `R.ε ≥ 0`, sharp `(1 + ε)` matrix exponential ISS for `0 < R.ε`, and the constant-area bridge (`SmallGainStability.lean`).
+   - Top-level global stability and ISS theorem (`thm_global_stability_and_iss`), linear-growth margin selection (`remark_global_stability_linear_growth`, `global_iss_of_unrestricted_smallGain`), repaired friction stability margin (`remark_friction_stability_margin`), constant-area geometric design summary (`remark_geometric_design_const_areas`), and joint non-vacuity witness on Table 1 rheology (`stability_nonvacuous_physical_witness`) (`Stability.lean`, `StabilityRemarks.lean`).
+5. **Verified Counterexamples to Unrepaired Statements (Case-1 Repairs)**:
+   - Explicit physical-carrier counterexamples for initial wave collisions, boundary hitting-time wave collisions, signed `η` weights (`StabilityCounterexamples.lean`), exponentially flared pipes (`TaperedPipeCounterexample.lean`), unregularised `ε = 0` exponential fading memory (`FrictionFadingMemory.lean`), literal Eq. (58) friction margin (`StabilityRemarks.lean`), and tapered-pipe stationary stress (`BoundaryAndEquilibria.lean`).
+
+### Figures & Simulation Notes
+
+- `fig:SchemDrill` (`manuscript.tex:290–295`, `drilling_system_section_2_1_contactv2.pdf`) is a visual schematic of the geometric domains, flow directions, and physical boundary conditions already defined algebraically in Section 2.
+- Section 4 (, `manuscript.tex:795–1031`) and Figs. 1–9 report MATLAB `ode15s` method-of-lines simulations (`N_z = 100`, JONSWAP offshore sea-state excitation). All analytical parameters, inclination profiles, spatial friction curves, and spectral metrics of Section 4 are formalized in `Model.lean`; numerical solver trajectories and empirical discussion in Section 4/Section 5 do not state additional theorems.
+
+## Module Inventory
+
+| Module | Source correspondence | Key declarations |
+| :--- | :--- | :--- |
+| [`Papers/arxiv_2610_22189.lean`](Papers/arxiv_2610_22189/) | Full paper root module | Re-exports all 18 leaf modules |
+| [`Model.lean`](Papers/arxiv_2610_22189/Model.lean) | Sec. 2, Sec. 4 | `WellboreGeometry`, `KelvinVoigtRheology`, `table1WellboreGeometry`, `table1KelvinVoigtRheology`, `spatialFrictionCoeff`, `fundamentalHarmonicGain`, `totalHarmonicDistortion`, `raoWeightedSpectrum`, `spectralCoherenceSq` |
+| [`Riemann.lean`](Papers/arxiv_2610_22189/Riemann.lean) | Sec. 3.1, Eqs. (26)–(35) | `WellboreGeometry.RMatrix`, `LMatrix`, `riemannEquiv`, `waveSpeed`, `riemannPair`, `riemannVelCoeff`, `frbdRiemannSource`, `pdeRiemannSource`, `isClassicalRiemannPDESolution_of_isPhysicalPDESolution` |
+| [`Characteristics.lean`](Papers/arxiv_2610_22189/Characteristics.lean) | Sec. 3.2.1, App. A.1 | `charPos`, `hitPos`, `charNeg`, `hitNeg`, `ZerothOrderCompatible`, `IsGeneralisedSolutionOn`, `IsGeneralisedSolutionBefore`, `IsGlobalGeneralisedSolution` |
+| [`Rescaling.lean`](Papers/arxiv_2610_22189/Rescaling.lean) | App. A.1 | `l1NormX`, `l1NormW`, `l1NormState`, `c0NormState`, `expRescale`, `expUnscale`, `expRescale_c0Norm_bounds`, `isGeneralisedSolutionOn_rescaled` |
+| [`BoundaryAndEquilibria.lean`](Papers/arxiv_2610_22189/BoundaryAndEquilibria.lean) | Eqs. (22)–(25), Eq. (35), App. B.1–B.2 | `linearBoundaryMap`, `openPipeBoundaryMap`, `closedPipeBoundaryMap`, `stationaryState_isPhysicalPDESolution`, `stationaryStress_eq_paperStationaryStress_of_const_As`, `tapered_paperStationaryStress_not_equilibrium` |
+| [`LocalWellPosedness.lean`](Papers/arxiv_2610_22189/LocalWellPosedness.lean) | Sec. 3.2.1, App. A.1 | `isGeneralisedSolutionOn_unique`, `IsGeneralisedSolutionOn.glue`, `maximalExistenceTime`, `thm_local_wellPosedness` |
+| [`GlobalWellPosedness.lean`](Papers/arxiv_2610_22189/GlobalWellPosedness.lean) | Sec. 3.2.1, App. A.2 | `KelvinVoigtRheology.alphaRate`, `frbdRiemannSource_locallyLipschitz`, `frbd_integrating_factor_eq`, `frbd_dissipative_c0_estimate`, `thm_global_wellPosedness` |
+| [`LaminarGrowth.lean`](Papers/arxiv_2610_22189/LaminarGrowth.lean) | Sec. 3.2.1, App. B.2 | `WellboreGeometry.pdeRiemannSource_linearGrowth_of_straight_laminar`, `WellboreGeometry.global_wellPosedness_of_straight_laminar` |
+| [`FrictionDissipation.lean`](Papers/arxiv_2610_22189/FrictionDissipation.lean) | Sec. 3.2.2, App. A.3.1 | `KelvinVoigtRheology.QMatrix`, `lyapunovV`, `lyapunovW`, `lemma_friction_stability`, `lemma_friction_riemann_bound`, `lemma_friction_exponential_iss_of_eps_pos` |
+| [`FrictionFadingMemory.lean`](Papers/arxiv_2610_22189/FrictionFadingMemory.lean) | Eq. (130c), fn. p. 11, App. A.3.2 | `KelvinVoigtRheology.muMin_le_linear_intercept`, `constCf1_pos_universal`, `constCf2_pos`, `lemma_friction_sharp_fading_memory_of_eps_pos`, `counterexample_friction_fading_memory_eps_zero` |
+| [`SmallGainOperators.lean`](Papers/arxiv_2610_22189/SmallGainOperators.lean) | Sec. 3.2.2 (, , Eqs. (49)–(56c)) | `riemannSubsysNorm`, `riemannFullL2Norm`, `riemannBox`, `riemannStrictBox`, `IsEtaPartition`, `repairedK`, `WellboreGeometry.paperK`, `thetaMatrix`, `aDecayMatrix`, `bGainMatrix`, `paperBGainMatrix` |
+| [`MatrixResolvent.lean`](Papers/arxiv_2610_22189/MatrixResolvent.lean) | App. A.3.2 | `exists_neumann_resolvent_of_spectralRadius_lt_one`, `exists_strict_margin_perturbation`, `isSchurStable_of_nonneg_rowSum_lt_one`, `le_spectralRadius_of_real_eigenvector`, `spectralRadius_eq_zero_of_isNilpotent` |
+| [`SmallGainTrajectory.lean`](Papers/arxiv_2610_22189/SmallGainTrajectory.lean) | App. A.3.2 | `initSubsysNormVec`, `causalInputVec`, `globalInputVec`, `smallGain_resolvent_bound_on_box` |
+| [`SmallGainStability.lean`](Papers/arxiv_2610_22189/SmallGainStability.lean) | Sec. 3.2.2, App. A.3.2 | `thm_smallGain_bootstrap_and_box_invariance`, `thm_smallGain_uniform_iss`, `thm_smallGain_sharp_matrix_iss_of_eps_pos`, `WellboreGeometry.const_areas_smallGain_bridge` |
+| [`StabilityCounterexamples.lean`](Papers/arxiv_2610_22189/StabilityCounterexamples.lean) | Counterexamples for Sec. 3.2.2 & App. A.3.2 | `counterexample_initial_wave_collision_l2`, `counterexample_boundary_wave_collision_l2`, `counterexample_signed_eta_instability` |
+| [`TaperedPipeCounterexample.lean`](Papers/arxiv_2610_22189/TaperedPipeCounterexample.lean) | Counterexample for variable-area `paperK` | `counterexample_tapered_pipe_amplification` |
+| [`Stability.lean`](Papers/arxiv_2610_22189/Stability.lean) | Sec. 3.2.2 | `maximalExistenceTime_eq_top_of_smallGain`, `thm_global_stability_and_iss`, `remark_global_stability_linear_growth`, `global_iss_of_unrestricted_smallGain` |
+| [`StabilityRemarks.lean`](Papers/arxiv_2610_22189/StabilityRemarks.lean) | Sec. 3.2.2 remarks (lines 782–792), Table 1 witness | `remark_friction_stability_margin`, `counterexample_paper_friction_margin_eq34`, `remark_geometric_design_const_areas`, `stability_nonvacuous_physical_witness` |
+
+## Formalization Notes
+
+Every statement discrepancy encountered in `arXiv:2610.22189v3` admits a concrete physical-carrier counterexample and a sharp repair preserving the intended small-gain and equilibrium theorems:
+
+1. **Positivity on `\eta` (, `manuscript.tex:695,699`)**: `IsEtaPartition` requires `η_{ij} > 0` in addition to `∑_j η_{ij}⁻¹ = 1` (`Papers.arxiv_2610_22189.counterexample_signed_eta_instability` shows that signed weights satisfying `∑_j η_{ij}⁻¹ = 1` yield `Θ = 0` with `spectralRadius ℂ (Θ.map Complex.ofRealHom) = 0 < 1` while the coupled system blows up exponentially).
+2. **Flipped-characteristic collision (, , `manuscript.tex:1696–1702,1776–1799`)**: Because `‖w_i(z, t)‖_{ℓ^2} = √(w_i^+(z, t)^2 + w_i^-(z, t)^2)` couples two counter-propagating characteristics `(z_i^+, τ_i^+)` and `(z_i^-, τ_i^-)` that can arrive from distinct points on `[0, 1]` or distinct boundary times `[0, t]`, `‖w_i(·, t)‖_∞ ≤ √(‖w_i^+‖_∞^2 + ‖w_i^-‖_∞^2)` incurs a `√2` factor repaired by `repairedK` (`K_{i1} = K_{i2} = √2`) (`Papers.arxiv_2610_22189.counterexample_initial_wave_collision_l2`, `Papers.arxiv_2610_22189.counterexample_boundary_wave_collision_l2`).
+3. **Variable hydraulic areas (, , `manuscript.tex:714–726,1711–1734`)**: For exponentially flared hydraulic areas `A_p(z) = (π / 4) exp(α z)`, Eq. (52) gives `K_{11} = K_{12} = √(1 + (α/2)²) + |α/2|` (e.g. `G.paperK 0 0 = √65 + 8 < 17` at `α = 16`), whereas the actual characteristic amplification grows exponentially like `exp(α / 2)` and exceeds the paper's `paperK` bound (`Papers.arxiv_2610_22189.counterexample_tapered_pipe_amplification`). When `A_p, A_a, A_b` are spatially constant (`derivWithin ... (Icc 0 1) = 0`), `G.paperK i = (1, 1, λ_i⁻¹)` and `G.pdeRiemannSource = G.pdeBaseSource` (`Papers.arxiv_2610_22189.WellboreGeometry.const_areas_smallGain_bridge`).
+4. **Input matrix `\mathbf{B}` (, `manuscript.tex:751–753`)**: Columns 2–3 of `\mathbf{B}` in Eqs. (55a)–(56c) write `\eta_i` without a second index (`1 + \eta_i^{-1}` and `1 + \eta_i`), whereas the Appendix A.3.2 proof (`manuscript.tex:1805–1808`) uses `\eta_{i3} K_{i3} \phi_{if}` on `C_{f1}`, `\eta_{i2} K_{i3} \phi_{i0}` on `\Vert g_0 \Vert`, and `\eta_{i1} K_{i2} \psi_{i0}` on `\sup \Vert h_0 \Vert` (`bGainMatrix` vs. `paperBGainMatrix`).
+5. **Friction stability margin (`manuscript.tex:782–788`, Eq. (58))**: Eq. (58) omits `K_{43} = λ_4⁻¹` and `|ρ_s - ρ|`, retains an uncancelled `1 / √2` factor (since `C_v = 1 / √2` and `φ_{f4}` both carry `√2`), and writes `‖Θ_0(η)‖` without specifying the induced `ℓ^∞` row-sum / spectral radius (`Papers.arxiv_2610_22189.remark_friction_stability_margin`, `Papers.arxiv_2610_22189.counterexample_paper_friction_margin_eq34`).
+6. **Exponential fading memory (, , `manuscript.tex:624,730,1801–1808,1826–1832`)**: Uniform ISS (Eqs. (57a)–(57b)) holds for all `R.ε ≥ 0` (`Papers.arxiv_2610_22189.thm_smallGain_uniform_iss`), whereas the sharp `(1 + ε)` matrix exponential ISS bound (Eq. (152)) requires `0 < R.ε` because at `ε = 0` a compactly supported velocity pulse freezes bristle stress permanently (`Papers.arxiv_2610_22189.lemma_friction_sharp_fading_memory_of_eps_pos`, `Papers.arxiv_2610_22189.thm_smallGain_sharp_matrix_iss_of_eps_pos`, `Papers.arxiv_2610_22189.counterexample_friction_fading_memory_eps_zero`).
+7. **Variable-area steady-state axial stress (`manuscript.tex:1873–1874,1893`, Eq. (158c))**: For spatially varying drillstring cross-sectional area `A_s(z)`, the corrected stationary stress `stationaryStress` includes the buoyancy pressure integral `∫_z^1 (p_a(ζ) A_i'(ζ) - p_p(ζ) A_p'(ζ)) dζ / A_s(z)` (`Papers.arxiv_2610_22189.stationaryState_isPhysicalPDESolution`), whereas the paper's `paperStationaryStress` agrees whenever `A_s` is constant (`Papers.arxiv_2610_22189.stationaryStress_eq_paperStationaryStress_of_const_As`) and has exact residual `-p_a(z) A_s'(z) / A_s(z)` otherwise (`Papers.arxiv_2610_22189.paperStationaryStress_axial_residual`, `Papers.arxiv_2610_22189.tapered_paperStationaryStress_not_equilibrium`).
+
+## Reused Upstream Foundations
+
+This formalization imports the following canonical matrix and eigenvalue results under standard Lean axioms:
+
+- `PaperLib.Optimization.Control.DiscreteLyapunov.Stein` (`Matrix.IsSchurStable`, `Matrix.isSchurStable_iff_spectralRadius_lt_one`, `Matrix.isSchurStable_iff_exists_mulVec_norm_bound`, `IsNilpotent.isSchurStable`)
+- `TauCeti.Analysis.InnerProductSpace.CourantFischer`, `TauCeti.Analysis.Matrix.Eigenvalues.Basic`, `TauCeti.Analysis.SpecialFunctions.Sqrt`
+
+## Verification
+
+```bash
+lake build
+lake exe runLinter --no-build
+lake exe module-system 'Papers.arxiv_2610_22189'
+```

@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.17232"
+  description: "Lean 4 formalization of \"Vocabulary-size-independent Convergence of Discrete Diffusion Models: adjoint equations induce the right space\" (arXiv:2605.17232)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Vocabulary-size-independent Convergence of Discrete Diffusion Models: adjoint equations induce the right space"
+    authors:
+      - "Kelvin Kan"
+      - "Xingjian Li"
+      - "Benjamin J. Zhang"
+      - "Tuhin Sahai"
+      - "Stanley Osher"
+      - "Markos A. Katsoulakis"
+    id: "https://arxiv.org/abs/2605.17232"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.17232"
+    source_category: "arxiv"
+    arxiv: "2605.17232"
+    arxiv_version: "v5"
+    submitted_date: "2026-09-07"
+    updated_date: "2026-09-09"
+    venue: "arXiv cs.LG (2026)"
+    note: "source_tarball_sha256=eb8f6e2509f9cb3dd3f9943bc1daa344de570306d7abaff73bba943a09f8299f"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.ST"
+    - "stat.ML"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.12831"
+  description: "Lean 4 formalization of \"Reasonable bounds for Restricted Polynomial Progressions in $\\mathbb F^n_p$\" (arXiv:2610.12831)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reasonable bounds for Restricted Polynomial Progressions in $\\mathbb F^n_p$"
+    authors:
+      - "Alex Burgin"
+      - "Anastasios Fragkos"
+      - "David Kruzel"
+      - "Michael Lacey"
+      - "Amelia Stokolosa"
+    id: "https://arxiv.org/abs/2610.12831"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.12831"
+    source_category: "arxiv"
+    arxiv: "2610.12831"
+    arxiv_version: "v3"
+    updated_date: "2026-11-09"
+    venue: "arXiv math.NT (2026)"
+    note: "source_tarball_sha256=6bdb8419249696ff855369c051e96e8db5d248c85a0150e51eadc266c35c2f3b"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

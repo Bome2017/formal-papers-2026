@@ -1,0 +1,68 @@
+# Formalization of `arXiv:2608.03687v1`
+
+Formalization in Lean 4 of Alexander Barvinok, *On the dependence of the zero-free region of a partition function on the external field* (`arXiv:2608.03687v1`, `fields.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
+
+## Formalization Notes
+
+All references below are to `fields.tex` (`arXiv:2608.03687v1`). Each mathematical discrepancy is accompanied by a compiling counterexample on genuine Boolean-cube and Bernoulli product-measure carriers in [`ErrataWitnesses.lean`](Papers/arxiv_2608_03687/ErrataWitnesses.lean) and a verified repair or alternative argument in [`CubeLogInduction.lean`](Papers/arxiv_2608_03687/CubeLogInduction.lean) and [`ZeroFree.lean`](Papers/arxiv_2608_03687/ZeroFree.lean).
+
+### 1. Non-affineness of the solid-cube conditional partition function (`fields.tex:549`)
+
+- **Compiled claim**: In Section `(4.3)`, lines 549–551, the proof extends the conditional partition function $\Psi$ from $\{0, 1\}^J$ to $[0, 1]^J$ via multilinear extensions $\phi_i(\cdot \mid y)$ in `(4.3.3)` and $\Psi(y) = \mathbb{E}_{\overline{J}}\exp\{\sum_{i \in I}\phi_i(\cdot \mid y) + \sum_{i \notin I}\phi_i\}$ in `(4.3.4)`, and states that *"in each coordinate $\eta_j$ the function $\Psi(y)$ is affine, that is, when all other coordinates are fixed, $\Psi(y)$ is of the form $\alpha \eta_j + \beta$ for some $\alpha, \beta \in \mathbb{C}$"*.
+- **Counterexample**: $\Psi(y)$ is an expectation of exponentials of multilinear functions of $y$, so it is generally exponential (and non-affine) in each coordinate $\eta_j$. Specifically, for $n = 2$, $m = 2$, $p = q = 1/2$, $r = 24$ (so $rp = 12 \ge 12$), $L_1 = L_2 = 1/100$, $\phi_1(x) = \frac{1}{100}\xi_0\xi_1$, and $\phi_2(x) = \frac{1}{100}\xi_0$, we have $\Psi(t) = \frac{1}{2}(1 + e^{t/100})$ (`nonAffineWitness_condCubePartition_eq`), which fails $\Psi(1/2) = \frac{1}{2}(\Psi(0) + \Psi(1))$ (`nonAffineWitness_not_affine`, `exists_theorem_1_2_non_affine_condCubePartition`).
+- **Resolution**: In `CubeLogInduction.lean`, instead of invoking coordinate affineness, we subdivide each edge $[0, 1]$ of $[0, 1]^J$ into $N$ equal segments via `cubeEdgePath`, prove $|\Psi(y') - \Psi(y)| \le \|\Phi(y') - \Phi(y)\| \cdot \dots$ so each micro-step ratio lies near $1$, and obtain the sharp Lipschitz bound $|\psi(x') - \psi(x'')| \le c \sum_{i \in I_k} L_i$ (`boolCubeLog_norm_sub_le`) using only continuity of `Complex.continuousLog` on $[0, 1]^J$.
+
+### 2. Imaginary-part edge jumps exceeding $\pi$ in the sparse-field induction (`fields.tex:551, 586`)
+
+- **Compiled claim**: In Section `(4.3)`, lines 551–552 (invoked for Section `5` by line 586, *"The proof proceeds exactly as in Section 4, except we use Part (2) of Theorem 3.1, instead of Part (1)"*), the paper deduces that a continuous branch $\psi(y) = \ln \Psi(y)$ satisfies $|\Im \psi(x') - \Im \psi(x'')| < \pi$ across any edge $x', x'' \in \{0, 1\}^J$ differing in one coordinate.
+- **Counterexample**: In Theorem `(1.3)`, the parameter $L$ (and hence $\sum_{i \in I_k} L_i \le L / 5$) can be arbitrarily large. With $n = 2$, $m = 2$, $L = 20$, $r = 2$, $p = e^{-120}/2$, $\phi_1(x) = \frac{7}{2}\mathbf{i}\,\xi_0 + \frac{1}{2}\,\xi_1$, and $\phi_2(x) = \frac{1}{2}\,\xi_0$ (so $L_1 = 7/2$, $L_2 = 1/2$, and $L_1 + L_2 = 4 = L/5$), any continuous logarithm branch $s \mapsto \psi(\mathrm{cubeEdgePath}(x'', x', s))$ along the coordinate-0 edge satisfies $|\Im \psi(1) - \Im \psi(0)| = \frac{7}{2} > \pi$ (`edgePhaseWitness_branch_im_jump_gt_pi`, `edgePhaseWitness_boolCubeLog_im_jump_gt_pi`, `exists_theorem_1_3_branch_im_jump_gt_pi`). (In contrast, in Theorem `(1.2)`, the bound $\sum L_i \le \frac{1}{10\sqrt{rp}} \le \frac{1}{20\sqrt{3}}$ forces $|\alpha| < \pi$, though the affineness justification in Discrepancy 1 still fails.)
+- **Resolution**: Micro-step edge subdivision (`boolCubeLog_norm_sub_le`) applies uniformly for arbitrary $L > 0$ without assuming $|\Im \psi(x') - \Im \psi(x'')| < \pi$.
+
+### 3. Direct Theorem `(3.1)(1)` invocation in the $\overline{J} = \emptyset$ branch (`fields.tex:514–515`)
+
+- **Compiled claim**: In the $\overline{J} = \emptyset$ branch of Section `(4.3)` (lines 513–518), the proof writes that $n \le r$ and $\sum_{i : k \in J_i} L_i \le \frac{1}{10\sqrt{rp}} \le \frac{1}{5\sqrt{np}}$, and concludes *"by Part (1) of Theorem 3.1 we have $|\mathbb{E} e^{f_s}| \ge \frac{1}{2} \mathbb{E}|e^{f_s}| > 0$"*.
+- **Counterexample**: Theorem `(3.1)(1)` explicitly requires $pn \ge 12$, whereas $n \le r$ and $rp \ge 12$ do not imply $pn \ge 12$ when $n < r$. Choosing $n = 1$, $r = 24$, $p = q = 1/2$ gives $rp = 12$ while $pn = 1/2 < 12$ (`exists_theorem_1_2_empty_compl_pn_lt_twelve`); moreover, for $n = 1$ and $p = 1/10000$ (giving $pn = 1/10000 < 12$ and $1/(5\sqrt{pn}) = 20$), the function $f$ on $\{0, 1\}^1$ with $f(0) = 0$ and $f(1) = \ln 9999 + \pi\mathbf{i}$ is $20$-Lipschitz yet satisfies $\mathbb{E} e^f = \frac{9999}{10000} \cdot 1 + \frac{1}{10000} (-9999) = 0$, violating Theorem `(3.1)(1)`'s conclusion whenever $pn \ge 12$ is omitted (`smallPNPhaseCounterexample_isHammingLipschitz`, `smallPNPhaseCounterexample_integral_cexp_eq_zero`, `exists_phaseLowerBound_false_without_pn_ge_twelve`).
+- **Resolution**: In `ZeroFree.lean` (`claim_4_1`) and `PhaseLowerBound.lean` (`half_mul_integral_norm_cexp_le_norm_integral_cexp_of_card_le`), we pass directly to the Boolean cube $\{0, 1\}^J$ (using `integral_bernoulliHomMeasure_pad` to pad $J$ to $\mathrm{Fin}\, r$ when $|J| \le r$) so the effective dimension is always $r$ with $pr \ge 12$, eliminating the $\overline{J} = \emptyset$ special case completely.
+
+### 4. The `"1-Lipschitz"` hypothesis in Claim `(5.1)` (`fields.tex:580`)
+
+- **Compiled claim**: In Claim `(5.1)` (`fields.tex:579–581`), $\widehat{\phi}_m$ is assumed to be *"yet another 1-Lipschitz function"*, rather than $L_m$-Lipschitz as in Claim `(4.1)`.
+- **Counterexample**: Neither direction works with constant $1$ when $L \ne 5$:
+  1. In the inductive step when $L > 5$ (e.g., $L = 10$, $L_1 = 3/2$, $L_2 = 1/2$), the restricted functions $\phi_1(\cdot \mid x')$ are $L_1$-Lipschitz ($3/2 > 1$) and fail to be $1$-Lipschitz (`condOneLipFailWitness_not_one_lipschitz`, `exists_theorem_1_3_cond_not_one_lipschitz`), so Claim `(5.1)` with a `1`-Lipschitz restriction cannot be applied inductively.
+  2. Conversely, when $L < 5$ (e.g., $L = 1$, $L_1 = 1/5$, $L_2 = 0$), allowing a `1`-Lipschitz perturbation $\widehat{\phi}_m$ produces $\widehat{\phi}_m + \phi_1$ with Lipschitz constant exceeding $L$ ($6/5 > 1 = L$, `exists_one_lipschitz_perturbation_exceeding_L`), violating the $L$-Lipschitz bound needed for Theorem `(3.1)(2)`.
+- **Resolution**: In `ZeroFree.lean`, `claim_5_1` replaces the `"1-Lipschitz"` typo by `IsHammingLipschitz (L_fn (Fin.last m)) φHat` (matching Claim `(4.1)` and the proof in Section `5`). Additionally, the `m = 1` base case requires `r ≥ 1` (vacuously true when `r = 0` is excluded, as stated in Theorem `(1.3)`), so `claim_5_1` includes `(hr : 1 ≤ r)` alongside `hp_eq : p = Real.exp (-6 * L) / (r : ℝ)`. (Similarly, in the induction step `(4.1)`/`(5.1)`, the proof evaluates conditional expectations on `{0, 1}^J`, which handles both `J = ∅` and `J.Nonempty` seamlessly.)
+
+## Source & Attribution
+
+- **Title**: *On the dependence of the zero-free region of a partition function on the external field*
+- **Author(s)**: Alexander Barvinok
+- **Copyright**: Copyright © 2026 Alexander Barvinok (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2608.03687 (`arXiv:2608.03687v1`); arXiv math-ph (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Axioms**: Every theorem, lemma, corollary, and counterexample in `Papers.arxiv_2608_03687` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); no additional axioms, external pillars, or `sorry`s are used.
+- **Canonical carriers**: Product Bernoulli spaces use `ProbabilityTheory.bernoulliHomMeasure` and the Hamming metric `hammingDist` on `ι → Bool`; spin systems bridge to `ProbabilityTheory.isingSpin`, `ProbabilityTheory.isingHamiltonian`, and `ProbabilityTheory.isingPartition`; hypergraph matchings use `Hypergraph`, `Hypergraph.IsMatching`, and `Hypergraph.degree`; complex analysis reuses `Complex.borelCaratheodory_zero`, `Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le`, `Convex.isSimplyConnected`, `TauCeti.exists_differentiableOn_eqOn_exp_comp`, and `Complex.continuousLog`.
+- **Formalized claims & formalization notes**: Covers Sections `1.1–1.6`, `2.1–2.2`, `3.1–3.6`, `4.1–4.3`, and `5.1` of `fields.tex` (`arXiv:2608.03687v1`). Four intermediate-step and minor-statement discrepancies encountered in `fields.tex` (with compiling counterexamples in `ErrataWitnesses.lean` and repaired/alternative proofs in `CubeLogInduction.lean` and `ZeroFree.lean`) are documented in `## Formalization Notes`.
+- **Informal complexity & literature context remarks**: Complexity statements `(1.5.5)`, `(2.1)`, and `(2.2.1)` are captured via quantitative upper bounds on the Taylor truncation degree $k \le O_\delta(\ln\ln M - \ln\varepsilon)$, the recurrence step count $\sum_{l=1}^k l \le k^2$, the total number $\sum_{l=1}^k m^l \le m^{k+1}$ of moment terms, and the $2^{rk}$ local-support evaluation cardinality for each moment; background literature discussions in `1.4` and `1.6` (such as the Lee–Yang and Heilmann–Lieb theorems cited for historical context) are not part of this paper's proved results and are left informal.
+
+## Module Map
+
+| Module | Source Coverage | Main Declarations |
+|:--- |:--- |:--- |
+| [`Papers.arxiv_2608_03687.Defs`](Papers/arxiv_2608_03687/Defs.lean) | Setup `(1.1)`, `(1.5)` | `probParam`, `IsHammingLipschitz`, `DependsOnlyOn`, `HasMinimalCoordSupport`, `ApproxWithinRelError`, Bernoulli expectation lemmas |
+| [`Papers.arxiv_2608_03687.TaylorApproximation`](Papers/arxiv_2608_03687/TaylorApproximation.lean) | Lemma `(2.1)` (`(2.1.1)–(2.1.4)`) | `taylorPolyZero`, `norm_logBranch_sub_taylorPolyZero_le`, `iteratedDeriv_eq_sum_choose_logDeriv`, `logDerivTaylorPoly`, `exists_taylorDegree_le` |
+| [`Papers.arxiv_2608_03687.LaplaceMethod`](Papers/arxiv_2608_03687/LaplaceMethod.lean) | Lemmas `(3.2)`, `(3.3)`, `(3.5)`, Cor. `(3.4)` | `integral_exp_le_bernoulliMeasure`, `integral_exp_le_pow_of_isHammingLipschitz`, `integral_exp_le_exp_quadratic`, `measureReal_ge_le_exp_neg_sq_div` |
+| [`Papers.arxiv_2608_03687.PhaseLowerBound`](Papers/arxiv_2608_03687/PhaseLowerBound.lean) | Theorem `(3.1)` & Section `(3.6)` | `half_mul_integral_norm_cexp_le_norm_integral_cexp*`, `one_fifth_mul_integral_norm_cexp_le_norm_integral_cexp*` |
+| [`Papers.arxiv_2608_03687.CubeLogInduction`](Papers/arxiv_2608_03687/CubeLogInduction.lean) | Sections `(4.2)–(4.3)` (`(4.2.1)–(4.3.7)`) | `homotopy_exp_ratio`, `hybridFamily_exp_ratio`, `condCubeExt`, `boolCubeLog`, `boolCubeLog_norm_sub_le`, `integral_bernoulliHomMeasure_exp_add_cond` |
+| [`Papers.arxiv_2608_03687.ZeroFree`](Papers/arxiv_2608_03687/ZeroFree.lean) | Claims `(4.1)`, `(5.1)`, Theorems `(1.2)`, `(1.3)` | `claim_4_1`, `theorem_1_2`, `theorem_1_2_of_hasMinimalCoordSupport`, `claim_5_1`, `theorem_1_3`, `theorem_1_3_of_hasMinimalCoordSupport` |
+| [`Papers.arxiv_2608_03687.SpinSystem`](Papers/arxiv_2608_03687/SpinSystem.lean) | Section `(1.4)` (`(1.4.1)–(1.4.5)`) | `spinHamiltonian`, `spinPartitionFunction`, `fieldProb`, `hatInteraction`, `spinPartitionFunction_eq_mul_integral`, `spinPartitionFunction_eq_isingPartition`, `spinPartitionFunction_ne_zero_of_*` |
+| [`Papers.arxiv_2608_03687.PartitionApproximation`](Papers/arxiv_2608_03687/PartitionApproximation.lean) | Sections `(1.5)`, `(2.2)` (`(1.5.1)–(1.5.5)`, `(2.2.1)`) | `partitionScaleFun`, `partitionMajorant`, `partitionScaleMoment`, `approxWithinRelError_partitionScaleFun*`, `integral_prod_eq_sum_tupleSupport` |
+| [`Papers.arxiv_2608_03687.HypergraphMatchings`](Papers/arxiv_2608_03687/HypergraphMatchings.lean) | Section `(1.6)` (`(1.6.1)–(1.6.2)`) | `hardSetFamilyPoly`, `softSetFamilyPartition`, `tendsto_softSetFamilyPartition_atTop`, `hypergraphVertexPenalty`, `hypergraphMatchingSoftPartition*` |
+| [`Papers.arxiv_2608_03687.NonVacuityWitnesses`](Papers/arxiv_2608_03687/NonVacuityWitnesses.lean) | Joint hypothesis satisfiability | `witness_subgaussian_theorem_1_2_and_approx`, `witness_sparse_theorem_1_3_and_approx`, `witness_spin_system_logField`, `witness_hypergraph_matching_*` |
+| [`Papers.arxiv_2608_03687.ErrataWitnesses`](Papers/arxiv_2608_03687/ErrataWitnesses.lean) | Counterexamples for `## Formalization Notes` | `nonAffineWitness_*`, `edgePhaseWitness_*`, `exists_theorem_1_2_empty_compl_pn_lt_twelve`, `condOneLipFailWitness_*` |
+
+Umbrella import: [`Papers/arxiv_2608_03687.lean`](Papers/arxiv_2608_03687/).

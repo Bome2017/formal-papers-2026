@@ -1,0 +1,55 @@
+# Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem (`arXiv:2608.20671v1`)
+
+Lean 4 formalization of Takuma Imamura, *Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem* (`arXiv:2608.20671v1`, 2026), proved under standard Lean axioms.
+
+## Formalization Notes
+
+1. **Block-triangular fixed-point decomposition theorem (`main.tex`, Section 5.2 `\label{sec:updates}`, unlabelled `\begin{thm}` at lines 848–864 of `arXiv:2608.20671v1`)**:
+   - **Source statement**:
+     - Line 850 reads: *"Assume that for all $1 \le i \le s$, the function $f_s$ does not dependent on the variables in the second block $\mathbb{N}^t$."*
+     - Line 858 writes $\varphi^{(n)}_{e_{s+j}} = g_{s+j}(\vec{e}_T, -)$ for $1 \le j \le t$, whereas line 855 defines $g_1, \dots, g_t$ indexed by $1 \le j \le t$.
+     - Line 860 defines $\vec{e} := (e_1, \dots, e_s, r_1, \dots, r_t)$ using undeclared variables $r_1, \dots, r_t$ instead of the second-block solution $\vec{e}_T = (e_{s+1}, \dots, e_{s+t})$ introduced on line 856.
+     - Line 862 states the conclusion for $1 \le i \le s + 1$ rather than $1 \le i \le s + t$.
+   - **Explanation**: As confirmed by the author's proof immediately following on lines 867–874 (*"For $1 \le i \le s$, since $f_i$ does not depend on the second block by assumption..."* and *"$\varphi^{(n)}_{e_{s+j}} = g_j(\vec{e}_T, -) = f_{s+j}(e_S, e_T)$"*), all four items are minor subscript/variable typographical slips for $f_i$ ($1 \le i \le s$), $g_j$ ($1 \le j \le t$), $\vec{e} = (e_1, \dots, e_s, e_{s+1}, \dots, e_{s+t})$, and $1 \le i \le s + t$. If independence from $\mathbb{N}^t$ is assumed literally only for $f_s$ rather than for every $f_i$ ($1 \le i \le s$), then for $s = 2, t = 1, n = 0$ over the canonical acceptable numbering `Computability.stdNumbering 0`, the first equation $f_1(u, v) = v_1$ can depend on the second block while $f_2(u, v) = 0$ does not, so solving the first block at $v = 0$ and then solving $f_3$ for $e_3 \ne 0$ breaks the first equation $\varphi^{(0)}_{e_1} = f_1(\vec{e}_S, \vec{e}_T)$.
+   - **Lean counterexample & amended theorem**:
+     - Counterexamples to the literal $f_s$-only hypothesis on `Computability.stdNumbering 0` and `Computability.stdNumbering 1`: `Papers.arxiv_2608_20671.exists_counterexample_literal_block_triangular` and `Papers.arxiv_2608_20671.exists_counterexample_literal_block_triangular_std1` (`Papers/arxiv_2608_20671/Decomposition.lean`).
+     - Amended theorem and two-stage existence corollary matching lines 867–882: `Papers.arxiv_2608_20671.block_triangular_fixed_point` and `Papers.arxiv_2608_20671.exists_block_triangular_fixed_point` (`Papers/arxiv_2608_20671/Decomposition.lean`).
+
+## Source & Attribution
+
+- **Title**: *Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem*
+- **Author(s)**: Takuma Imamura
+- **Copyright**: Copyright © 2026 Takuma Imamura (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2608.20671 (`arXiv:2608.20671v1`); arXiv cs.CR (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Verification
+
+All mathematical definitions, theorems, algorithms, complexity bounds, and structural properties in `arXiv:2608.20671v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms or conditional hypotheses. Non-mathematical prose discussions and empirical AWS Nitro / Python prototype latency tables (Sections 1, 4.2, 6.1–6.5, 7, Appendix A, and Appendix D) contain no additional theorem statements beyond the mathematical models formalized below.
+
+## Module Mapping
+
+- `PaperLib/Computability/Enumeration/AcceptableNumbering.lean` (Section 2.1 `\label{sec:mutual-fixed-points}` & Appendix B `\label{app:proofs}`):
+  - `Computability.IsComputableNumbering`, `Computability.IsAcceptableNumbering`, `Computability.stdNumbering`, `Computability.isAcceptableNumbering_stdNumbering`: computable and acceptable numberings of $n$-ary partial computable functions $\mathcal{P}^{(n)}$ on $\mathbb{N}$ and acceptability of the standard `Nat.Partrec.Code` numbering.
+  - `Computability.IsAcceptableNumbering.exists_smn`: uniform $S^m_n$ parameter theorem.
+  - `Computability.IsAcceptableNumbering.kleene_second_recursion`, `Computability.IsAcceptableNumbering.kleene_second_recursion_cons`, `Computability.IsAcceptableNumbering.exists_fixed_point`: Kleene's second recursion theorem in effective and existence forms.
+  - `Computability.IsAcceptableNumbering.smullyan_simultaneous_recursion`, `Computability.IsAcceptableNumbering.exists_simultaneous_fixed_point`: Smullyan's simultaneous recursion theorem in effective and existence forms.
+- `Papers/arxiv_2608_20671/Codec.lean` (Section 2.2 `\label{sec:transpiler}` & Appendix C `\label{app:design}`):
+  - `Papers.arxiv_2608_20671.Bytes`, `Papers.arxiv_2608_20671.encodeBase64`, `Papers.arxiv_2608_20671.decodeBase64`, `Papers.arxiv_2608_20671.decodeBase64_encodeBase64`, `Papers.arxiv_2608_20671.encodeBase64_length`, `Papers.arxiv_2608_20671.encodeBase64_ne_quote`: RFC 4648 Base64 codec, unconditional round-trip decoding, exact output length formula, and single-quote delimiter disjointness.
+  - `Papers.arxiv_2608_20671.CanonicalRecord`, `Papers.arxiv_2608_20671.encodeVarint`, `Papers.arxiv_2608_20671.decodeVarint`, `Papers.arxiv_2608_20671.encodeRecord`, `Papers.arxiv_2608_20671.decodeRecord`, `Papers.arxiv_2608_20671.decodeRecord_encodeRecord`, `Papers.arxiv_2608_20671.encodeRecord_length_bounds`: arbitrary-precision LEB128 record framing and canonical Base64 serialization with unconditional round-trip decoding and linear byte-size bounds.
+- `Papers/arxiv_2608_20671/Transpiler.lean` (Section 2.2 `\label{sec:transpiler}`, Algorithm 1 `\label{algo:pseudocode}`, Figure 2 `\label{fig:layout}`, Appendix C `\label{app:design}`):
+  - `Papers.arxiv_2608_20671.BodySegment`, `Papers.arxiv_2608_20671.NodeTemplate`, `Papers.arxiv_2608_20671.rawBody`, `Papers.arxiv_2608_20671.rewriteBody`, `Papers.arxiv_2608_20671.rewriteBody_length_bounds`: multi-node pseudocode templates and syntactic rewriting of node-id references into `render(M)` calls.
+  - `Papers.arxiv_2608_20671.emittedNode`, `Papers.arxiv_2608_20671.emittedNode_shared_components`, `Papers.arxiv_2608_20671.renderFromData`, `Papers.arxiv_2608_20671.renderSource`, `Papers.arxiv_2608_20671.renderSource_emittedNode`, `Papers.arxiv_2608_20671.twoNodeTemplate_mutual_reconstruction`: emitted node layout $e_N = H \parallel \mathrm{SELF}(N) \parallel \mathrm{DATA}(d) \parallel F \parallel \widehat{P}_N$, Algorithm 1 unconditional byte-for-byte reconstruction guarantee, and concrete two-node (`__NODE1`, `__NODE2`) mutual reconstruction witness.
+- `Papers/arxiv_2608_20671/Scaling.lean` (Section 4.1 `\label{sec:cost}`):
+  - `Papers.arxiv_2608_20671.templateByteSize`, `Papers.arxiv_2608_20671.transpileData_length_bounds`, `Papers.arxiv_2608_20671.emittedNode_length_bounds`, `Papers.arxiv_2608_20671.total_emitted_length_bounds`, `Papers.arxiv_2608_20671.transpileData_length_isTheta_top`, `Papers.arxiv_2608_20671.emittedNode_length_isTheta_top`, `Papers.arxiv_2608_20671.total_emitted_length_isTheta_top`, `Papers.arxiv_2608_20671.transpileData_length_isTheta`, `Papers.arxiv_2608_20671.emittedNode_length_isTheta`, `Papers.arxiv_2608_20671.total_emitted_length_isTheta`: linear and asymptotic (`Asymptotics.IsTheta` uniformly on `⊤` and sequentially along `atTop`) byte-size bounds $|d| = \Theta(T)$, $|e_N| = \Theta(T)$, and $\sum_{N \in \mathcal{N}} |e_N| = \Theta(k T)$.
+- `Papers/arxiv_2608_20671/Attestation.lean` (Section 3 `\label{sec:reference-value-derivation}`, Section 5.1 `\label{sec:offload}`, and Section 6 `\label{sec:common-image}`):
+  - `Papers.arxiv_2608_20671.sourceToMeasurement`, `Papers.arxiv_2608_20671.sourceToMeasurement_id`, `Papers.arxiv_2608_20671.sourceToMeasurement_reproducible`: source-to-measurement composition $\mu \circ \beta$ for source-code ($\beta = \mathrm{id}$) and reproducible-build deployments.
+  - `Papers.arxiv_2608_20671.exists_mutual_attestation_fixed_point`, `Papers.arxiv_2608_20671.effective_mutual_attestation_fixed_point`, `Papers.arxiv_2608_20671.two_node_mutual_attestation_sound`, `Papers.arxiv_2608_20671.emitted_two_node_mutual_attestation_sound`: existence and effective compilation of mutually attesting node families via Smullyan's simultaneous recursion theorem and bidirectional appraisal soundness.
+  - `Papers.arxiv_2608_20671.intrinsic_self_deployment_verification`, `Papers.arxiv_2608_20671.intrinsic_single_node_auditability`: intrinsic self-deployment verification and single-node family auditability.
+  - `Papers.arxiv_2608_20671.offloaded_ccp_appraisal_sound`, `Papers.arxiv_2608_20671.offloaded_ccp_rejects_mismatch`, `Papers.arxiv_2608_20671.common_image_unary_fixed_point`, `Papers.arxiv_2608_20671.common_image_role_fixed_point`: appraisal soundness and mismatch rejection for offloaded Confidential Computing Proof builds and unary and multi-role fixed-point reductions for common-image deployments.
+- `Papers/arxiv_2608_20671/Decomposition.lean` (Section 5.2 `\label{sec:updates}` and Figure 1 `\label{fig:condensation-graph}`):
+  - `Papers.arxiv_2608_20671.block_triangular_fixed_point`, `Papers.arxiv_2608_20671.exists_block_triangular_fixed_point`, `Papers.arxiv_2608_20671.exists_counterexample_literal_block_triangular`, `Papers.arxiv_2608_20671.exists_counterexample_literal_block_triangular_std1`: repaired block-triangular simultaneous fixed-point decomposition and two-stage existence theorems, alongside counterexamples to the literal un-amended statement (see `## Formalization Notes`).
+  - `Papers.arxiv_2608_20671.dependencyDigraph`, `Papers.arxiv_2608_20671.isAcyclic_condensation_dependency`, `Papers.arxiv_2608_20671.reflTransGen_iff_condensation_reflTransGen`, `Papers.arxiv_2608_20671.sink_scc_closed`, `Papers.arxiv_2608_20671.reverse_topological_incremental_fixed_point`, `Papers.arxiv_2608_20671.exists_reverse_topological_fixed_point`, `Papers.arxiv_2608_20671.exists_incremental_update_fixed_point`, `Papers.arxiv_2608_20671.incremental_update_preserves_unreachable`: condensation DAG $C(G)$, sink SCC closure, constructive reverse-topological transpilation, and constructive incremental updates leaving unreachable nodes unchanged.
+  - `Papers.arxiv_2608_20671.fig1Graph`, `Papers.arxiv_2608_20671.fig1Graph_condensation_properties`: concrete verification of the 8-node dependency graph $G$ and 4-SCC condensation DAG $C(G)$ of Figure 1.

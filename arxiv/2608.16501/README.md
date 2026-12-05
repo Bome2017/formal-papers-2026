@@ -1,0 +1,33 @@
+# Symmetry-Fixed Holonomies and Spectral Isolation in Two-Cycle Photonic Geometries
+
+Lean 4 formalization of Michel Planat, *Symmetry-Fixed Holonomies and Spectral Isolation in Two-Cycle Photonic Geometries: A Square Parent Manifold for a Qubit and a Hexagonal Qutrit Manifold* (`arXiv:2608.16501v1`).
+
+## Source & Attribution
+
+- **Title**: *Symmetry-Fixed Holonomies and Spectral Isolation in Two-Cycle Photonic Geometries A Square Parent Manifold for a Qubit and a Hexagonal Qutrit Manifold*
+- **Author(s)**: Michel Planat
+- **Copyright**: Copyright © 2026 Michel Planat (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2608.16501 (`arXiv:2608.16501v1`); DOI: https://doi.org/10.3390/quantum8030088; Quantum Rep. 2026, 8(3), 88
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All formalizable mathematical definitions, propositions, theorems, remarks, shell tables, and finite-device spectral formulas in `arXiv:2608.16501v1` (`SymmetryFixedHolonomiesarxiv.tex`, Sections 1–7 and Appendices A–B) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no additional axioms. The Gaussian-disorder Monte Carlo simulation rows in Table 4 (`tab:tolerances`) are explicitly described in the paper as a fixed-seed numerical design simulation rather than mathematical theorems and are accordingly outside the scope of the formal proofs.
+
+## Section-to-Module Mapping
+
+| Paper Section / Label | Lean Module | Key Formalized Results |
+|:--- |:--- |:--- |
+| Sec. 1–2 (`eq:holonomy-variables`, `eq:torus-spectrum`, `prop:rectangular`, `prop:rational`, `rem:not-detectable`) | [`Papers/arxiv_2608_16501/HolonomySpectrum.lean`](Papers/arxiv_2608_16501/HolonomySpectrum.lean) | Holonomy torus $\mathbb{R}^2/\mathbb{Z}^2$, period Gram matrix $G_\tau$, dual quadratic form $Q_\tau$, gap maximization at $(1/2,1/2)$ on all rectangular tori $\tau = it$ ($t > 0$), rationality and torsion of deep holes for imaginary-quadratic $\tau$, and non-CM counterexamples ($\tau = i\sqrt{\pi}$). |
+| Sec. 3.1 (`thm:units`, `rem:delicate`) | [`Papers/arxiv_2608_16501/LatticeUnits.lean`](Papers/arxiv_2608_16501/LatticeUnits.lean) | Orientation-preserving unit group $\mathrm{Aut}^+(Q_\tau) \subset SL_2(\mathbb{Z})$, fixed-point subgroup $(I-S)^{-1}\mathbb{Z}^2/\mathbb{Z}^2$ of order $\lvert\det(I-S)\rvert$, fixed sets of $S_4$ and $S_3$, gradient vanishing and Hessian proportionality $\mathrm{Hess}\,F \propto G_\tau^{-1}$ for $C^2$ $S$-invariant functions, $S_6$ swap of hexagonal deep holes, and non-differentiability of $\delta_i$ at $(1/2,1/2)$. |
+| Sec. 3.1 (`thm:units` (ii)) | [`Papers/arxiv_2608_16501/ExceptionalDeepHoles.lean`](Papers/arxiv_2608_16501/ExceptionalDeepHoles.lean) | Exact characterization of deep holes at $\tau = i$ ($\delta_i = 1/2$, unique deep hole $(1/2,1/2) \bmod \mathbb{Z}^2$) and $\tau = \rho$ ($\delta_\rho = 4/9$, deep holes $(1/3,2/3)$ and $(2/3,1/3) \bmod \mathbb{Z}^2$). |
+| Sec. 3.2 (`eq:determinant`, `prop:square-value`, `prop:hex-value`) | [`Papers/arxiv_2608_16501/ThetaProduct.lean`](Papers/arxiv_2608_16501/ThetaProduct.lean) | Odd Jacobi theta function $\vartheta_1(\zeta \mid \tau)$, quasi-periodicity, Jacobi triple product identity, and special-value identities for $\lvert\vartheta_1(\zeta\mid\tau)/\eta(\tau)\rvert^2$ at $\tau = i$ and $\tau = \rho$. |
+| Sec. 3.2 & Rem. 2.3 (`eq:determinant`, `rem:convention`, `thm:response`, `rem:not-detectable`) | [`Papers/arxiv_2608_16501/DeterminantResponse.lean`](Papers/arxiv_2608_16501/DeterminantResponse.lean) | $\mathbb{Z}^2$-periodicity of $D_\tau(u,v)$, $\Delta_\zeta \log D_\tau = -4\pi/\Im\tau$, exact determinant current $\bm{\mathcal{J}} = 0$ and susceptibility $\mathcal{K} = 2\pi(\Im\tau)G_\tau^{-1}$ at $(i,(1/2,1/2))$ and $(\rho,(1/3,2/3)), (\rho,(2/3,1/3))$, and non-CM examples $\tau = i\pi, ie$. |
+| Sec. 3.2 (`prop:square-value`, `prop:hex-value`, `rem:hex-value`) | [`Papers/arxiv_2608_16501/DeterminantValues.lean`](Papers/arxiv_2608_16501/DeterminantValues.lean) | Exact values $D_i(1/2,1/2) = 2$ and $D_\rho(1/3,2/3) = D_\rho(2/3,1/3) = \sqrt{3}$, and $3$-torsion product $\prod_{P \in E_\rho[3]\setminus\{0\}} D_\rho(P) = 9$. |
+| Sec. 3.2 (`rem:not-general`) | [`Papers/arxiv_2608_16501/TwoIResponse.lean`](Papers/arxiv_2608_16501/TwoIResponse.lean) | Failure of the isotropic Hessian closed form at $\tau = 2i$, $a = (1/2,1/2)$. |
+| Sec. 4–5 & App. A–B (`tab:compare`, `eq:round-spectrum`, `prop:round`, `prop:splitting`, `eq:sharp-domain`, `rem:no-signature`) | [`Papers/arxiv_2608_16501/ShellsAndSplitting.lean`](Papers/arxiv_2608_16501/ShellsAndSplitting.lean) | First three square and hexagonal momentum shells, round $S^3$ benchmark degeneracies $(\ell+1)^2$ and gap $5/R^2$, exact linear branch splitting, stationary centroid with Hessian $2G_\tau^{-1}$, $Q_\tau^{1/2}$-ball isolation bound, sharp square and round validity domains, and rectangular centroid Hessian. |
+| Sec. 6 (`sec:qubit`, `rem:fricke`, `fig:cayley-node`) | [`Papers/arxiv_2608_16501/PhotonicEncoding.lean`](Papers/arxiv_2608_16501/PhotonicEncoding.lean) | Orthogonal projector subspace leakage gap bound under selector perturbations and Cayley cubic $\mathrm{SU}(2)$ character variety $x^2 + y^2 + z^2 - xyz - 4 = 0$ with node $(-2,-2,2)$ at $(1/2,1/2)$. |
+| Sec. 7 & App. B (`sec:device`, `eq:device-hamiltonian`, `eq:square-device-spectrum`, `eq:triangular-device-spectrum`, `tab:device-numbers`) | [`Papers/arxiv_2608_16501/PhotonicDevice.lean`](Papers/arxiv_2608_16501/PhotonicDevice.lean) | Finite $N \times N$ twisted square and triangular graph Hamiltonians, Hermiticity, exact Bloch eigenvalues, global maximization at $(1/2,1/2)$, branches, centroids, slopes $A_N, B_N$, curvature $C_N$, two-Lorentzian merging threshold $\Gamma < \sqrt{3}\,\Delta$, and certified rational interval bounds at $N = 8$, $j = 16\text{ GHz}$. |
+| Top-level export | [`Papers/arxiv_2608_16501.lean`](Papers/arxiv_2608_16501/Umbrella.lean) | Re-exports all modules in `namespace Papers.arxiv_2608_16501`. |

@@ -1,0 +1,27 @@
+# Robustness without Wrinkles: Parallel Simulation and Robust MPC for Certified Deformable Manipulation
+
+Formalization in Lean 4 (`v4.36.0`) of `arXiv:2606.14188v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Source & Attribution
+
+- **Title**: *Robustness without Wrinkles: Parallel Simulation and Robust MPC for Certified Deformable Manipulation*
+- **Author(s)**: Wei-Chen Li, Jeffrey Fang, Sasanka Polisetti, Yuexi Song, Glen Chou
+- **Copyright**: Copyright © 2026 Wei-Chen Li, Jeffrey Fang, Sasanka Polisetti, Yuexi Song, Glen Chou (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2606.14188 (`arXiv:2606.14188v1`); arXiv cs.RO (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Formalization Overview
+
+This formalization formalizes the mathematical definitions, algebraic identities, differentiable sensitivity formulas, parallel scan recursions, and conformal reachability theorems in Sections 2–3 and Appendix A of `arXiv:2606.14188v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Hardware perception pipelines, GPU kernel benchmarks, and physical robot experiments in Section 4 and Appendices B–F are empirical evaluations and are out of scope.
+
+| Source Section / Item | Lean Module | Key Formalized Definitions & Theorems |
+| --- | --- | --- |
+| Section 2 (`preliminaries.tex`, Eqs. `(1)`–`(2)`) | [`Papers/arxiv_2606_14188/Simulator.lean`](Papers/arxiv_2606_14188/Simulator.lean) | `unitEuclideanBall`, `CausalOutputPolicy`, `closedLoopState`, `closedLoopMeas`, `closedLoopState_eq_stateRollout_of_zero_disturbance`, `closedLoopState_congr` |
+| Section 3.1 (`method.tex`, Eqs. `(3)`–`(4)`) | [`Papers/arxiv_2606_14188/Simulator.lean`](Papers/arxiv_2606_14188/Simulator.lean) | `ContactVec`, `frictionCone`, `dualFrictionCone`, `innerDual_frictionCone`, `innerDual_dualFrictionCone`, `isRegular_frictionCone`, `isSalient_dualFrictionCone`, `not_isSalient_dualFrictionCone_zero`, `IsHolonomicComplementarity`, `IsContactComplementarity`, `IsQuasiStaticDynamics`, `isContactComplementarity_iff_proj`, `isContactComplementarity_iff_variational`, `firstStageResidual`, `hasFDerivAt_firstStageResidual`, `hasFDerivAt_firstStageResidual_params`, `secondStageObj`, `IsSecondStageKKT`, `secondStage_globalMin_of_kkt`, `secondStage_unique_globalMin_of_kkt`, `secondStage_variational_ineq_of_min` |
+| Section 3.1 & Section 3.3 (`method.tex`, Eq. `(5)` & APG) | [`Papers/arxiv_2606_14188/DiffSimAndSmoothing.lean`](Papers/arxiv_2606_14188/DiffSimAndSmoothing.lean) | `implicit_fderiv_firstStage`, `implicit_fderiv_secondStage`, `adjoint_vjp_simulator`, `hasFDerivAt_loss_simulator_chain`, `apgState`, `apgControl`, `apgRolloutCost`, `hasFDerivAt_apg_rollout_cost`, `smoothedStiffness`, `tendsto_smoothedStiffness_zero`, `IsRelaxedContactComplementarity`, `isRelaxedContactComplementarity_zero_iff`, `witness_firstStage_zero_and_fderiv`, `witness_secondStage_active_boundary_kkt` |
+| Section 3.2 (`method.tex`, Eqs. `(6)`–`(7c)`) | [`Papers/arxiv_2606_14188/OutputFeedbackSLS.lean`](Papers/arxiv_2606_14188/OutputFeedbackSLS.lean) | `blockDownshift`, `blockDiagMat`, `slsStateMatrix`, `isStrictBlockLowerTriangular_one_sub_slsStateMatrix`, `isUnit_slsStateMatrix`, `slsStateMatrix_mulVec_dynamics_iff`, `SlsPhiLeftEq`, `SlsPhiRightEq`, `SlsPhiFeasible`, `sls_closedLoop_realization`, `assemblePhiXW`, `assemblePhiUW`, `assemblePhiXE`, `assemblePhiUE`, `slsPhiFeasible_assemble`, `isBlockLowerTriangular_assemble` |
+| Section 3.2 (`method.tex`, Eqs. `(7d)`–`(11)`) | [`Papers/arxiv_2606_14188/ParallelScanAndTubes.lean`](Papers/arxiv_2606_14188/ParallelScanAndTubes.lean) | `linAct`, `rowTwoNorm`, `abs_linAct_apply_le_rowTwoNorm`, `exists_linAct_apply_eq_rowTwoNorm`, `AffineSafeConstraint`, `ofOptimization_tightening1`, `ofOptimization_tightening1_sound`, `ofOptimization_tightening1_iff`, `ofOptimization_tightening2`, `stateReachableTube`, `mem_stateReachableTube_of_tightening2`, `kalmanGainStep`, `kalmanCovStep`, `KalmanScanElem`, `kalmanScanOp`, `kalmanScanOp_step_Ptilde_eq_kalmanCovStep`, `kalmanScanOp_assoc`, `observerPhiX`, `observerPhiY`, `observerPhiX_eq_observerScanProd`, `exists_coupled_ofSls_fin_two_witness` |
+| Section 3.4 & Appendix A (`thm:perceived_to_true_tubes`) | [`Papers/arxiv_2606_14188/ConformalTubes.lean`](Papers/arxiv_2606_14188/ConformalTubes.lean) | `minkowskiAdd`, `pontryaginSub`, `minkowskiAdd_subset_of_subset_pontryaginSub`, `scaledUnitBall_eq_image_unitEuclideanBall`, `cpResidualScore`, `cpQuantile`, `cpPredictionSet`, `cpSurrogateStep_mem_cpPredictionSet`, `split_conformal_coverage_of_exchangeableAt`, `prob_forall_ge_one_sub_mul`, `trueStateTube`, `perceived_to_true_tubes`, `true_state_safe_of_tightened_perceived_tube`, `exists_conformal_tube_witness` |
+| Entry point | [`Papers/arxiv_2606_14188.lean`](Papers/arxiv_2606_14188/) | Re-exports all five formalization modules above |

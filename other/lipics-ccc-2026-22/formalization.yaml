@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.lipics_ccc_2026_22"
+  description: "Lean 4 formalization of \"Multilinear Algebraic Branching Programs and the Min-Partition Rank Method\" (doi:10.4230/LIPIcs.CCC.2026.22)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Multilinear Algebraic Branching Programs and the Min-Partition Rank Method"
+    authors:
+      - "Théo Borém Fabris"
+      - "Nutan Limaye"
+      - "Srikanth Srinivasan"
+      - "Amir Yehudayoff"
+    id: "doi:10.4230/LIPIcs.CCC.2026.22"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2026.22"
+    source_category: "other"
+    doi: "10.4230/LIPIcs.CCC.2026.22"
+    venue: "LIPIcs CCC 2026"
+    language: "en"
+    note: "Published open-access under CC-BY-4.0 (LIPIcs CCC 2026)."
+
+classification:
+  arxiv:
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

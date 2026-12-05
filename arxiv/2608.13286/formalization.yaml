@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.13286"
+  description: "Lean 4 formalization of \"Fixed Point Theorems for Hardy--Rogers Type Multivalued Mappings in b-Metric Spaces\" (arXiv:2608.13286)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fixed Point Theorems for Hardy--Rogers Type Multivalued Mappings in b-Metric Spaces"
+    authors:
+      - "Hezekiah Seun Adewinbi"
+      - "Oluwatosin Temitope Mewomo"
+    id: "https://arxiv.org/abs/2608.13286"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.13286"
+    source_category: "arxiv"
+    arxiv: "2608.13286"
+    arxiv_version: "v2"
+    updated_date: "2026-10-02"
+    venue: "arXiv math.FA (2026)"
+    note: "source_tarball_sha256=bac637a3be3f0415d2bee1e39fafb13f3687671d47c936efed29f1c38edefc2f"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

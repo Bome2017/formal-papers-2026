@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2605_23805"
+  description: "Lean 4 formalization of \"Recursion and proof theoretical characterizations of small circuit classes with modulo counting via discrete differential equations (long version)\" (arxiv:2605.23805v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Recursion and proof theoretical characterizations of small circuit classes with modulo counting via discrete differential equations (long version)"
+    authors:
+      - "Melissa Antonelli"
+      - "Arnaud Durand"
+      - "Rui Li"
+    id: "arxiv:2605.23805v2"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.23805v2"
+    source_category: "arxiv"
+    arxiv: "2605.23805v2"
+    submitted_date: "2026-05-22"
+    updated_date: "2026-05-25"
+
+classification:
+  arxiv:
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

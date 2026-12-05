@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.06667"
+  description: "Lean 4 formalization of \"Sharp Bounds for Higher-Order Schippers Functionals Associated with Lune and Bean Domains\" (arXiv:2608.06667)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sharp Bounds for Higher-Order Schippers Functionals Associated with Lune and Bean Domains"
+    authors:
+      - "Hari M. Srivastava"
+      - "Pradip Das"
+      - "Firdoshi Parveen"
+    id: "https://arxiv.org/abs/2608.06667"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.06667"
+    source_category: "arxiv"
+    arxiv: "2608.06667"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-18"
+    updated_date: "2026-09-21"
+    note: "source_tarball_sha256=c20722fc2d337e2eaebcf6c5cd2cca53f1ca34d8cf14e2174c8add9e0e2e7335"
+
+classification:
+  arxiv:
+    - "math.CV"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2611.11357"
+  description: "Lean 4 formalization of \"A divisorial domain with non-Prüfer normalization\" (arXiv:2611.11357)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A divisorial domain with non-Prüfer normalization"
+    authors:
+      - "Viet-Hoang Tran"
+    id: "https://arxiv.org/abs/2611.11357"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.11357"
+    source_category: "arxiv"
+    arxiv: "2611.11357"
+    arxiv_version: "v1"
+    submitted_date: "2026-11-08"
+    updated_date: "2026-11-10"
+    note: "source_tarball_sha256=4c689a91dc769c247850d862f8757990174e735ddc3f4c6ca9bc3cf447891837"
+
+classification:
+  arxiv:
+    - "math.AC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

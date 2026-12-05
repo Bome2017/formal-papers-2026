@@ -1,0 +1,70 @@
+# Automating Reformulation for Parallel ADMM (`arXiv:2603.19417v1`)
+
+Lean 4 formalization of Kaizhao Sun, Baihao Wu, Kun Yuan, and Wotao Yin, *Automating Reformulation for Parallel ADMM*, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s or custom axioms.
+
+## Formalization Notes
+
+The notes below record minor statement discrepancies identified in Kaizhao Sun, Baihao Wu, Kun Yuan, and Wotao Yin, *Automating Reformulation for Parallel ADMM* (`arXiv:2603.19417v1`, `main.tex`), together with the counterexamples and amended formulations proved under standard Lean axioms in `Papers/arxiv-2603.19417/`.
+
+### 1. Missing Edge-Insertion Step in Algorithm 3 Pseudocode (`main.tex:679-690`)
+
+- **Source reference**: `main.tex`, Algorithm 3 (lines 679–690, `arXiv:2603.19417v1`).
+- **Note**: In lines 680–686, when an edge $e = \{u, v\} \in E$ has $\sigma(e)[1] = 1$, the pseudocode introduces a new vertex $w$ and appends $w$ to $\texttt{L}$ or $\texttt{R}$, omitting the step that inserts the two half-edges $\{u, w\}$ and $\{v, w\}$ into $\widehat{E}$ (even though the accompanying algebraic text in lines 588–591 and 721 explicitly states that $(i, j)$ is replaced by $(i, w)$ and $(w, j)$). Without those edge insertions, subdivided constraints vanish from $\widehat{E}$.
+- **Counterexample (`EdgeSubdivision.lean`)**: `Papers.arxiv_2603_19417.alg3LiteralGraph` and `Papers.arxiv_2603_19417.errata_alg3_literal_loses_constraint` prove on `SimpleGraph.completeGraph (Fin 3)` (with Example 1 KCL constraints) that `![1, 1, 0]` is feasible and `0` is edge-infeasible on the original problem, yet `0` becomes edge-feasible under the literal Algorithm 3 graph `alg3LiteralGraphProblem` when all edges or a single edge `s(0, 2)` are subdivided.
+- **Formalization**: `Papers.arxiv_2603_19417.bipartiteConstructedGraph` (`Defs.lean`) inserts both half-edges `{Sum.inl u, Sum.inr e}` and `{Sum.inl v, Sum.inr e}` into $\widehat{E}$ whenever $(\sigma\,e).1 = \mathrm{true}$, preserving primal feasibility and global optimality (`Papers.arxiv_2603_19417.subdivLift_isFeasible_iff`, `Papers.arxiv_2603_19417.subdivLift_isOptimal_iff`, and `Papers.arxiv_2603_19417.exists_subdividedGraphProblem_isFeasible_iff` in `EdgeSubdivision.lean`).
+
+### 2. Same-Side Subdivision Rule in GNN Inference (`main.tex:880`)
+
+- **Source reference**: `main.tex`, Section 2.3.3 ("Learning Objective", line 880, `arXiv:2603.19417v1`).
+- **Note**: When a vertex assignment $c : V \to \{0, 1\}$ assigns both endpoints of an edge $e = (i, j) \in E$ to the same side ($c(i) = c(j)$), line 880 specifies $\sigma(e) = (1, c(i))$ ("the newly created node will be assigned to the same partition as node $i$"). Placing the subdivision node $w_e$ on the same partition as $i$ and $j$ produces monochromatic edges $(i, w_e)$ and $(w_e, j)$, violating the bipartition $(\texttt{L}, \texttt{R})$.
+- **Counterexample (`MilpBipartization.lean`)**: `Papers.arxiv_2603_19417.not_isBipartiteWith_gnnEdgeMapLiteral_of_adj_eq` and `Papers.arxiv_2603_19417.not_isBipartiteWith_gnnEdgeMapLiteral_completeGraph_fin3` formalize the literal rule `gnnEdgeMapLiteral` and prove that on `SimpleGraph.completeGraph (Fin 3)`, every vertex coloring $c : \mathrm{Fin}\,3 \to \mathrm{Bool}$ yields a non-bipartite partition `(leftPart, rightPart)`.
+- **Formalization**: `Papers.arxiv_2603_19417.gnnEdgeMap` replaces $c(i)$ with $\neg c(i)$ ($\sigma(e) = (1, \neg c(i))$ when $c(i) = c(j)$), agreeing with the MILP decoding `(milpPointOfColor G c).toEdgeMap` (`gnnEdgeMap_eq_toEdgeMap_milpPointOfColor`) and making `bipartiteConstructedGraph G (gnnEdgeMap c)` bipartite with `(leftPart, rightPart)` for every graph $G$ and every $c$ (`Papers.arxiv_2603_19417.isEdgeBipartization_gnnEdgeMap`, `Papers.arxiv_2603_19417.isBipartiteWith_gnnEdgeMap`).
+
+### 3. Factor of $2$ in Remark 2 Column-Dimension Balance Constraint (`main.tex:804-806`)
+
+- **Source reference**: `main.tex`, Remark 2 ("Balanced Partitions", lines 804–806, `arXiv:2603.19417v1`).
+- **Note**: Under the edge-subdivision substitution `main.tex:590` ($Q_i^e x_i - w_e = 0$, $Q_j^e x_j + w_e = b^e$), the auxiliary block $w_e$ has dimension $\mathrm{dim}(e)$ and vertical coupling matrix $[-\mathrm{Id}; -\mathrm{Id}] \in \mathbb{R}^{2\,\mathrm{dim}(e) \times \mathrm{dim}(e)}$, which has $\mathrm{dim}(e)$ columns and $2\,\mathrm{dim}(e)$ nonzero entries. Lines 804–806 reuse the nonzero coefficient $(2\,\mathrm{dim}(e))$ from lines 807–809 inside the column-count equation $\sum_{i \in V} \mathrm{dim}(i) x_i^{\texttt{L}} + \sum_{e \in E} (2\,\mathrm{dim}(e)) x_e^{\texttt{L}} \approx \sum_{i \in V} \mathrm{dim}(i) x_i^{\texttt{R}} + \sum_{e \in E} (2\,\mathrm{dim}(e)) x_e^{\texttt{R}}$, double-counting subdivision columns.
+- **Counterexample (`PartitionBounds.lean`)**: `Papers.arxiv_2603_19417.remark2_colDim_lt_double_of_subdiv` proves strict inequality whenever at least one positive-dimensional subdivision variable resides on $\texttt{L}$, and `Papers.arxiv_2603_19417.remark2_colDim_K3_counterexample` proves on `SimpleGraph.completeGraph (Fin 3)` (all vertices on $\texttt{R}$, $\mathrm{dim}(e) = 1$) that the true left column dimension is `3` while the literal expression with $2\,\mathrm{dim}(e)$ equals `6`.
+- **Formalization**: `Papers.arxiv_2603_19417.leftPart_colDim_eq_sum` and `Papers.arxiv_2603_19417.rightPart_colDim_eq_sum` prove the exact `Module.finrank ℝ` column-dimension totals with subdivision weight $\mathrm{dim}(e)$, while `Papers.arxiv_2603_19417.leftPart_nnz_eq_sum` and `Papers.arxiv_2603_19417.rightPart_nnz_eq_sum` confirm the nonzero-entry totals with weight $2\,\mathrm{dim}(e)$ (`nnz_subdivNegBlockMatrix`).
+
+## Source & Attribution
+
+- **Title**: *Automating Reformulation for Parallel ADMM*
+- **Author(s)**: Kaizhao Sun, Baihao Wu, Kun Yuan, Wotao Yin
+- **Copyright**: Copyright © 2026 Kaizhao Sun, Baihao Wu, Kun Yuan, Wotao Yin (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2603.19417 (`arXiv:2603.19417`, formalized from `arXiv:2603.19417v1`); arXiv math.OC (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Formalization Notes
+
+All mathematical formulations, algorithms, structural theorems, algebraic equivalences, operator-norm and smoothness bounds, and concrete analytical examples across Sections 1–3 of `main.tex` are formalized strictly inside `namespace Papers.arxiv_2603_19417` under standard Lean axioms.
+
+- Three minor statement discrepancies in the compiled source text (missing edge-insertion lines in Algorithm 3, same-side subdivision assignment in the Section 2.3.3 GNN rule, and a duplicated factor of $2$ in the Remark 2 column-count expression) are proved via counterexamples and paired with adjusted formulations in `## Formalization Notes`.
+- Empirical benchmark plots, Julia/`PDMO.jl` runtime tables, MIPLIB/MATPOWER data files, and neural-network training/architecture hyperparameters (`appendix.tex`) are empirical software artifacts outside the mathematical theorem scope; the mathematical constructions underlying Section 3 (`enlight_hard` MILP-vs-BFS structure, deterministic co-clustering, random connected graph generation, the 8-bus 3-zone DC OPF in Fig. 12, and consensus least-squares metrics and smoothness constants) are formalized in full.
+
+## Canonical Shared Foundations
+
+The formalization builds directly on canonical shared carriers across `Mathlib`, `TauCeti`, and `PaperLib`:
+
+- **Two-block ADMM & proximal splitting**: `ADMM.{admmLagrangian, admmAugLagrangian, IsAdmmSaddlePoint, IsAdmmXMin, IsAdmmZMin, admmDualUpdate}` (`PaperLib.Optimization.ADMM.Basic`), `TauCeti.{IsProper, moreauYosidaResolvent, proximalMap, proxGradStep, gradMapping, compositeObj}` (`PaperLib.Optimization.FirstOrder.ProximalGradient`), and `VariationalAnalysis.proximalOp` (`PaperLib.Optimization.VariationalAnalysis.ProximalCalculus`).
+- **Graphs, hypergraphs & edge subdivision**: `SimpleGraph.{IsBipartite, IsBipartiteWith, cycleGraph, IsTree, Connected}` (`Mathlib`), `SimpleGraph.subdivideEdge` (`PaperLib.Combinatorics.GraphMinor.Subdivision.Basic`), and `Hypergraph` (`Mathlib.Combinatorics.Hypergraph.Basic`).
+- **Network flows**: `TauCeti.{Network, Assignment, excessAt, ExcessFlow, ExcessFlow.IsMinCost}` (`TauCeti.Combinatorics.Network.Excess`, `PaperLib.Combinatorics.Network.MinCostFlow`).
+- **Hilbert spaces & spectral bounds**: `EuclideanSpace`, `PiLp 2`, `Matrix.toEuclideanLin`, `Matrix.l2_opNorm_def`, `Matrix.frobenius_norm_def`, `Matrix.IsHermitian.eigenvalues`, `ContinuousLinearMap.adjoint`, `HasGradientAt`, and `LipschitzWith` (`Mathlib`).
+
+## Module Map
+
+- `Papers/arxiv-2603.19417.lean`: root umbrella module exporting all twelve formalization modules.
+- `Papers/arxiv-2603.19417/Defs.lean`: core problem carriers (`MultiblockProblem`, `GraphProblem`, `TwoBlockProblem`), convex indicators, star projections, and subdivided graph carriers (`SubdivVertex`, `bipartiteConstructedGraph`, `leftPart`, `rightPart`).
+- `Papers/arxiv-2603.19417/GraphTransform.lean`: Algorithm 1 coupling-graph construction (`MultiblockProblem.toGraphProblem`), star-expansion equivalence, Proposition 1 (`prop_coupled_subproblem`), and Example 3.
+- `Papers/arxiv-2603.19417/EdgeSubdivision.lean`: selective edge subdivision (`GraphProblem.subdividedGraphProblem`), exact primal feasibility/optimality equivalences, and Algorithm 3 literal-pseudocode counterexample (`errata_alg3_literal_loses_constraint`).
+- `Papers/arxiv-2603.19417/BipartiteADMM.lean`: bipartite two-block ADMM reformulation (`bipartiteToTwoBlockProblem`), exact optimality equivalence (`bipartiteToTwoBlockProblem_isOptimal_iff`), and parallel augmented-Lagrangian block separability.
+- `Papers/arxiv-2603.19417/MilpNormBounds.lean`: `PiLp 2` block-diagonal operator norms (`opNorm_piLp_blockDiag_eq_fold_max`), nodal spectral contributions (`nodalBlock_opNorm_eq_contribution`), Frobenius surrogates, and separable smoothness bounds.
+- `Papers/arxiv-2603.19417/MilpBipartization.lean`: binary MILP formulations (`MilpPoint.IsBinaryFeasible`, `IsMilp1Feasible`, `IsMilp2Feasible`), $2^{|V|}$ feasible-point bijection (`natCard_milpBinaryFeasible`), global minimum attainment (`exists_optimal_milp1`, `exists_optimal_milp2`), left-partition smoothness, and the GNN $K_3$ counterexample + opposite-side repair (`gnnEdgeMap`).
+- `Papers/arxiv-2603.19417/BfsBipartization.lean`: executable Algorithm 2 FIFO BFS bipartization (`bfsBipartize`), soundness (`isFullBipartition_bfs`), zero-subdivision characterization on bipartite graphs (`isBipartite_iff_bfsEdgeMap_eq_false`), and odd-walk edge subdivision (`exists_mem_edges_bfsEdgeMap_of_odd_walk`).
+- `Papers/arxiv-2603.19417/AdmmBridge.lean`: equivalence between `TwoBlockProblem` minimizers/augmented Lagrangians and `ADMM` (`isOptimal_of_isAdmmSaddlePoint_twoBlock`, `isAdmmXMin_iff_twoBlock`), plus exact `PiLp 2` bipartite coupling adjoints.
+- `Papers/arxiv-2603.19417/ParallelSplitting.lean`: doubly linearized FLiP-ADMM nodal gradients (`hasGradientAt_leftSmoothAugLag`, `hasGradientAt_rightSmoothAugLag`), Lipschitz constants $L_{\max} + \rho\|A\|^2$ and $L_{\max} + \rho\|B\|^2$, coordinatewise separability of `TauCeti.proxGradStep`, and descent (`flipAdmm_left_descent`, `flipAdmm_right_descent`).
+- `Papers/arxiv-2603.19417/PartitionBounds.lean`: right-partition smoothness (`lipschitzWith_gradient_milpRightSmoothObj`), Remark 2 column-dimension and nonzero counts (`leftPart_colDim_eq_sum`, `leftPart_nnz_eq_sum`), the $K_3$ Remark 2 counterexample (`remark2_colDim_K3_counterexample`), and a joint $K_2$ saddle-point and strict-descent witness (`parallelSplitting_nontrivial_witness`).
+- `Papers/arxiv-2603.19417/ApplicationsLPFlow.lean`: Example 1 resistive triangle circuit (`circuitResistorsGraphProblem`, `circuitOptimalCurrent_unique`, `circuitSplitTwoBlock`), Section 3.1 generic LP, deterministic co-clustering (`coClusterLoop_deterministic`), and `enlight_hard` MILP-vs-BFS structure (`enlightHard_milp_separates_all_vars`, `enlightHard_bfs_mixes_vars_and_constraints`), plus Example 2 / Section 3.2 network-flow equivalence with `TauCeti.ExcessFlow` and cycle-plus-edges connectedness.
+- `Papers/arxiv-2603.19417/ApplicationsPowerConsensus.lean`: Section 3.3 centralized/distributed DC OPF (`dcOpfToMBP`, `dcOpfToMBP_isOptimal_iff`) and Fig. 12 8-bus 3-zone $K_3$ coupling witness, plus Section 3.4 consensus equivalence (`isConsensusFeasible_iff_const_of_connected`), trivial bipartization structural metrics, and least-squares gradient Lipschitz bounds.

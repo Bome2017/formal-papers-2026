@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.21325"
+  description: "Lean 4 formalization of \"Dynamical symmetries of the Calogero-Coulomb model\" (arXiv:2603.21325)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Dynamical symmetries of the Calogero-Coulomb model"
+    authors:
+      - "Tigran Hakobyan"
+    id: "https://arxiv.org/abs/2603.21325"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.21325"
+    source_category: "arxiv"
+    arxiv: "2603.21325"
+    arxiv_version: "v2"
+    submitted_date: "2026-05-28"
+    updated_date: "2026-06-01"
+    doi: "10.1016/j.nuclphysb.2026.117522"
+    venue: "Nucl. Phys. B 1029, 117522 (2026)"
+    note: "source_tarball_sha256=5e145c2a2d8bb9ccf755aaae6f735a0116de808ab7031be3e3affc5145a78593"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+    - "nlin.SI"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

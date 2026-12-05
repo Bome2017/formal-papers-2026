@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2605_13392"
+  description: "Lean 4 formalization of \"Tighter relaxations for MAP-MRF optimization via Singleton Arc Consistency\" (arxiv:2605.13392)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Tighter relaxations for MAP-MRF optimization via Singleton Arc Consistency"
+    authors:
+      - "Asaf Lev-Ran"
+      - "Pavel Arkhipov"
+      - "Vladimir Kolmogorov"
+    id: "arxiv:2605.13392"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.13392"
+    source_category: "arxiv"
+    arxiv: "2605.13392"
+    arxiv_version: "v1"
+    language: "en"
+    note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,1431 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Jiseok Chae, Donghwan Kim, "Understanding
+   Schedule-Free Methods in Nonconvex Optimization: Rate Guarantees and Escaping Saddles",
+   arXiv:2607.09167 (v1), https://arxiv.org/abs/2607.09167. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import PaperLib.Optimization.FirstOrder.Smoothness
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Probability.Independence.Basic
+public import TauCeti.Analysis.Calculus.Gradient
+
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Module
+
+/-!
+# Schedule-Free Optimization: Definitions, Schedules, and Algebraic Identities
+
+Core mathematical definitions and algebraic identities for Schedule-Free first-order methods
+(`SF-GD` and `SF-SGD`) from Chae and Kim (`arXiv:2607.09167v1`).
+
+## Indexing Convention for Averaging Rates
+
+In the source paper, the averaging rate applied at step $k \ge 0$ is written $c_{k+1}$. In this
+formalization, the sequence $\{c_{k+1}\}_{k \ge 0}$ is represented directly by `c : ℕ → ℝ` where
+`c k` denotes $c_{k+1}$ (`c 0 = c_1`, `c k = c_{k+1}`), avoiding any unused index at `0`.
+
+## Main declarations
+
+* Schedule-Free iterates: `sfStep`, `sfXZ`, `sfX`, `sfZ`, `sfY`, with step/initial unfolding
+  lemmas and iterate difference identities (`sfY_succ_sub`, `sfZ_sub_sfX_succ`,
+  `sfX_eq_sfZ_of_eq_one`, `sfY_eq_sfZ_of_eq_one`).
+* Learning-rate and averaging-rate schedules: `warmupLr`, `warmupRatio`, `avgRateTilde`,
+  `avgRate`, `defazioAvgRate`, together with positivity, monotonicity, warmup-saturation, and
+  Defazio-schedule reduction lemmas.
+* `SF-GD`, `SF-SGD`, and stochastic gradient oracles: `sfgdXZ`, `sfgdX`, `sfgdZ`, `sfgdY`,
+  `sfsgdXZ`, `sfsgdX`, `sfsgdZ`, `sfsgdY`, `IsUnbiasedBoundedVarOracle`, and
+  `IsStochasticGradSeq`.
+* Two-sequence reformulation and Morwani identity: `sfTwoSeqStep`, `sf_two_seq_reformulation`,
+  `sfgdNonautoMap`, `sfgd_two_seq_step`, `morwani_denom_pos`, `morwani_weighted_avg`, and
+  `sfgd_morwani_weighted_avg`.
+* One-time perturbed trajectories: `perturbedSfXZ`, `perturbedSfX`, `perturbedSfZ`, `perturbedSfY`,
+  `perturbedSfgdXZ`, `perturbedSfgdX`, `perturbedSfgdZ`, `perturbedSfgdY`, `perturbedSfsgdXZ`,
+  `perturbedSfsgdX`, `perturbedSfsgdZ`, `perturbedSfsgdY`, pre-kick agreement, kick equations, and
+  post-kick two-sequence recursion.
+
+## Source correspondence
+
+From `main.tex` and `appx.tex`:
+* `\eqref{eqn:SF}` (`\eqref{eqn:yk}`, `\eqref{eqn:zk}`, `\eqref{eqn:xk}`): `sfStep`, `sfXZ`,
+  `sfX`, `sfZ`, `sfY`.
+* `\Cref{asmp:lrn-rate}` (`\eqref{eqn:lr-assumption}`) and `\warmratio`: `warmupLr`, `warmupRatio`.
+* `\Cref{asmp:avg-rate}` (`\eqref{eqn:main-song-avg}`), `\eqref{eqn:defazio-avg}`,
+  `\eqref{eqn:tilde-c}`, `\eqref{eqn:tilde-c-to-c}`: `avgRateTilde`, `avgRate`, `defazioAvgRate`.
+* `\Cref{asmp:stochastic}`: `IsUnbiasedBoundedVarOracle`, `IsStochasticGradSeq`.
+* `\eqref{eqn:2SF}` (`\eqref{eqn:2yk}`, `\eqref{eqn:2xk}`) and `\eqref{eqn:appx-nonauto-system}`:
+  `sfTwoSeqStep`, `sf_two_seq_reformulation`, `sfgdNonautoMap`, `sfgd_two_seq_step`.
+* `\eqref{eqn:morwani}`: `morwani_denom_pos`, `morwani_weighted_avg`.
+* `\eqref{eqn:z-perturbation}` and `\eqref{eqn:post-kick}` (`\eqref{eqn:kicked-yk}`,
+  `\eqref{eqn:kicked-zk}`, `\eqref{eqn:kicked-xk}`): `perturbedSfXZ`, `perturbedSfgdXZ`,
+  `perturbedSfsgdXZ`, and post-kick reformulation lemmas.
+* `\Cref{lem:smooth}` (`lemmata_bag.tex`): reused directly via
+  `TauCeti.HasLipschitzGrad.apply_le_add_inner_add_div_norm_sq`.
+* `\Cref{lem:y-diff}`, `\Cref{lem:zx-diff}`, `\Cref{lem:fallback}` (`lemmata_bag.tex`):
+  `sfY_succ_sub`, `sfZ_sub_sfX_succ`, `sfX_eq_sfZ_of_eq_one`, `sfY_eq_sfZ_of_eq_one`.
+
+## Formalization Notes
+
+None.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace Papers.arxiv_2607_09167
+
+open MeasureTheory ProbabilityTheory
+
+/-! ### 1. General Schedule-Free Update Rule -/
+
+section GeneralIterates
+
+variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+
+/-- One step of the Schedule-Free update on `(x_k, z_k)` driven by learning rate `γ_k`, averaging
+rate `c_k` (representing $c_{k+1}$), and update direction `g_k`. -/
+def sfStep (γ_k c_k : ℝ) (g_k : E) (xz : E × E) : E × E :=
+  let z_next := xz.2 - γ_k • g_k
+  ((1 - c_k) • xz.1 + c_k • z_next, z_next)
+
+/-- Unfolding lemma for `sfStep`. -/
+@[simp]
+theorem sfStep_apply (γ_k c_k : ℝ) (g_k : E) (xz : E × E) :
+    sfStep γ_k c_k g_k xz =
+      ((1 - c_k) • xz.1 + c_k • (xz.2 - γ_k • g_k), xz.2 - γ_k • g_k) := rfl
+
+/-- Joint sequence `(x_k, z_k)` generated by the Schedule-Free method from initial points
+`(x₀, z₀)`, learning rates `γ`, averaging rates `c` (where `c k` denotes $c_{k+1}$), and
+update directions `g`. -/
+def sfXZ (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) : ℕ → E × E
+  | 0 => (x₀, z₀)
+  | k + 1 => sfStep (γ k) (c k) (g k) (sfXZ x₀ z₀ γ c g k)
+
+/-- The evaluation iterate sequence `x_k` of the Schedule-Free method. -/
+def sfX (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) : E :=
+  (sfXZ x₀ z₀ γ c g k).1
+
+/-- The auxiliary iterate sequence `z_k` of the Schedule-Free method. -/
+def sfZ (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) : E :=
+  (sfXZ x₀ z₀ γ c g k).2
+
+/-- The gradient location sequence `y_k = (1 - β) • z_k + β • x_k` of the Schedule-Free
+method. -/
+def sfY (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) : E :=
+  (1 - β) • sfZ x₀ z₀ γ c g k + β • sfX x₀ z₀ γ c g k
+
+/-- Initial pair `(x_0, z_0)` of `sfXZ`. -/
+@[simp]
+theorem sfXZ_zero (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) :
+    sfXZ x₀ z₀ γ c g 0 = (x₀, z₀) := rfl
+
+/-- Recursive step of `sfXZ`. -/
+@[simp]
+theorem sfXZ_succ (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) :
+    sfXZ x₀ z₀ γ c g (k + 1) = sfStep (γ k) (c k) (g k) (sfXZ x₀ z₀ γ c g k) := rfl
+
+/-- Initial evaluation iterate `x_0`. -/
+@[simp]
+theorem sfX_zero (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) :
+    sfX x₀ z₀ γ c g 0 = x₀ := rfl
+
+/-- Initial auxiliary iterate `z_0`. -/
+@[simp]
+theorem sfZ_zero (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) :
+    sfZ x₀ z₀ γ c g 0 = z₀ := rfl
+
+/-- Recursive update for `z_{k+1}`. -/
+@[simp]
+theorem sfZ_succ (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) :
+    sfZ x₀ z₀ γ c g (k + 1) = sfZ x₀ z₀ γ c g k - γ k • g k := rfl
+
+/-- Recursive update for `x_{k+1}`. -/
+@[simp]
+theorem sfX_succ (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) :
+    sfX x₀ z₀ γ c g (k + 1) =
+      (1 - c k) • sfX x₀ z₀ γ c g k + c k • sfZ x₀ z₀ γ c g (k + 1) := rfl
+
+/-- Defining formula for `y_k = (1 - β) • z_k + β • x_k`. -/
+@[simp]
+theorem sfY_apply (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) :
+    sfY x₀ z₀ β γ c g k =
+      (1 - β) • sfZ x₀ z₀ γ c g k + β • sfX x₀ z₀ γ c g k := rfl
+
+/-- When `z₀ = x₀`, the initial gradient location iterate `y_0` equals `x₀`. -/
+theorem sfY_zero_of_eq {x₀ z₀ : E} (h : z₀ = x₀) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) :
+    sfY x₀ z₀ β γ c g 0 = x₀ := by
+  rw [sfY_apply, sfZ_zero, sfX_zero, h, ← add_smul, sub_add_cancel, one_smul]
+
+/-- Difference identity `y_{k+1} - y_k` in terms of `z_k - x_k` and `g_k`. -/
+theorem sfY_succ_sub (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) :
+    sfY x₀ z₀ β γ c g (k + 1) - sfY x₀ z₀ β γ c g k =
+      (β * c k) • (sfZ x₀ z₀ γ c g k - sfX x₀ z₀ γ c g k) -
+        (γ k * (1 - β + β * c k)) • g k := by
+  simp only [sfY_apply, sfX_succ, sfZ_succ]
+  module
+
+/-- Difference identity `z_{k+1} - x_{k+1} = (1 - c_{k+1}) • (z_k - x_k - γ_k • g_k)`. -/
+theorem sfZ_sub_sfX_succ (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) :
+    sfZ x₀ z₀ γ c g (k + 1) - sfX x₀ z₀ γ c g (k + 1) =
+      (1 - c k) • (sfZ x₀ z₀ γ c g k - sfX x₀ z₀ γ c g k - γ k • g k) := by
+  simp only [sfX_succ, sfZ_succ]
+  module
+
+/-- Fallback identity: if `c k = 1` (i.e. $c_{k+1} = 1$), then `x_{k+1} = z_{k+1}`. -/
+theorem sfX_eq_sfZ_of_eq_one {c : ℕ → ℝ} {k : ℕ} (hc : c k = 1)
+    (x₀ z₀ : E) (γ : ℕ → ℝ) (g : ℕ → E) :
+    sfX x₀ z₀ γ c g (k + 1) = sfZ x₀ z₀ γ c g (k + 1) := by
+  simp [sfX_succ, hc]
+
+/-- Fallback identity: if `c k = 1` (i.e. $c_{k+1} = 1$), then `y_{k+1} = z_{k+1}`. -/
+theorem sfY_eq_sfZ_of_eq_one {c : ℕ → ℝ} {k : ℕ} (hc : c k = 1)
+    (x₀ z₀ : E) (β : ℝ) (γ : ℕ → ℝ) (g : ℕ → E) :
+    sfY x₀ z₀ β γ c g (k + 1) = sfZ x₀ z₀ γ c g (k + 1) := by
+  rw [sfY_apply, sfX_eq_sfZ_of_eq_one hc, ← add_smul, sub_add_cancel, one_smul]
+
+end GeneralIterates
+
+/-! ### 2. Learning-Rate and Averaging-Rate Schedules -/
+
+section Schedules
+
+/-- Linear warmup learning-rate schedule `γ_k = γ * min 1 ((k + 1) / Tw)`. -/
+def warmupLr (γ : ℝ) (Tw : ℕ) (k : ℕ) : ℝ :=
+  γ * min 1 ((k + 1 : ℝ) / (Tw : ℝ))
+
+/-- Unfolding lemma for `warmupLr`. -/
+theorem warmupLr_apply (γ : ℝ) (Tw k : ℕ) :
+    warmupLr γ Tw k = γ * min 1 ((k + 1 : ℝ) / (Tw : ℝ)) := rfl
+
+/-- Fraction of optimization steps allocated to the warmup phase: `p_w = (Tw - 1) / T`. -/
+def warmupRatio (Tw T : ℕ) : ℝ :=
+  ((Tw : ℝ) - 1) / (T : ℝ)
+
+/-- Unclipped normalized squared-step averaging rate `\tilde{c}_{k+1}`. -/
+def avgRateTilde (γ : ℕ → ℝ) (k : ℕ) : ℝ :=
+  (γ k) ^ 2 / (∑ i ∈ Finset.range (k + 1), (γ i) ^ 2)
+
+/-- Decoupled and clipped Schedule-Free averaging rate
+`c_{k+1} = min (\tilde{c}_{k+1} (1 - β) C) 1`. -/
+def avgRate (γ : ℕ → ℝ) (β C : ℝ) (k : ℕ) : ℝ :=
+  min (avgRateTilde γ k * ((1 - β) * C)) 1
+
+/-- Defazio et al. averaging rate `c_{k+1} = γ_k^2 / ∑_{i=0}^k γ_i^2`. -/
+def defazioAvgRate (γ : ℕ → ℝ) (k : ℕ) : ℝ :=
+  avgRateTilde γ k
+
+/-- Positivity of `warmupLr` when `0 < γ` and `1 ≤ Tw`. -/
+theorem warmupLr_pos {γ : ℝ} {Tw : ℕ} (hγ : 0 < γ) (hTw : 1 ≤ Tw) (k : ℕ) :
+    0 < warmupLr γ Tw k := by
+  unfold warmupLr
+  have hTw_pos : (0 : ℝ) < Tw := Nat.cast_pos.2 (by omega)
+  have hdiv : 0 < ((k : ℝ) + 1) / (Tw : ℝ) := by positivity
+  exact mul_pos hγ (lt_min zero_lt_one hdiv)
+
+/-- Nonnegativity of `warmupLr` when `0 ≤ γ`. -/
+theorem warmupLr_nonneg {γ : ℝ} (hγ : 0 ≤ γ) (Tw k : ℕ) :
+    0 ≤ warmupLr γ Tw k := by
+  unfold warmupLr
+  have hdiv : 0 ≤ ((k : ℝ) + 1) / (Tw : ℝ) := by positivity
+  exact mul_nonneg hγ (le_min zero_le_one hdiv)
+
+/-- Upper bound `warmupLr γ Tw k ≤ γ` when `0 ≤ γ`. -/
+theorem warmupLr_le {γ : ℝ} (hγ : 0 ≤ γ) (Tw k : ℕ) :
+    warmupLr γ Tw k ≤ γ := by
+  unfold warmupLr
+  calc γ * min 1 ((k + 1 : ℝ) / (Tw : ℝ))
+      ≤ γ * 1 := mul_le_mul_of_nonneg_left (min_le_left _ _) hγ
+    _ = γ := mul_one γ
+
+/-- Monotonicity of `warmupLr γ Tw` in the step index `k` when `0 ≤ γ`. -/
+theorem warmupLr_monotone {γ : ℝ} (hγ : 0 ≤ γ) (Tw : ℕ) :
+    Monotone (warmupLr γ Tw) := by
+  intro k₁ k₂ hk
+  unfold warmupLr
+  refine mul_le_mul_of_nonneg_left (min_le_min_left 1 ?_) hγ
+  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg Tw)
+  have hk' : (k₁ : ℝ) ≤ (k₂ : ℝ) := Nat.cast_le.2 hk
+  linarith
+
+/-- Saturation of `warmupLr`: for `1 ≤ Tw` and `k ≥ Tw - 1`, `warmupLr γ Tw k = γ`. -/
+theorem warmupLr_eq_of_ge {γ : ℝ} {Tw k : ℕ} (hTw : 1 ≤ Tw) (hk : Tw - 1 ≤ k) :
+    warmupLr γ Tw k = γ := by
+  unfold warmupLr
+  have hTw_pos : (0 : ℝ) < Tw := Nat.cast_pos.2 (by omega)
+  have hle : (Tw : ℝ) ≤ (k : ℝ) + 1 := by
+    have hnat : Tw ≤ k + 1 := by omega
+    exact_mod_cast hnat
+  have hdiv : 1 ≤ ((k : ℝ) + 1) / (Tw : ℝ) := (one_le_div hTw_pos).2 hle
+  rw [min_eq_left hdiv, mul_one]
+
+/-- When `Tw = 1` (no warmup), `warmupLr γ 1 k = γ` for every `k`. -/
+@[simp]
+theorem warmupLr_one (γ : ℝ) (k : ℕ) :
+    warmupLr γ 1 k = γ := by
+  simpa using warmupLr_eq_of_ge (γ := γ) (Tw := 1) (k := k) le_rfl (Nat.zero_le k)
+
+/-- Nonnegativity of `warmupRatio Tw T` when `1 ≤ Tw` and `1 ≤ T`. -/
+theorem warmupRatio_nonneg {Tw T : ℕ} (hTw : 1 ≤ Tw) (hT : 1 ≤ T) :
+    0 ≤ warmupRatio Tw T := by
+  unfold warmupRatio
+  have h1 : (1 : ℝ) ≤ Tw := by exact_mod_cast hTw
+  have hT_nonneg : (0 : ℝ) ≤ T := by
+    have : 0 ≤ T := Nat.zero_le T
+    exact_mod_cast Nat.le_of_lt (Nat.lt_of_lt_of_le Nat.zero_lt_one hT)
+  exact div_nonneg (sub_nonneg.2 h1) hT_nonneg
+
+/-- Strict upper bound `warmupRatio Tw T < 1` when `1 ≤ Tw` and `Tw ≤ T`. -/
+theorem warmupRatio_lt_one {Tw T : ℕ} (hTw : 1 ≤ Tw) (hTwT : Tw ≤ T) :
+    warmupRatio Tw T < 1 := by
+  unfold warmupRatio
+  have hT_pos : (0 : ℝ) < T := Nat.cast_pos.2 (by omega)
+  have hle : (Tw : ℝ) ≤ (T : ℝ) := Nat.cast_le.2 hTwT
+  exact (div_lt_one hT_pos).2 (by linarith)
+
+/-- Effective post-warmup step count identity `(1 - warmupRatio Tw T) * T = T - Tw + 1`. -/
+theorem one_sub_warmupRatio_mul {Tw T : ℕ} (hT : 1 ≤ T) :
+    (1 - warmupRatio Tw T) * (T : ℝ) = (T : ℝ) - (Tw : ℝ) + 1 := by
+  unfold warmupRatio
+  have hT_ne : (T : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  field_simp [hT_ne]
+  ring
+
+/-- Positivity of `(1 - warmupRatio Tw T) * T` when `1 ≤ T` and `Tw ≤ T`. -/
+theorem one_sub_warmupRatio_mul_pos {Tw T : ℕ} (hT : 1 ≤ T) (hTwT : Tw ≤ T) :
+    0 < (1 - warmupRatio Tw T) * (T : ℝ) := by
+  rw [one_sub_warmupRatio_mul hT]
+  have hle : (Tw : ℝ) ≤ (T : ℝ) := Nat.cast_le.2 hTwT
+  linarith
+
+/-- Nonnegativity of `avgRateTilde γ k` for any sequence `γ`. -/
+theorem avgRateTilde_nonneg (γ : ℕ → ℝ) (k : ℕ) :
+    0 ≤ avgRateTilde γ k := by
+  unfold avgRateTilde
+  exact div_nonneg (sq_nonneg _) (Finset.sum_nonneg fun i _ ↦ sq_nonneg (γ i))
+
+/-- Positivity of `avgRateTilde γ k` when `γ` is strictly positive. -/
+theorem avgRateTilde_pos {γ : ℕ → ℝ} (hγ : ∀ i : ℕ, 0 < γ i) (k : ℕ) :
+    0 < avgRateTilde γ k := by
+  unfold avgRateTilde
+  have hk_pos : 0 < (γ k) ^ 2 := sq_pos_of_pos (hγ k)
+  have hle : (γ k) ^ 2 ≤ ∑ i ∈ Finset.range (k + 1), (γ i) ^ 2 :=
+    Finset.single_le_sum (fun i _ ↦ sq_nonneg (γ i)) (Finset.mem_range.2 (Nat.lt_succ_self k))
+  exact div_pos hk_pos (lt_of_lt_of_le hk_pos hle)
+
+/-- Upper bound `avgRateTilde γ k ≤ 1` when `γ` is strictly positive. -/
+theorem avgRateTilde_le_one {γ : ℕ → ℝ} (hγ : ∀ i : ℕ, 0 < γ i) (k : ℕ) :
+    avgRateTilde γ k ≤ 1 := by
+  unfold avgRateTilde
+  have hk_pos : 0 < (γ k) ^ 2 := sq_pos_of_pos (hγ k)
+  have hle : (γ k) ^ 2 ≤ ∑ i ∈ Finset.range (k + 1), (γ i) ^ 2 :=
+    Finset.single_le_sum (fun i _ ↦ sq_nonneg (γ i)) (Finset.mem_range.2 (Nat.lt_succ_self k))
+  exact (div_le_one (lt_of_lt_of_le hk_pos hle)).2 hle
+
+/-- Initial value `avgRateTilde γ 0 = 1` when `γ 0 ≠ 0`. -/
+theorem avgRateTilde_zero {γ : ℕ → ℝ} (hγ0 : γ 0 ≠ 0) :
+    avgRateTilde γ 0 = 1 := by
+  unfold avgRateTilde
+  simp [div_self (pow_ne_zero 2 hγ0)]
+
+/-- Constant learning-rate specialization `avgRateTilde (fun _ ↦ γ) k = 1 / (k + 1)`
+when `γ ≠ 0`. -/
+theorem avgRateTilde_const {γ : ℝ} (hγ : γ ≠ 0) (k : ℕ) :
+    avgRateTilde (fun _ ↦ γ) k = 1 / ((k : ℝ) + 1) := by
+  unfold avgRateTilde
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add_one]
+  have hγ2 : γ ^ 2 ≠ 0 := pow_ne_zero 2 hγ
+  calc γ ^ 2 / (((k : ℝ) + 1) * γ ^ 2)
+      = (1 * γ ^ 2) / (((k : ℝ) + 1) * γ ^ 2) := by rw [one_mul]
+    _ = 1 / ((k : ℝ) + 1) := mul_div_mul_right 1 ((k : ℝ) + 1) hγ2
+
+/-- Nonnegativity of `avgRate γ β C k` when `β < 1` and `0 < C`. -/
+theorem avgRate_nonneg (γ : ℕ → ℝ) {β C : ℝ} (hβ : β < 1) (hC : 0 < C) (k : ℕ) :
+    0 ≤ avgRate γ β C k := by
+  unfold avgRate
+  have hprod : 0 ≤ (1 - β) * C := mul_nonneg (sub_pos.2 hβ).le hC.le
+  exact le_min (mul_nonneg (avgRateTilde_nonneg γ k) hprod) zero_le_one
+
+/-- Positivity of `avgRate γ β C k` when `γ` is positive, `β < 1`, and `0 < C`. -/
+theorem avgRate_pos {γ : ℕ → ℝ} {β C : ℝ} (hγ : ∀ i : ℕ, 0 < γ i)
+    (hβ : β < 1) (hC : 0 < C) (k : ℕ) :
+    0 < avgRate γ β C k := by
+  unfold avgRate
+  have hprod : 0 < (1 - β) * C := mul_pos (sub_pos.2 hβ) hC
+  exact lt_min (mul_pos (avgRateTilde_pos hγ k) hprod) zero_lt_one
+
+/-- Clipped upper bound `avgRate γ β C k ≤ 1`. -/
+theorem avgRate_le_one (γ : ℕ → ℝ) (β C : ℝ) (k : ℕ) :
+    avgRate γ β C k ≤ 1 :=
+  min_le_right _ 1
+
+/-- Reduction to Defazio's averaging rate when `C = (1 - β)⁻¹`, `β < 1`, and `γ` is positive. -/
+theorem avgRate_eq_defazio {γ : ℕ → ℝ} {β C : ℝ} (hγ : ∀ i : ℕ, 0 < γ i)
+    (hβ : β < 1) (hC : C = (1 - β)⁻¹) (k : ℕ) :
+    avgRate γ β C k = defazioAvgRate γ k := by
+  unfold avgRate defazioAvgRate
+  have hne : 1 - β ≠ 0 := sub_ne_zero.2 hβ.ne'
+  rw [hC, mul_inv_cancel₀ hne, mul_one]
+  exact min_eq_left (avgRateTilde_le_one hγ k)
+
+/-- Standard schedule specialization `avgRate (warmupLr γ 1) β (1 - β)⁻¹ k = 1 / (k + 1)`
+when `γ ≠ 0` and `β < 1`. -/
+theorem avgRate_warmup_one_defazio {γ β : ℝ} (hγ : γ ≠ 0) (hβ : β < 1) (k : ℕ) :
+    avgRate (warmupLr γ 1) β (1 - β)⁻¹ k = 1 / ((k : ℝ) + 1) := by
+  have hfun : warmupLr γ 1 = fun _ ↦ γ := funext (warmupLr_one γ)
+  unfold avgRate
+  have hne : 1 - β ≠ 0 := sub_ne_zero.2 hβ.ne'
+  rw [hfun, avgRateTilde_const hγ k, mul_inv_cancel₀ hne, mul_one]
+  have hle : 1 / ((k : ℝ) + 1) ≤ 1 := by
+    refine (div_le_one (by positivity)).2 ?_
+    linarith [Nat.cast_nonneg (α := ℝ) k]
+  exact min_eq_left hle
+
+/-- Initial value `avgRate γ β C 0 = min ((1 - β) * C) 1` when `γ 0 ≠ 0`. -/
+theorem avgRate_zero {γ : ℕ → ℝ} (hγ0 : γ 0 ≠ 0) (β C : ℝ) :
+    avgRate γ β C 0 = min ((1 - β) * C) 1 := by
+  unfold avgRate
+  rw [avgRateTilde_zero hγ0, one_mul]
+
+end Schedules
+
+/-! ### 3. `SF-GD`, `SF-SGD`, and Stochastic Gradient Oracles -/
+
+section Algorithms
+
+section Deterministic
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+
+/-- Joint sequence `(x_k, z_k)` generated by Schedule-Free Gradient Descent (`SF-GD`) from
+`x₀ = z₀`. -/
+def sfgdXZ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) : ℕ → E × E
+  | 0 => (x₀, x₀)
+  | k + 1 =>
+    let prev := sfgdXZ f x₀ β γ c k
+    sfStep (γ k) (c k) (gradient f ((1 - β) • prev.2 + β • prev.1)) prev
+
+/-- Evaluation iterate sequence `x_k` of `SF-GD`. -/
+def sfgdX (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) : E :=
+  (sfgdXZ f x₀ β γ c k).1
+
+/-- Auxiliary iterate sequence `z_k` of `SF-GD`. -/
+def sfgdZ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) : E :=
+  (sfgdXZ f x₀ β γ c k).2
+
+/-- Gradient location iterate sequence `y_k = (1 - β) • z_k + β • x_k` of `SF-GD`. -/
+def sfgdY (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) : E :=
+  (1 - β) • sfgdZ f x₀ β γ c k + β • sfgdX f x₀ β γ c k
+
+/-- Initial pair `(x_0, x_0)` of `sfgdXZ`. -/
+@[simp]
+theorem sfgdXZ_zero (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) :
+    sfgdXZ f x₀ β γ c 0 = (x₀, x₀) := rfl
+
+/-- Initial evaluation iterate `sfgdX ... 0 = x₀`. -/
+@[simp]
+theorem sfgdX_zero (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) :
+    sfgdX f x₀ β γ c 0 = x₀ := rfl
+
+/-- Initial auxiliary iterate `sfgdZ ... 0 = x₀`. -/
+@[simp]
+theorem sfgdZ_zero (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) :
+    sfgdZ f x₀ β γ c 0 = x₀ := rfl
+
+/-- Unfolding formula for `sfgdY`. -/
+@[simp]
+theorem sfgdY_apply (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) :
+    sfgdY f x₀ β γ c k =
+      (1 - β) • sfgdZ f x₀ β γ c k + β • sfgdX f x₀ β γ c k := rfl
+
+/-- Initial gradient location iterate `sfgdY ... 0 = x₀`. -/
+theorem sfgdY_zero (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) :
+    sfgdY f x₀ β γ c 0 = x₀ := by
+  rw [sfgdY_apply, sfgdZ_zero, sfgdX_zero, ← add_smul, sub_add_cancel, one_smul]
+
+/-- Recursive step of `sfgdXZ`. -/
+@[simp]
+theorem sfgdXZ_succ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) :
+    sfgdXZ f x₀ β γ c (k + 1) =
+      sfStep (γ k) (c k) (gradient f (sfgdY f x₀ β γ c k)) (sfgdXZ f x₀ β γ c k) := rfl
+
+/-- Recursive update for `sfgdZ`. -/
+@[simp]
+theorem sfgdZ_succ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) :
+    sfgdZ f x₀ β γ c (k + 1) =
+      sfgdZ f x₀ β γ c k - γ k • gradient f (sfgdY f x₀ β γ c k) := rfl
+
+/-- Recursive update for `sfgdX`. -/
+@[simp]
+theorem sfgdX_succ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) :
+    sfgdX f x₀ β γ c (k + 1) =
+      (1 - c k) • sfgdX f x₀ β γ c k + c k • sfgdZ f x₀ β γ c (k + 1) := rfl
+
+/-- Identification of `sfgdXZ` with `sfXZ` driven by `g k = gradient f (sfgdY ... k)`. -/
+theorem sfgdXZ_eq_sfXZ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) :
+    sfgdXZ f x₀ β γ c k =
+      sfXZ x₀ x₀ γ c (fun j ↦ gradient f (sfgdY f x₀ β γ c j)) k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [sfgdXZ_succ, sfXZ_succ, ih]
+
+/-- Identification of `sfgdX` with `sfX`. -/
+theorem sfgdX_eq_sfX (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) :
+    sfgdX f x₀ β γ c k =
+      sfX x₀ x₀ γ c (fun j ↦ gradient f (sfgdY f x₀ β γ c j)) k :=
+  congrArg Prod.fst (sfgdXZ_eq_sfXZ f x₀ β γ c k)
+
+/-- Identification of `sfgdZ` with `sfZ`. -/
+theorem sfgdZ_eq_sfZ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) :
+    sfgdZ f x₀ β γ c k =
+      sfZ x₀ x₀ γ c (fun j ↦ gradient f (sfgdY f x₀ β γ c j)) k :=
+  congrArg Prod.snd (sfgdXZ_eq_sfXZ f x₀ β γ c k)
+
+/-- Identification of `sfgdY` with `sfY`. -/
+theorem sfgdY_eq_sfY (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) :
+    sfgdY f x₀ β γ c k =
+      sfY x₀ x₀ β γ c (fun j ↦ gradient f (sfgdY f x₀ β γ c j)) k := by
+  rw [sfgdY_apply, sfY_apply, sfgdZ_eq_sfZ, sfgdX_eq_sfX]
+
+end Deterministic
+
+section Stochastic
+
+variable {Ω Ξ E : Type*}
+
+/-- Joint sequence `(x_k, z_k)` generated by Schedule-Free Stochastic Gradient Descent
+(`SF-SGD`) along a sample path `ω : Ω` from `x₀ = z₀`. -/
+def sfsgdXZ [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) : ℕ → E × E
+  | 0 => (x₀, x₀)
+  | k + 1 =>
+    let prev := sfsgdXZ gradOracle x₀ β γ c ζ ω k
+    sfStep (γ k) (c k) (gradOracle ((1 - β) • prev.2 + β • prev.1) (ζ k ω)) prev
+
+/-- Evaluation iterate sequence `x_k` of `SF-SGD`. -/
+def sfsgdX [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) : E :=
+  (sfsgdXZ gradOracle x₀ β γ c ζ ω k).1
+
+/-- Auxiliary iterate sequence `z_k` of `SF-SGD`. -/
+def sfsgdZ [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) : E :=
+  (sfsgdXZ gradOracle x₀ β γ c ζ ω k).2
+
+/-- Gradient location iterate sequence `y_k = (1 - β) • z_k + β • x_k` of `SF-SGD`. -/
+def sfsgdY [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) : E :=
+  (1 - β) • sfsgdZ gradOracle x₀ β γ c ζ ω k + β • sfsgdX gradOracle x₀ β γ c ζ ω k
+
+/-- Initial pair `(x_0, x_0)` of `sfsgdXZ`. -/
+@[simp]
+theorem sfsgdXZ_zero [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ζ : ℕ → Ω → Ξ) (ω : Ω) :
+    sfsgdXZ gradOracle x₀ β γ c ζ ω 0 = (x₀, x₀) := rfl
+
+/-- Initial evaluation iterate `sfsgdX ... 0 = x₀`. -/
+@[simp]
+theorem sfsgdX_zero [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ζ : ℕ → Ω → Ξ) (ω : Ω) :
+    sfsgdX gradOracle x₀ β γ c ζ ω 0 = x₀ := rfl
+
+/-- Initial auxiliary iterate `sfsgdZ ... 0 = x₀`. -/
+@[simp]
+theorem sfsgdZ_zero [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ζ : ℕ → Ω → Ξ) (ω : Ω) :
+    sfsgdZ gradOracle x₀ β γ c ζ ω 0 = x₀ := rfl
+
+/-- Unfolding formula for `sfsgdY`. -/
+@[simp]
+theorem sfsgdY_apply [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) :
+    sfsgdY gradOracle x₀ β γ c ζ ω k =
+      (1 - β) • sfsgdZ gradOracle x₀ β γ c ζ ω k +
+        β • sfsgdX gradOracle x₀ β γ c ζ ω k := rfl
+
+/-- Initial gradient location iterate `sfsgdY ... 0 = x₀`. -/
+theorem sfsgdY_zero [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ζ : ℕ → Ω → Ξ) (ω : Ω) :
+    sfsgdY gradOracle x₀ β γ c ζ ω 0 = x₀ := by
+  rw [sfsgdY_apply, sfsgdZ_zero, sfsgdX_zero, ← add_smul, sub_add_cancel, one_smul]
+
+/-- Recursive step of `sfsgdXZ`. -/
+@[simp]
+theorem sfsgdXZ_succ [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) :
+    sfsgdXZ gradOracle x₀ β γ c ζ ω (k + 1) =
+      sfStep (γ k) (c k) (gradOracle (sfsgdY gradOracle x₀ β γ c ζ ω k) (ζ k ω))
+        (sfsgdXZ gradOracle x₀ β γ c ζ ω k) := rfl
+
+/-- Recursive update for `sfsgdZ`. -/
+@[simp]
+theorem sfsgdZ_succ [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) :
+    sfsgdZ gradOracle x₀ β γ c ζ ω (k + 1) =
+      sfsgdZ gradOracle x₀ β γ c ζ ω k -
+        γ k • gradOracle (sfsgdY gradOracle x₀ β γ c ζ ω k) (ζ k ω) := rfl
+
+/-- Recursive update for `sfsgdX`. -/
+@[simp]
+theorem sfsgdX_succ [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) :
+    sfsgdX gradOracle x₀ β γ c ζ ω (k + 1) =
+      (1 - c k) • sfsgdX gradOracle x₀ β γ c ζ ω k +
+        c k • sfsgdZ gradOracle x₀ β γ c ζ ω (k + 1) := rfl
+
+/-- Identification of `sfsgdXZ` with `sfXZ` along sample path `ω`. -/
+theorem sfsgdXZ_eq_sfXZ [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) :
+    sfsgdXZ gradOracle x₀ β γ c ζ ω k =
+      sfXZ x₀ x₀ γ c (fun j ↦ gradOracle (sfsgdY gradOracle x₀ β γ c ζ ω j) (ζ j ω)) k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [sfsgdXZ_succ, sfXZ_succ, ih]
+
+/-- Identification of `sfsgdX` with `sfX` along sample path `ω`. -/
+theorem sfsgdX_eq_sfX [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) :
+    sfsgdX gradOracle x₀ β γ c ζ ω k =
+      sfX x₀ x₀ γ c (fun j ↦ gradOracle (sfsgdY gradOracle x₀ β γ c ζ ω j) (ζ j ω)) k :=
+  congrArg Prod.fst (sfsgdXZ_eq_sfXZ gradOracle x₀ β γ c ζ ω k)
+
+/-- Identification of `sfsgdZ` with `sfZ` along sample path `ω`. -/
+theorem sfsgdZ_eq_sfZ [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) :
+    sfsgdZ gradOracle x₀ β γ c ζ ω k =
+      sfZ x₀ x₀ γ c (fun j ↦ gradOracle (sfsgdY gradOracle x₀ β γ c ζ ω j) (ζ j ω)) k :=
+  congrArg Prod.snd (sfsgdXZ_eq_sfXZ gradOracle x₀ β γ c ζ ω k)
+
+/-- Identification of `sfsgdY` with `sfY` along sample path `ω`. -/
+theorem sfsgdY_eq_sfY [AddCommGroup E] [Module ℝ E]
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (k : ℕ) :
+    sfsgdY gradOracle x₀ β γ c ζ ω k =
+      sfY x₀ x₀ β γ c (fun j ↦ gradOracle (sfsgdY gradOracle x₀ β γ c ζ ω j) (ζ j ω)) k := by
+  rw [sfsgdY_apply, sfY_apply, sfsgdZ_eq_sfZ, sfsgdX_eq_sfX]
+
+/-- Unbiasedness and bounded variance condition for a single stochastic gradient random variable
+`Z : Ω → Ξ` with respect to `f` and noise level `σ ≥ 0`. -/
+def IsUnbiasedBoundedVarOracle [MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (ℙ : Measure Ω) (f : E → ℝ) (gradOracle : E → Ξ → E) (σ : ℝ) (Z : Ω → Ξ) : Prop :=
+  0 ≤ σ ∧ (∀ x : E, MemLp (fun ω ↦ gradOracle x (Z ω)) 2 ℙ) ∧
+    (∀ x : E, ∫ ω, gradOracle x (Z ω) ∂ℙ = gradient f x) ∧
+    (∀ x : E, ∫ ω, ‖gradOracle x (Z ω) - gradient f x‖ ^ 2 ∂ℙ ≤ σ ^ 2)
+
+/-- Defining equality for `IsUnbiasedBoundedVarOracle`. -/
+theorem isUnbiasedBoundedVarOracle_def [MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (ℙ : Measure Ω) (f : E → ℝ) (gradOracle : E → Ξ → E) (σ : ℝ) (Z : Ω → Ξ) :
+    IsUnbiasedBoundedVarOracle ℙ f gradOracle σ Z =
+      (0 ≤ σ ∧ (∀ x : E, MemLp (fun ω ↦ gradOracle x (Z ω)) 2 ℙ) ∧
+        (∀ x : E, ∫ ω, gradOracle x (Z ω) ∂ℙ = gradient f x) ∧
+        (∀ x : E, ∫ ω, ‖gradOracle x (Z ω) - gradient f x‖ ^ 2 ∂ℙ ≤ σ ^ 2)) := rfl
+
+/-- Characterization of `IsUnbiasedBoundedVarOracle`. -/
+@[simp, grind =]
+theorem isUnbiasedBoundedVarOracle_iff [MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {Z : Ω → Ξ} :
+    IsUnbiasedBoundedVarOracle ℙ f gradOracle σ Z ↔
+      0 ≤ σ ∧ (∀ x : E, MemLp (fun ω ↦ gradOracle x (Z ω)) 2 ℙ) ∧
+        (∀ x : E, ∫ ω, gradOracle x (Z ω) ∂ℙ = gradient f x) ∧
+        (∀ x : E, ∫ ω, ‖gradOracle x (Z ω) - gradient f x‖ ^ 2 ∂ℙ ≤ σ ^ 2) := Iff.rfl
+
+/-- Independent sequence of unbiased, bounded-variance stochastic gradient evaluations. -/
+def IsStochasticGradSeq [MeasurableSpace Ω] [MeasurableSpace Ξ] [MeasurableSpace E]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (ℙ : Measure Ω) (f : E → ℝ) (gradOracle : E → Ξ → E) (σ : ℝ)
+    (ζ : ℕ → Ω → Ξ) : Prop :=
+  Measurable (Function.uncurry gradOracle) ∧ (∀ k : ℕ, Measurable (ζ k)) ∧
+    iIndepFun ζ ℙ ∧ ∀ k : ℕ, IsUnbiasedBoundedVarOracle ℙ f gradOracle σ (ζ k)
+
+/-- Defining equality for `IsStochasticGradSeq`. -/
+theorem isStochasticGradSeq_def [MeasurableSpace Ω] [MeasurableSpace Ξ] [MeasurableSpace E]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (ℙ : Measure Ω) (f : E → ℝ) (gradOracle : E → Ξ → E) (σ : ℝ) (ζ : ℕ → Ω → Ξ) :
+    IsStochasticGradSeq ℙ f gradOracle σ ζ =
+      (Measurable (Function.uncurry gradOracle) ∧ (∀ k : ℕ, Measurable (ζ k)) ∧
+        iIndepFun ζ ℙ ∧ ∀ k : ℕ, IsUnbiasedBoundedVarOracle ℙ f gradOracle σ (ζ k)) := rfl
+
+/-- Characterization of `IsStochasticGradSeq`. -/
+@[simp, grind =]
+theorem isStochasticGradSeq_iff [MeasurableSpace Ω] [MeasurableSpace Ξ] [MeasurableSpace E]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {ζ : ℕ → Ω → Ξ} :
+    IsStochasticGradSeq ℙ f gradOracle σ ζ ↔
+      Measurable (Function.uncurry gradOracle) ∧ (∀ k : ℕ, Measurable (ζ k)) ∧
+        iIndepFun ζ ℙ ∧ ∀ k : ℕ, IsUnbiasedBoundedVarOracle ℙ f gradOracle σ (ζ k) := Iff.rfl
+
+/-- Noise standard-deviation bound `0 ≤ σ` from `IsUnbiasedBoundedVarOracle`. -/
+theorem IsUnbiasedBoundedVarOracle.nonneg [MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {Z : Ω → Ξ}
+    (h : IsUnbiasedBoundedVarOracle ℙ f gradOracle σ Z) : 0 ≤ σ := h.1
+
+/-- Square-integrability of the stochastic gradient evaluation. -/
+theorem IsUnbiasedBoundedVarOracle.memLp [MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {Z : Ω → Ξ}
+    (h : IsUnbiasedBoundedVarOracle ℙ f gradOracle σ Z) (x : E) :
+    MemLp (fun ω ↦ gradOracle x (Z ω)) 2 ℙ := h.2.1 x
+
+/-- Unbiasedness of the stochastic gradient evaluation. -/
+theorem IsUnbiasedBoundedVarOracle.unbiased [MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {Z : Ω → Ξ}
+    (h : IsUnbiasedBoundedVarOracle ℙ f gradOracle σ Z) (x : E) :
+    ∫ ω, gradOracle x (Z ω) ∂ℙ = gradient f x := h.2.2.1 x
+
+/-- Second-moment variance bound of the stochastic gradient evaluation. -/
+theorem IsUnbiasedBoundedVarOracle.variance_le [MeasurableSpace Ω]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {Z : Ω → Ξ}
+    (h : IsUnbiasedBoundedVarOracle ℙ f gradOracle σ Z) (x : E) :
+    ∫ ω, ‖gradOracle x (Z ω) - gradient f x‖ ^ 2 ∂ℙ ≤ σ ^ 2 := h.2.2.2 x
+
+/-- Joint measurability of the stochastic gradient oracle. -/
+theorem IsStochasticGradSeq.measurable_oracle [MeasurableSpace Ω] [MeasurableSpace Ξ]
+    [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {ζ : ℕ → Ω → Ξ}
+    (h : IsStochasticGradSeq ℙ f gradOracle σ ζ) :
+    Measurable (Function.uncurry gradOracle) := h.1
+
+/-- Measurability of each random seed `ζ k`. -/
+theorem IsStochasticGradSeq.measurable_rv [MeasurableSpace Ω] [MeasurableSpace Ξ]
+    [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {ζ : ℕ → Ω → Ξ}
+    (h : IsStochasticGradSeq ℙ f gradOracle σ ζ) (k : ℕ) :
+    Measurable (ζ k) := h.2.1 k
+
+/-- Mutual independence of the random seed sequence `ζ`. -/
+theorem IsStochasticGradSeq.iIndepFun [MeasurableSpace Ω] [MeasurableSpace Ξ]
+    [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {ζ : ℕ → Ω → Ξ}
+    (h : IsStochasticGradSeq ℙ f gradOracle σ ζ) :
+    iIndepFun ζ ℙ := h.2.2.1
+
+/-- Unbiasedness and bounded variance at every step `k`. -/
+theorem IsStochasticGradSeq.oracle [MeasurableSpace Ω] [MeasurableSpace Ξ]
+    [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    {ℙ : Measure Ω} {f : E → ℝ} {gradOracle : E → Ξ → E} {σ : ℝ} {ζ : ℕ → Ω → Ξ}
+    (h : IsStochasticGradSeq ℙ f gradOracle σ ζ) (k : ℕ) :
+    IsUnbiasedBoundedVarOracle ℙ f gradOracle σ (ζ k) := h.2.2.2 k
+
+end Stochastic
+
+end Algorithms
+
+/-! ### 4. Two-Sequence Reformulation and Morwani Weighted-Average Identity -/
+
+section TwoSequenceAndMorwani
+
+/-- One step of the two-sequence Schedule-Free reformulation on `(y_k, x_k)`. -/
+def sfTwoSeqStep {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (β γ_k c_k : ℝ) (g_k : E) (yx : E × E) : E × E :=
+  (yx.1 + (β * c_k / (1 - β)) • (yx.1 - yx.2) - (γ_k * (1 - β + β * c_k)) • g_k,
+   yx.2 + (c_k / (1 - β)) • (yx.1 - yx.2) - (γ_k * c_k) • g_k)
+
+/-- Unfolding lemma for `sfTwoSeqStep`. -/
+@[simp]
+theorem sfTwoSeqStep_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (β γ_k c_k : ℝ) (g_k : E) (yx : E × E) :
+    sfTwoSeqStep β γ_k c_k g_k yx =
+      (yx.1 + (β * c_k / (1 - β)) • (yx.1 - yx.2) - (γ_k * (1 - β + β * c_k)) • g_k,
+       yx.2 + (c_k / (1 - β)) • (yx.1 - yx.2) - (γ_k * c_k) • g_k) := rfl
+
+private lemma sfTwoSeqStep_eq_of_step {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {β γ_k c_k : ℝ} (hβ : β ≠ 1) {x z x' z' y y' g_k : E}
+    (hy : y = (1 - β) • z + β • x)
+    (hz' : z' = z - γ_k • g_k)
+    (hx' : x' = (1 - c_k) • x + c_k • z')
+    (hy' : y' = (1 - β) • z' + β • x') :
+    (y', x') = sfTwoSeqStep β γ_k c_k g_k (y, x) := by
+  have h1β : 1 - β ≠ 0 := sub_ne_zero.2 hβ.symm
+  rw [sfTwoSeqStep_apply, hy, hy', hx', hz']
+  ext
+  · match_scalars
+    · field_simp [h1β]
+    · field_simp [h1β]; ring
+    · field_simp [h1β]; ring
+  · match_scalars
+    · field_simp [h1β]; ring
+    · field_simp [h1β]
+    · field_simp [h1β]
+
+/-- Equivalence between the three-sequence Schedule-Free update and the two-sequence update
+`(y_{k+1}, x_{k+1}) = sfTwoSeqStep β (γ k) (c k) (g k) (y_k, x_k)` for `β ≠ 1`. -/
+theorem sf_two_seq_reformulation {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {β : ℝ} (hβ : β ≠ 1) (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (k : ℕ) :
+    (sfY x₀ z₀ β γ c g (k + 1), sfX x₀ z₀ γ c g (k + 1)) =
+      sfTwoSeqStep β (γ k) (c k) (g k) (sfY x₀ z₀ β γ c g k, sfX x₀ z₀ γ c g k) :=
+  sfTwoSeqStep_eq_of_step hβ (sfY_apply x₀ z₀ β γ c g k) (sfZ_succ x₀ z₀ γ c g k)
+    (sfX_succ x₀ z₀ γ c g k) (sfY_apply x₀ z₀ β γ c g (k + 1))
+
+/-- Nonautonomous dynamical-system transition map `h_k(y, x)` for `SF-GD`. -/
+def sfgdNonautoMap {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+    (f : E → ℝ) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) (yx : E × E) : E × E :=
+  sfTwoSeqStep β (γ k) (c k) (gradient f yx.1) yx
+
+/-- Unfolding lemma for `sfgdNonautoMap`. -/
+@[simp]
+theorem sfgdNonautoMap_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] (f : E → ℝ) (β : ℝ) (γ c : ℕ → ℝ) (k : ℕ) (yx : E × E) :
+    sfgdNonautoMap f β γ c k yx =
+      sfTwoSeqStep β (γ k) (c k) (gradient f yx.1) yx := rfl
+
+/-- Two-sequence nonautonomous dynamical-system step for `SF-GD` when `β ≠ 1`. -/
+theorem sfgd_two_seq_step {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] {β : ℝ} (hβ : β ≠ 1) (f : E → ℝ) (x₀ : E) (γ c : ℕ → ℝ) (k : ℕ) :
+    (sfgdY f x₀ β γ c (k + 1), sfgdX f x₀ β γ c (k + 1)) =
+      sfgdNonautoMap f β γ c k (sfgdY f x₀ β γ c k, sfgdX f x₀ β γ c k) := by
+  have h := sf_two_seq_reformulation hβ x₀ x₀ γ c (fun j ↦ gradient f (sfgdY f x₀ β γ c j)) k
+  simpa only [sfgdNonautoMap_apply, ← sfgdY_eq_sfY, ← sfgdX_eq_sfX] using h
+
+/-- Positivity of the Morwani denominator `(1 - β) * (1 - c_k) + c_k` for `β < 1` and
+`0 ≤ c_k ≤ 1`. -/
+theorem morwani_denom_pos {β c_k : ℝ} (hβ : β < 1) (hc₀ : 0 ≤ c_k) (hc₁ : c_k ≤ 1) :
+    0 < (1 - β) * (1 - c_k) + c_k := by
+  rcases eq_or_lt_of_le hc₀ with rfl | hc_pos
+  · linarith
+  · have hprod : 0 ≤ (1 - β) * (1 - c_k) := mul_nonneg (by linarith) (by linarith)
+    linarith
+
+/-- Morwani weighted-average identity expressing `x_{k+1}` as a convex combination of `x_k` and
+`y_{k+1}` when `β < 1` and `0 ≤ c k ≤ 1`. -/
+theorem morwani_weighted_avg {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {β : ℝ} {c : ℕ → ℝ} {k : ℕ} (hβ : β < 1) (hc₀ : 0 ≤ c k) (hc₁ : c k ≤ 1)
+    (x₀ z₀ : E) (γ : ℕ → ℝ) (g : ℕ → E) :
+    sfX x₀ z₀ γ c g (k + 1) =
+      ((1 - β) * (1 - c k) + c k)⁻¹ •
+        (((1 - β) * (1 - c k)) • sfX x₀ z₀ γ c g k + c k • sfY x₀ z₀ β γ c g (k + 1)) := by
+  have hden : (1 - β) * (1 - c k) + c k ≠ 0 := (morwani_denom_pos hβ hc₀ hc₁).ne'
+  have hlin : ((1 - β) * (1 - c k) + c k) • sfX x₀ z₀ γ c g (k + 1) =
+      ((1 - β) * (1 - c k)) • sfX x₀ z₀ γ c g k + c k • sfY x₀ z₀ β γ c g (k + 1) := by
+    simp only [sfY_apply, sfX_succ]
+    module
+  rw [← hlin, inv_smul_smul₀ hden]
+
+/-- Morwani weighted-average identity specialized to `SF-GD`. -/
+theorem sfgd_morwani_weighted_avg {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] {β : ℝ} {c : ℕ → ℝ} {k : ℕ} (hβ : β < 1) (hc₀ : 0 ≤ c k) (hc₁ : c k ≤ 1)
+    (f : E → ℝ) (x₀ : E) (γ : ℕ → ℝ) :
+    sfgdX f x₀ β γ c (k + 1) =
+      ((1 - β) * (1 - c k) + c k)⁻¹ •
+        (((1 - β) * (1 - c k)) • sfgdX f x₀ β γ c k + c k • sfgdY f x₀ β γ c (k + 1)) := by
+  rw [sfgdX_eq_sfX, sfgdX_eq_sfX, sfgdY_eq_sfY]
+  exact morwani_weighted_avg hβ hc₀ hc₁ x₀ x₀ γ (fun j ↦ gradient f (sfgdY f x₀ β γ c j))
+
+end TwoSequenceAndMorwani
+
+/-! ### 5. One-Time Perturbed Trajectories -/
+
+section Perturbed
+
+section GeneralPerturbed
+
+variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+
+/-- Joint sequence `(x_k, z_k)` for Schedule-Free iterates with a single additive perturbation `ξ`
+applied to `z_{m₀}` immediately before step `m₀`. -/
+def perturbedSfXZ (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) : ℕ → E × E
+  | 0 => (x₀, z₀)
+  | k + 1 =>
+    let prev := perturbedSfXZ x₀ z₀ γ c g m₀ ξ k
+    let z_cur := if k = m₀ then prev.2 + ξ else prev.2
+    let z_next := z_cur - γ k • g k
+    ((1 - c k) • prev.1 + c k • z_next, z_next)
+
+/-- Evaluation iterate sequence `x_k` of the one-time perturbed Schedule-Free trajectory. -/
+def perturbedSfX (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) (k : ℕ) : E :=
+  (perturbedSfXZ x₀ z₀ γ c g m₀ ξ k).1
+
+/-- Pre-kick auxiliary iterate sequence `z_k` of the one-time perturbed Schedule-Free trajectory. -/
+def perturbedSfZ (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) (k : ℕ) : E :=
+  (perturbedSfXZ x₀ z₀ γ c g m₀ ξ k).2
+
+/-- Gradient location iterate sequence `y_k` of the one-time perturbed Schedule-Free trajectory,
+using the kicked state `z_{m₀} + ξ` at `k = m₀`. -/
+def perturbedSfY (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) (k : ℕ) : E :=
+  if k = m₀ then
+    (1 - β) • (perturbedSfZ x₀ z₀ γ c g m₀ ξ k + ξ) + β • perturbedSfX x₀ z₀ γ c g m₀ ξ k
+  else
+    (1 - β) • perturbedSfZ x₀ z₀ γ c g m₀ ξ k + β • perturbedSfX x₀ z₀ γ c g m₀ ξ k
+
+/-- Initial pair `(x_0, z_0)` of `perturbedSfXZ`. -/
+@[simp]
+theorem perturbedSfXZ_zero (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) :
+    perturbedSfXZ x₀ z₀ γ c g m₀ ξ 0 = (x₀, z₀) := rfl
+
+/-- Initial evaluation iterate `perturbedSfX ... 0 = x₀`. -/
+@[simp]
+theorem perturbedSfX_zero (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) :
+    perturbedSfX x₀ z₀ γ c g m₀ ξ 0 = x₀ := rfl
+
+/-- Initial auxiliary iterate `perturbedSfZ ... 0 = z₀`. -/
+@[simp]
+theorem perturbedSfZ_zero (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) :
+    perturbedSfZ x₀ z₀ γ c g m₀ ξ 0 = z₀ := rfl
+
+/-- Before and at step `m₀`, `(x_k, z_k)` agrees with the unperturbed trajectory `sfXZ`. -/
+theorem perturbedSfXZ_eq_sfXZ_of_le {k m₀ : ℕ} (hk : k ≤ m₀)
+    (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (ξ : E) :
+    perturbedSfXZ x₀ z₀ γ c g m₀ ξ k = sfXZ x₀ z₀ γ c g k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have hlt : k < m₀ := Nat.lt_of_succ_le hk
+    have hne : k ≠ m₀ := Nat.ne_of_lt hlt
+    simp only [perturbedSfXZ, hne, ↓reduceIte, sfXZ_succ, sfStep_apply, ih hlt.le]
+
+/-- Before and at step `m₀`, `perturbedSfX` agrees with `sfX`. -/
+theorem perturbedSfX_eq_sfX_of_le {k m₀ : ℕ} (hk : k ≤ m₀)
+    (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (ξ : E) :
+    perturbedSfX x₀ z₀ γ c g m₀ ξ k = sfX x₀ z₀ γ c g k :=
+  congrArg Prod.fst (perturbedSfXZ_eq_sfXZ_of_le hk x₀ z₀ γ c g ξ)
+
+/-- Before and at step `m₀`, `perturbedSfZ` agrees with `sfZ`. -/
+theorem perturbedSfZ_eq_sfZ_of_le {k m₀ : ℕ} (hk : k ≤ m₀)
+    (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (ξ : E) :
+    perturbedSfZ x₀ z₀ γ c g m₀ ξ k = sfZ x₀ z₀ γ c g k :=
+  congrArg Prod.snd (perturbedSfXZ_eq_sfXZ_of_le hk x₀ z₀ γ c g ξ)
+
+/-- Strictly before step `m₀`, `perturbedSfY` agrees with `sfY`. -/
+theorem perturbedSfY_eq_sfY_of_lt {k m₀ : ℕ} (hk : k < m₀)
+    (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (ξ : E) :
+    perturbedSfY x₀ z₀ β γ c g m₀ ξ k = sfY x₀ z₀ β γ c g k := by
+  have hne : k ≠ m₀ := Nat.ne_of_lt hk
+  simp only [perturbedSfY, hne, ↓reduceIte, sfY_apply,
+    perturbedSfZ_eq_sfZ_of_le hk.le, perturbedSfX_eq_sfX_of_le hk.le]
+
+/-- Kick formula for `y_{m₀}` at the perturbation step `k = m₀`. -/
+theorem perturbedSfY_at_kick (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) :
+    perturbedSfY x₀ z₀ β γ c g m₀ ξ m₀ =
+      (1 - β) • (perturbedSfZ x₀ z₀ γ c g m₀ ξ m₀ + ξ) +
+        β • perturbedSfX x₀ z₀ γ c g m₀ ξ m₀ := by
+  simp [perturbedSfY]
+
+/-- Relation `perturbedSfY ... m₀ = sfY ... m₀ + (1 - β) • ξ` at the kick step. -/
+theorem perturbedSfY_at_kick_eq_sfY_add
+    (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) :
+    perturbedSfY x₀ z₀ β γ c g m₀ ξ m₀ = sfY x₀ z₀ β γ c g m₀ + (1 - β) • ξ := by
+  rw [perturbedSfY_at_kick, perturbedSfZ_eq_sfZ_of_le le_rfl, perturbedSfX_eq_sfX_of_le le_rfl,
+    sfY_apply]
+  module
+
+/-- Kick update for `z_{m₀ + 1}` at the perturbation step `k = m₀`. -/
+theorem perturbedSfZ_succ_at_kick (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) :
+    perturbedSfZ x₀ z₀ γ c g m₀ ξ (m₀ + 1) =
+      (perturbedSfZ x₀ z₀ γ c g m₀ ξ m₀ + ξ) - γ m₀ • g m₀ := by
+  simp [perturbedSfZ, perturbedSfXZ]
+
+/-- Evaluation iterate update for `x_{k+1}` at any step `k`. -/
+theorem perturbedSfX_succ (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfX x₀ z₀ γ c g m₀ ξ (k + 1) =
+      (1 - c k) • perturbedSfX x₀ z₀ γ c g m₀ ξ k +
+        c k • perturbedSfZ x₀ z₀ γ c g m₀ ξ (k + 1) := by
+  simp [perturbedSfX, perturbedSfZ, perturbedSfXZ]
+
+/-- Kick update for `x_{m₀ + 1}` at the perturbation step `k = m₀`. -/
+theorem perturbedSfX_succ_at_kick (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) :
+    perturbedSfX x₀ z₀ γ c g m₀ ξ (m₀ + 1) =
+      (1 - c m₀) • perturbedSfX x₀ z₀ γ c g m₀ ξ m₀ +
+        c m₀ • perturbedSfZ x₀ z₀ γ c g m₀ ξ (m₀ + 1) :=
+  perturbedSfX_succ x₀ z₀ γ c g m₀ ξ m₀
+
+/-- Formula for `perturbedSfY` away from the kick step (`k ≠ m₀`). -/
+theorem perturbedSfY_of_ne {k m₀ : ℕ} (hk : k ≠ m₀)
+    (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (ξ : E) :
+    perturbedSfY x₀ z₀ β γ c g m₀ ξ k =
+      (1 - β) • perturbedSfZ x₀ z₀ γ c g m₀ ξ k +
+        β • perturbedSfX x₀ z₀ γ c g m₀ ξ k := by
+  simp [perturbedSfY, hk]
+
+/-- Update for `perturbedSfZ` away from the kick step (`k ≠ m₀`). -/
+theorem perturbedSfZ_succ_of_ne {k m₀ : ℕ} (hk : k ≠ m₀)
+    (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (ξ : E) :
+    perturbedSfZ x₀ z₀ γ c g m₀ ξ (k + 1) =
+      perturbedSfZ x₀ z₀ γ c g m₀ ξ k - γ k • g k := by
+  simp [perturbedSfZ, perturbedSfXZ, hk]
+
+/-- Two-sequence reformulation for the one-time perturbed trajectory at all steps `k ≥ m₀`
+when `β ≠ 1`. -/
+theorem perturbedSf_two_seq_reformulation_of_ge {β : ℝ} (hβ : β ≠ 1) {k m₀ : ℕ} (hk : m₀ ≤ k)
+    (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (ξ : E) :
+    (perturbedSfY x₀ z₀ β γ c g m₀ ξ (k + 1), perturbedSfX x₀ z₀ γ c g m₀ ξ (k + 1)) =
+      sfTwoSeqStep β (γ k) (c k) (g k)
+        (perturbedSfY x₀ z₀ β γ c g m₀ ξ k, perturbedSfX x₀ z₀ γ c g m₀ ξ k) := by
+  have hsucc : k + 1 ≠ m₀ := by omega
+  rcases eq_or_lt_of_le hk with heq | hgt
+  · subst heq
+    exact sfTwoSeqStep_eq_of_step hβ
+      (perturbedSfY_at_kick x₀ z₀ β γ c g m₀ ξ)
+      (perturbedSfZ_succ_at_kick x₀ z₀ γ c g m₀ ξ)
+      (perturbedSfX_succ x₀ z₀ γ c g m₀ ξ m₀)
+      (perturbedSfY_of_ne hsucc x₀ z₀ β γ c g ξ)
+  · have hne : k ≠ m₀ := Nat.ne_of_gt hgt
+    exact sfTwoSeqStep_eq_of_step hβ
+      (perturbedSfY_of_ne hne x₀ z₀ β γ c g ξ)
+      (perturbedSfZ_succ_of_ne hne x₀ z₀ γ c g ξ)
+      (perturbedSfX_succ x₀ z₀ γ c g m₀ ξ k)
+      (perturbedSfY_of_ne hsucc x₀ z₀ β γ c g ξ)
+
+/-- Difference identity `y_{m₀ + 1} - y_{m₀}` at the perturbation step `k = m₀`. -/
+theorem perturbedSfY_succ_sub_at_kick
+    (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) :
+    perturbedSfY x₀ z₀ β γ c g m₀ ξ (m₀ + 1) - perturbedSfY x₀ z₀ β γ c g m₀ ξ m₀ =
+      (β * c m₀) • (perturbedSfZ x₀ z₀ γ c g m₀ ξ m₀ + ξ -
+          perturbedSfX x₀ z₀ γ c g m₀ ξ m₀) -
+        (γ m₀ * (1 - β + β * c m₀)) • g m₀ := by
+  have hsucc : m₀ + 1 ≠ m₀ := Nat.succ_ne_self m₀
+  rw [perturbedSfY_of_ne hsucc, perturbedSfY_at_kick, perturbedSfX_succ,
+    perturbedSfZ_succ_at_kick]
+  module
+
+/-- Difference identity `z_{m₀ + 1} - x_{m₀ + 1}` at the perturbation step `k = m₀`. -/
+theorem perturbedSfZ_sub_perturbedSfX_succ_at_kick
+    (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (m₀ : ℕ) (ξ : E) :
+    perturbedSfZ x₀ z₀ γ c g m₀ ξ (m₀ + 1) - perturbedSfX x₀ z₀ γ c g m₀ ξ (m₀ + 1) =
+      (1 - c m₀) • (perturbedSfZ x₀ z₀ γ c g m₀ ξ m₀ + ξ -
+        perturbedSfX x₀ z₀ γ c g m₀ ξ m₀ - γ m₀ • g m₀) := by
+  rw [perturbedSfX_succ, perturbedSfZ_succ_at_kick]
+  module
+
+/-- Difference identity `y_{k+1} - y_k` strictly after the kick step (`m₀ < k`). -/
+theorem perturbedSfY_succ_sub_of_gt {k m₀ : ℕ} (hk : m₀ < k)
+    (x₀ z₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (g : ℕ → E) (ξ : E) :
+    perturbedSfY x₀ z₀ β γ c g m₀ ξ (k + 1) - perturbedSfY x₀ z₀ β γ c g m₀ ξ k =
+      (β * c k) • (perturbedSfZ x₀ z₀ γ c g m₀ ξ k -
+          perturbedSfX x₀ z₀ γ c g m₀ ξ k) -
+        (γ k * (1 - β + β * c k)) • g k := by
+  have hne : k ≠ m₀ := Nat.ne_of_gt hk
+  have hsucc : k + 1 ≠ m₀ := by omega
+  rw [perturbedSfY_of_ne hsucc, perturbedSfY_of_ne hne, perturbedSfX_succ,
+    perturbedSfZ_succ_of_ne hne]
+  module
+
+/-- Difference identity `z_{k+1} - x_{k+1}` away from the kick step (`k ≠ m₀`). -/
+theorem perturbedSfZ_sub_perturbedSfX_succ_of_ne {k m₀ : ℕ} (hk : k ≠ m₀)
+    (x₀ z₀ : E) (γ c : ℕ → ℝ) (g : ℕ → E) (ξ : E) :
+    perturbedSfZ x₀ z₀ γ c g m₀ ξ (k + 1) - perturbedSfX x₀ z₀ γ c g m₀ ξ (k + 1) =
+      (1 - c k) • (perturbedSfZ x₀ z₀ γ c g m₀ ξ k -
+        perturbedSfX x₀ z₀ γ c g m₀ ξ k - γ k • g k) := by
+  rw [perturbedSfX_succ, perturbedSfZ_succ_of_ne hk]
+  module
+
+end GeneralPerturbed
+
+section PerturbedSfgd
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+
+/-- Joint sequence `(x_k, z_k)` for one-time perturbed `SF-GD` with perturbation `ξ` at `z_{m₀}`. -/
+def perturbedSfgdXZ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) :
+    ℕ → E × E
+  | 0 => (x₀, x₀)
+  | k + 1 =>
+    let prev := perturbedSfgdXZ f x₀ β γ c m₀ ξ k
+    let z_cur := if k = m₀ then prev.2 + ξ else prev.2
+    let y_cur := (1 - β) • z_cur + β • prev.1
+    sfStep (γ k) (c k) (gradient f y_cur) (prev.1, z_cur)
+
+/-- Evaluation iterate sequence `x_k` of one-time perturbed `SF-GD`. -/
+def perturbedSfgdX (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) (k : ℕ) : E :=
+  (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).1
+
+/-- Pre-kick auxiliary iterate sequence `z_k` of one-time perturbed `SF-GD`. -/
+def perturbedSfgdZ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) (k : ℕ) : E :=
+  (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2
+
+/-- Gradient location iterate sequence `y_k` of one-time perturbed `SF-GD`. -/
+def perturbedSfgdY (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) (k : ℕ) : E :=
+  if k = m₀ then
+    (1 - β) • (perturbedSfgdZ f x₀ β γ c m₀ ξ k + ξ) + β • perturbedSfgdX f x₀ β γ c m₀ ξ k
+  else
+    (1 - β) • perturbedSfgdZ f x₀ β γ c m₀ ξ k + β • perturbedSfgdX f x₀ β γ c m₀ ξ k
+
+/-- Initial pair `(x_0, x_0)` of `perturbedSfgdXZ`. -/
+@[simp]
+theorem perturbedSfgdXZ_zero (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) :
+    perturbedSfgdXZ f x₀ β γ c m₀ ξ 0 = (x₀, x₀) := rfl
+
+/-- Initial evaluation iterate `perturbedSfgdX ... 0 = x₀`. -/
+@[simp]
+theorem perturbedSfgdX_zero (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) :
+    perturbedSfgdX f x₀ β γ c m₀ ξ 0 = x₀ := rfl
+
+/-- Initial auxiliary iterate `perturbedSfgdZ ... 0 = x₀`. -/
+@[simp]
+theorem perturbedSfgdZ_zero (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) :
+    perturbedSfgdZ f x₀ β γ c m₀ ξ 0 = x₀ := rfl
+
+/-- Identification of `perturbedSfgdXZ` with `perturbedSfXZ`. -/
+theorem perturbedSfgdXZ_eq_perturbedSfXZ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfgdXZ f x₀ β γ c m₀ ξ k =
+      perturbedSfXZ x₀ x₀ γ c
+        (fun j ↦ gradient f (perturbedSfgdY f x₀ β γ c m₀ ξ j)) m₀ ξ k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have hy : (1 - β) • (if k = m₀ then (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2 + ξ
+          else (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2) +
+        β • (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).1 =
+        perturbedSfgdY f x₀ β γ c m₀ ξ k := by
+      unfold perturbedSfgdY perturbedSfgdZ perturbedSfgdX
+      split_ifs <;> rfl
+    change sfStep (γ k) (c k)
+        (gradient f ((1 - β) • (if k = m₀ then (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2 + ξ
+            else (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2) +
+          β • (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).1))
+        ((perturbedSfgdXZ f x₀ β γ c m₀ ξ k).1,
+          if k = m₀ then (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2 + ξ
+          else (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2) = _
+    rw [hy, ih]
+    rfl
+
+/-- Identification of `perturbedSfgdX` with `perturbedSfX`. -/
+theorem perturbedSfgdX_eq_perturbedSfX (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfgdX f x₀ β γ c m₀ ξ k =
+      perturbedSfX x₀ x₀ γ c
+        (fun j ↦ gradient f (perturbedSfgdY f x₀ β γ c m₀ ξ j)) m₀ ξ k :=
+  congrArg Prod.fst (perturbedSfgdXZ_eq_perturbedSfXZ f x₀ β γ c m₀ ξ k)
+
+/-- Identification of `perturbedSfgdZ` with `perturbedSfZ`. -/
+theorem perturbedSfgdZ_eq_perturbedSfZ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfgdZ f x₀ β γ c m₀ ξ k =
+      perturbedSfZ x₀ x₀ γ c
+        (fun j ↦ gradient f (perturbedSfgdY f x₀ β γ c m₀ ξ j)) m₀ ξ k :=
+  congrArg Prod.snd (perturbedSfgdXZ_eq_perturbedSfXZ f x₀ β γ c m₀ ξ k)
+
+/-- Identification of `perturbedSfgdY` with `perturbedSfY`. -/
+theorem perturbedSfgdY_eq_perturbedSfY (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfgdY f x₀ β γ c m₀ ξ k =
+      perturbedSfY x₀ x₀ β γ c
+        (fun j ↦ gradient f (perturbedSfgdY f x₀ β γ c m₀ ξ j)) m₀ ξ k := by
+  rw [perturbedSfgdY, perturbedSfY,
+    perturbedSfgdZ_eq_perturbedSfZ, perturbedSfgdX_eq_perturbedSfX]
+
+/-- Before and at step `m₀`, `perturbedSfgdXZ` agrees with `sfgdXZ`. -/
+theorem perturbedSfgdXZ_eq_sfgdXZ_of_le {k m₀ : ℕ} (hk : k ≤ m₀)
+    (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ξ : E) :
+    perturbedSfgdXZ f x₀ β γ c m₀ ξ k = sfgdXZ f x₀ β γ c k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have hlt : k < m₀ := Nat.lt_of_succ_le hk
+    have hne : k ≠ m₀ := Nat.ne_of_lt hlt
+    change sfStep (γ k) (c k)
+        (gradient f ((1 - β) • (if k = m₀ then (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2 + ξ
+            else (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2) +
+          β • (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).1))
+        ((perturbedSfgdXZ f x₀ β γ c m₀ ξ k).1,
+          if k = m₀ then (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2 + ξ
+          else (perturbedSfgdXZ f x₀ β γ c m₀ ξ k).2) = _
+    simp only [hne, ↓reduceIte, Prod.mk.eta, ih hlt.le, sfgdXZ_succ, sfgdY_apply, sfgdZ, sfgdX]
+
+/-- Before and at step `m₀`, `perturbedSfgdX` agrees with `sfgdX`. -/
+theorem perturbedSfgdX_eq_sfgdX_of_le {k m₀ : ℕ} (hk : k ≤ m₀)
+    (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ξ : E) :
+    perturbedSfgdX f x₀ β γ c m₀ ξ k = sfgdX f x₀ β γ c k :=
+  congrArg Prod.fst (perturbedSfgdXZ_eq_sfgdXZ_of_le hk f x₀ β γ c ξ)
+
+/-- Before and at step `m₀`, `perturbedSfgdZ` agrees with `sfgdZ`. -/
+theorem perturbedSfgdZ_eq_sfgdZ_of_le {k m₀ : ℕ} (hk : k ≤ m₀)
+    (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ξ : E) :
+    perturbedSfgdZ f x₀ β γ c m₀ ξ k = sfgdZ f x₀ β γ c k :=
+  congrArg Prod.snd (perturbedSfgdXZ_eq_sfgdXZ_of_le hk f x₀ β γ c ξ)
+
+/-- Strictly before step `m₀`, `perturbedSfgdY` agrees with `sfgdY`. -/
+theorem perturbedSfgdY_eq_sfgdY_of_lt {k m₀ : ℕ} (hk : k < m₀)
+    (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ξ : E) :
+    perturbedSfgdY f x₀ β γ c m₀ ξ k = sfgdY f x₀ β γ c k := by
+  have hne : k ≠ m₀ := Nat.ne_of_lt hk
+  simp only [perturbedSfgdY, hne, ↓reduceIte, sfgdY_apply,
+    perturbedSfgdZ_eq_sfgdZ_of_le hk.le, perturbedSfgdX_eq_sfgdX_of_le hk.le]
+
+/-- Kick formula for `y_{m₀}` in one-time perturbed `SF-GD`. -/
+theorem perturbedSfgdY_at_kick (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) :
+    perturbedSfgdY f x₀ β γ c m₀ ξ m₀ =
+      (1 - β) • (perturbedSfgdZ f x₀ β γ c m₀ ξ m₀ + ξ) +
+        β • perturbedSfgdX f x₀ β γ c m₀ ξ m₀ := by
+  simp [perturbedSfgdY]
+
+/-- Kick update for `z_{m₀ + 1}` in one-time perturbed `SF-GD`. -/
+theorem perturbedSfgdZ_succ_at_kick (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) :
+    perturbedSfgdZ f x₀ β γ c m₀ ξ (m₀ + 1) =
+      (perturbedSfgdZ f x₀ β γ c m₀ ξ m₀ + ξ) -
+        γ m₀ • gradient f (perturbedSfgdY f x₀ β γ c m₀ ξ m₀) := by
+  rw [perturbedSfgdZ_eq_perturbedSfZ, perturbedSfgdZ_eq_perturbedSfZ,
+    perturbedSfZ_succ_at_kick]
+
+/-- Evaluation iterate update for `x_{k+1}` in one-time perturbed `SF-GD`. -/
+theorem perturbedSfgdX_succ (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfgdX f x₀ β γ c m₀ ξ (k + 1) =
+      (1 - c k) • perturbedSfgdX f x₀ β γ c m₀ ξ k +
+        c k • perturbedSfgdZ f x₀ β γ c m₀ ξ (k + 1) := by
+  rw [perturbedSfgdX_eq_perturbedSfX, perturbedSfgdX_eq_perturbedSfX,
+    perturbedSfgdZ_eq_perturbedSfZ, perturbedSfX_succ]
+
+/-- Kick update for `x_{m₀ + 1}` in one-time perturbed `SF-GD`. -/
+theorem perturbedSfgdX_succ_at_kick (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (m₀ : ℕ) (ξ : E) :
+    perturbedSfgdX f x₀ β γ c m₀ ξ (m₀ + 1) =
+      (1 - c m₀) • perturbedSfgdX f x₀ β γ c m₀ ξ m₀ +
+        c m₀ • perturbedSfgdZ f x₀ β γ c m₀ ξ (m₀ + 1) :=
+  perturbedSfgdX_succ f x₀ β γ c m₀ ξ m₀
+
+/-- Formula for `perturbedSfgdY` away from the kick step (`k ≠ m₀`). -/
+theorem perturbedSfgdY_of_ne {k m₀ : ℕ} (hk : k ≠ m₀)
+    (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ξ : E) :
+    perturbedSfgdY f x₀ β γ c m₀ ξ k =
+      (1 - β) • perturbedSfgdZ f x₀ β γ c m₀ ξ k +
+        β • perturbedSfgdX f x₀ β γ c m₀ ξ k := by
+  simp [perturbedSfgdY, hk]
+
+/-- Update for `perturbedSfgdZ` away from the kick step (`k ≠ m₀`). -/
+theorem perturbedSfgdZ_succ_of_ne {k m₀ : ℕ} (hk : k ≠ m₀)
+    (f : E → ℝ) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ξ : E) :
+    perturbedSfgdZ f x₀ β γ c m₀ ξ (k + 1) =
+      perturbedSfgdZ f x₀ β γ c m₀ ξ k -
+        γ k • gradient f (perturbedSfgdY f x₀ β γ c m₀ ξ k) := by
+  rw [perturbedSfgdZ_eq_perturbedSfZ, perturbedSfgdZ_eq_perturbedSfZ,
+    perturbedSfZ_succ_of_ne hk]
+
+/-- Two-sequence nonautonomous dynamical-system recursion for one-time perturbed `SF-GD` at all
+steps `k ≥ m₀` when `β ≠ 1`. -/
+theorem perturbedSfgd_two_seq_step_of_ge {β : ℝ} (hβ : β ≠ 1) {k m₀ : ℕ} (hk : m₀ ≤ k)
+    (f : E → ℝ) (x₀ : E) (γ c : ℕ → ℝ) (ξ : E) :
+    (perturbedSfgdY f x₀ β γ c m₀ ξ (k + 1), perturbedSfgdX f x₀ β γ c m₀ ξ (k + 1)) =
+      sfgdNonautoMap f β γ c k
+        (perturbedSfgdY f x₀ β γ c m₀ ξ k, perturbedSfgdX f x₀ β γ c m₀ ξ k) := by
+  have h := perturbedSf_two_seq_reformulation_of_ge hβ hk x₀ x₀ γ c
+    (fun j ↦ gradient f (perturbedSfgdY f x₀ β γ c m₀ ξ j)) ξ
+  simpa only [sfgdNonautoMap_apply, ← perturbedSfgdY_eq_perturbedSfY,
+    ← perturbedSfgdX_eq_perturbedSfX] using h
+
+end PerturbedSfgd
+
+section PerturbedSfsgd
+
+variable {Ω Ξ E : Type*} [AddCommGroup E] [Module ℝ E]
+
+/-- Joint sequence `(x_k, z_k)` for one-time perturbed `SF-SGD` along sample path `ω` with
+perturbation `ξ` at `z_{m₀}`. -/
+def perturbedSfsgdXZ (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) : ℕ → E × E
+  | 0 => (x₀, x₀)
+  | k + 1 =>
+    let prev := perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k
+    let z_cur := if k = m₀ then prev.2 + ξ else prev.2
+    let y_cur := (1 - β) • z_cur + β • prev.1
+    sfStep (γ k) (c k) (gradOracle y_cur (ζ k ω)) (prev.1, z_cur)
+
+/-- Evaluation iterate sequence `x_k` of one-time perturbed `SF-SGD`. -/
+def perturbedSfsgdX (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) (k : ℕ) : E :=
+  (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).1
+
+/-- Pre-kick auxiliary iterate sequence `z_k` of one-time perturbed `SF-SGD`. -/
+def perturbedSfsgdZ (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) (k : ℕ) : E :=
+  (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2
+
+/-- Gradient location iterate sequence `y_k` of one-time perturbed `SF-SGD`. -/
+def perturbedSfsgdY (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) (k : ℕ) : E :=
+  if k = m₀ then
+    (1 - β) • (perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ k + ξ) +
+      β • perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ k
+  else
+    (1 - β) • perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ k +
+      β • perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ k
+
+/-- Initial pair `(x_0, x_0)` of `perturbedSfsgdXZ`. -/
+@[simp]
+theorem perturbedSfsgdXZ_zero (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) :
+    perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ 0 = (x₀, x₀) := rfl
+
+/-- Initial evaluation iterate `perturbedSfsgdX ... 0 = x₀`. -/
+@[simp]
+theorem perturbedSfsgdX_zero (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) :
+    perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ 0 = x₀ := rfl
+
+/-- Initial auxiliary iterate `perturbedSfsgdZ ... 0 = x₀`. -/
+@[simp]
+theorem perturbedSfsgdZ_zero (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) :
+    perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ 0 = x₀ := rfl
+
+/-- Identification of `perturbedSfsgdXZ` with `perturbedSfXZ` along sample path `ω`. -/
+theorem perturbedSfsgdXZ_eq_perturbedSfXZ (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k =
+      perturbedSfXZ x₀ x₀ γ c
+        (fun j ↦ gradOracle (perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ j) (ζ j ω)) m₀ ξ k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have hy : (1 - β) • (if k = m₀ then (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2 + ξ
+          else (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2) +
+        β • (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).1 =
+        perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ k := by
+      unfold perturbedSfsgdY perturbedSfsgdZ perturbedSfsgdX
+      split_ifs <;> rfl
+    change sfStep (γ k) (c k)
+        (gradOracle ((1 - β) •
+            (if k = m₀ then (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2 + ξ
+              else (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2) +
+          β • (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).1) (ζ k ω))
+        ((perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).1,
+          if k = m₀ then (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2 + ξ
+          else (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2) = _
+    rw [hy, ih]
+    rfl
+
+/-- Identification of `perturbedSfsgdX` with `perturbedSfX`. -/
+theorem perturbedSfsgdX_eq_perturbedSfX (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ k =
+      perturbedSfX x₀ x₀ γ c
+        (fun j ↦ gradOracle (perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ j) (ζ j ω)) m₀ ξ k :=
+  congrArg Prod.fst (perturbedSfsgdXZ_eq_perturbedSfXZ gradOracle x₀ β γ c ζ ω m₀ ξ k)
+
+/-- Identification of `perturbedSfsgdZ` with `perturbedSfZ`. -/
+theorem perturbedSfsgdZ_eq_perturbedSfZ (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ k =
+      perturbedSfZ x₀ x₀ γ c
+        (fun j ↦ gradOracle (perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ j) (ζ j ω)) m₀ ξ k :=
+  congrArg Prod.snd (perturbedSfsgdXZ_eq_perturbedSfXZ gradOracle x₀ β γ c ζ ω m₀ ξ k)
+
+/-- Identification of `perturbedSfsgdY` with `perturbedSfY`. -/
+theorem perturbedSfsgdY_eq_perturbedSfY (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ k =
+      perturbedSfY x₀ x₀ β γ c
+        (fun j ↦ gradOracle (perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ j) (ζ j ω)) m₀ ξ k := by
+  rw [perturbedSfsgdY, perturbedSfY,
+    perturbedSfsgdZ_eq_perturbedSfZ, perturbedSfsgdX_eq_perturbedSfX]
+
+/-- Before and at step `m₀`, `perturbedSfsgdXZ` agrees with `sfsgdXZ`. -/
+theorem perturbedSfsgdXZ_eq_sfsgdXZ_of_le {k m₀ : ℕ} (hk : k ≤ m₀)
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ζ : ℕ → Ω → Ξ) (ω : Ω) (ξ : E) :
+    perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k = sfsgdXZ gradOracle x₀ β γ c ζ ω k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have hlt : k < m₀ := Nat.lt_of_succ_le hk
+    have hne : k ≠ m₀ := Nat.ne_of_lt hlt
+    change sfStep (γ k) (c k)
+        (gradOracle ((1 - β) •
+            (if k = m₀ then (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2 + ξ
+              else (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2) +
+          β • (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).1) (ζ k ω))
+        ((perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).1,
+          if k = m₀ then (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2 + ξ
+          else (perturbedSfsgdXZ gradOracle x₀ β γ c ζ ω m₀ ξ k).2) = _
+    simp only [hne, ↓reduceIte, Prod.mk.eta, ih hlt.le, sfsgdXZ_succ, sfsgdY_apply, sfsgdZ, sfsgdX]
+
+/-- Before and at step `m₀`, `perturbedSfsgdX` agrees with `sfsgdX`. -/
+theorem perturbedSfsgdX_eq_sfsgdX_of_le {k m₀ : ℕ} (hk : k ≤ m₀)
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ζ : ℕ → Ω → Ξ) (ω : Ω) (ξ : E) :
+    perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ k = sfsgdX gradOracle x₀ β γ c ζ ω k :=
+  congrArg Prod.fst (perturbedSfsgdXZ_eq_sfsgdXZ_of_le hk gradOracle x₀ β γ c ζ ω ξ)
+
+/-- Before and at step `m₀`, `perturbedSfsgdZ` agrees with `sfsgdZ`. -/
+theorem perturbedSfsgdZ_eq_sfsgdZ_of_le {k m₀ : ℕ} (hk : k ≤ m₀)
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ζ : ℕ → Ω → Ξ) (ω : Ω) (ξ : E) :
+    perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ k = sfsgdZ gradOracle x₀ β γ c ζ ω k :=
+  congrArg Prod.snd (perturbedSfsgdXZ_eq_sfsgdXZ_of_le hk gradOracle x₀ β γ c ζ ω ξ)
+
+/-- Strictly before step `m₀`, `perturbedSfsgdY` agrees with `sfsgdY`. -/
+theorem perturbedSfsgdY_eq_sfsgdY_of_lt {k m₀ : ℕ} (hk : k < m₀)
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ) (ζ : ℕ → Ω → Ξ) (ω : Ω) (ξ : E) :
+    perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ k = sfsgdY gradOracle x₀ β γ c ζ ω k := by
+  have hne : k ≠ m₀ := Nat.ne_of_lt hk
+  simp only [perturbedSfsgdY, hne, ↓reduceIte, sfsgdY_apply,
+    perturbedSfsgdZ_eq_sfsgdZ_of_le hk.le, perturbedSfsgdX_eq_sfsgdX_of_le hk.le]
+
+/-- Kick formula for `y_{m₀}` in one-time perturbed `SF-SGD`. -/
+theorem perturbedSfsgdY_at_kick (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) :
+    perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ m₀ =
+      (1 - β) • (perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ m₀ + ξ) +
+        β • perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ m₀ := by
+  simp [perturbedSfsgdY]
+
+/-- Kick update for `z_{m₀ + 1}` in one-time perturbed `SF-SGD`. -/
+theorem perturbedSfsgdZ_succ_at_kick (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) :
+    perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ (m₀ + 1) =
+      (perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ m₀ + ξ) -
+        γ m₀ • gradOracle (perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ m₀) (ζ m₀ ω) := by
+  rw [perturbedSfsgdZ_eq_perturbedSfZ, perturbedSfsgdZ_eq_perturbedSfZ,
+    perturbedSfZ_succ_at_kick]
+
+/-- Evaluation iterate update for `x_{k+1}` in one-time perturbed `SF-SGD`. -/
+theorem perturbedSfsgdX_succ (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) (k : ℕ) :
+    perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ (k + 1) =
+      (1 - c k) • perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ k +
+        c k • perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ (k + 1) := by
+  rw [perturbedSfsgdX_eq_perturbedSfX, perturbedSfsgdX_eq_perturbedSfX,
+    perturbedSfsgdZ_eq_perturbedSfZ, perturbedSfX_succ]
+
+/-- Kick update for `x_{m₀ + 1}` in one-time perturbed `SF-SGD`. -/
+theorem perturbedSfsgdX_succ_at_kick (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (m₀ : ℕ) (ξ : E) :
+    perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ (m₀ + 1) =
+      (1 - c m₀) • perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ m₀ +
+        c m₀ • perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ (m₀ + 1) :=
+  perturbedSfsgdX_succ gradOracle x₀ β γ c ζ ω m₀ ξ m₀
+
+/-- Formula for `perturbedSfsgdY` away from the kick step (`k ≠ m₀`). -/
+theorem perturbedSfsgdY_of_ne {k m₀ : ℕ} (hk : k ≠ m₀)
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (ξ : E) :
+    perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ k =
+      (1 - β) • perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ k +
+        β • perturbedSfsgdX gradOracle x₀ β γ c ζ ω m₀ ξ k := by
+  simp [perturbedSfsgdY, hk]
+
+/-- Update for `perturbedSfsgdZ` away from the kick step (`k ≠ m₀`). -/
+theorem perturbedSfsgdZ_succ_of_ne {k m₀ : ℕ} (hk : k ≠ m₀)
+    (gradOracle : E → Ξ → E) (x₀ : E) (β : ℝ) (γ c : ℕ → ℝ)
+    (ζ : ℕ → Ω → Ξ) (ω : Ω) (ξ : E) :
+    perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ (k + 1) =
+      perturbedSfsgdZ gradOracle x₀ β γ c ζ ω m₀ ξ k -
+        γ k • gradOracle (perturbedSfsgdY gradOracle x₀ β γ c ζ ω m₀ ξ k) (ζ k ω) := by
+  rw [perturbedSfsgdZ_eq_perturbedSfZ, perturbedSfsgdZ_eq_perturbedSfZ,
+    perturbedSfZ_succ_of_ne hk]
+
+end PerturbedSfsgd
+
+end Perturbed
+
+end Papers.arxiv_2607_09167

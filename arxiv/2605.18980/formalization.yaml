@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.18980"
+  description: "Lean 4 formalization of \"Computing Certificates in Archimedean Univariate Saturated Quadratic Modules\" (arXiv:2605.18980)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Computing Certificates in Archimedean Univariate Saturated Quadratic Modules"
+    authors:
+      - "Jose Abel Castellanos-Joo"
+      - "Deepak Kapur"
+    id: "https://arxiv.org/abs/2605.18980"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.18980"
+    source_category: "arxiv"
+    arxiv: "2605.18980"
+    arxiv_version: "v1"
+    submitted_date: "2026-05-18"
+    updated_date: "2026-05-20"
+    venue: "arXiv cs.SC (2026)"
+
+classification:
+  arxiv:
+    - "cs.SC"
+    - "math.AC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

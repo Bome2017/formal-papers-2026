@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2611.20987"
+  description: "Lean 4 formalization of \"The monoid of orientation preserving mappings on a chain\" (arXiv:2611.20987)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The monoid of orientation preserving mappings on a chain"
+    authors:
+      - "Paul M. Catarino"
+      - "Peter M. Higgins"
+    id: "https://arxiv.org/abs/2611.20987"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.20987"
+    source_category: "arxiv"
+    arxiv: "2611.20987"
+    arxiv_version: "v1"
+    submitted_date: "2026-11-16"
+    updated_date: "2026-11-17"
+    venue: "Semigroup Forum 58 (1999) 190 to 206"
+    note: "source_tarball_sha256=f712fe7ca6ff1992b2bf8593fc9070dd0337e18efb6bad5d32af7678a64701e3"
+
+classification:
+  arxiv:
+    - "math.GR"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

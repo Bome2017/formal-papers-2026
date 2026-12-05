@@ -1,0 +1,83 @@
+# Average Block Nonlinear Kaczmarz Methods with Adaptive Momentum (`arXiv:2603.26381v1`)
+
+Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms of Renjie Ding, Dongling Wang, and Jun Zou, *Average block nonlinear Kaczmarz methods with adaptive momentum for nonlinear systems of equations* (`ex_article.tex`, `arXiv:2603.26381v1`).
+
+## Scope
+
+All definitions, intermediate lemmas, algorithms, convergence theorems, linear specializations, and analytical benchmark systems in `ex_article.tex` are formalized and machine-checked **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+
+- **Theoretical results (`Sections 1–3`)**: Every equation, algorithm (`Algorithm 2.1` / `ABNKAm` and `Algorithm 2.2` / safeguarded hybrid `ABNKAm`), standing assumption (`Hypothesis 3.1`), auxiliary lemma (`Lemmas 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 3.8, 3.10, 3.11`, `Corollary 3.6`), and main exponential convergence theorem (`Theorem 3.9` and `Theorem 3.12`) is formalized in `Papers.arxiv_2603_26381`. Six minor algebraic or hypothesis discrepancies in the preprint are documented in `## Formalization Notes`, shown not to hold as stated via counterexample on genuine Euclidean carriers, and proved in amended form.
+- **Numerical experiments (`Section 4`)**: The speed-up ratio, combined absolute–relative residual stopping criterion, and all five nonlinear benchmark systems (`Problems 4.1–4.5`: Modified Rosenbrock, Extended Cragg–Levy, continuous and midpoint-discretized Chandrasekhar H-equation, Augmented Rosenbrock, and Extended Powell badly scaled) together with their smoothness, initial guesses, closed-form solutions, and Jacobian singularity properties are formalized in `Benchmarks.lean`. Hardware timing and iteration tables (`Tables 4.1–4.5`) and convergence/timing curves (`Figures 4.1–4.4`) are empirical experimental measurements and are not asserted as mathematical theorems.
+
+## Module Map
+
+- [`Papers/arxiv_2603_26381.lean`](Papers/arxiv_2603_26381/): root import module exporting the entire formalization under `namespace Papers.arxiv_2603_26381`.
+- [`Recurrence.lean`](Papers/arxiv_2603_26381/Recurrence.lean): characteristic quadratic root `momentumRate`, Lyapunov shift `momentumAux`, fallback step counter `caseTwoCount`, finite-horizon and global two-step momentum recurrence bounds (`Lemma 3.7`), hybrid switching recurrence bounds (`Lemma 3.10`), and asymptotic geometric rate estimates (`Theorem 3.12(iii)`).
+- [`Parameters.lean`](Papers/arxiv_2603_26381/Parameters.lean): repaired convergence-rate threshold constants (`abnkWorstRate`, `epsZero`, `boundC1`, `momentumGain`, `boundC2`, `boundC4Repaired`), quadratic coefficient inequalities (`ideal_coeff_properties`, `hybrid_coeff_properties`), and literal source formulas (`paperEpsZero`, `paperEpsOne`, `paperBoundC3`, `paperBoundC4`).
+- [`MatrixBounds.lean`](Papers/arxiv_2603_26381/MatrixBounds.lean): rectangular singular-value transpose invariance, range–orthogonal-kernel dualities, two-sided singular-value sandwiches (`Lemma 3.4`), rectangular condition number `rectCondNumber`, row-block restrictions (`restrictVec`, `restrictRows`), Gram determinant `gramDet`, 1D and 2D affine projection optimality (closed-form solutions for the 1D and 2D projection subproblems), and vector angle identities.
+- [`TangentialCone.lean`](Papers/arxiv_2603_26381/TangentialCone.lean): Jacobian matrix `jacobianMatrix`, component gradients `compGrad`, greedy block selection `greedyBlock`, standing hypotheses (`LocalTangentialCone`, `HasNearZero`, `HasNonzeroRowGrad`, `StandingAssumptions`, `Hypothesis 3.1`), block tangential cone estimates (`Lemma 3.1`), existence and uniqueness of the $x_0$-minimum-norm solution (`Lemma 3.2`), characterization of vanishing component gradients (`Lemma 3.3`), and nonvanishing of the greedy block gradient (`Lemma 3.5`).
+- [`Algorithm.lean`](Papers/arxiv_2603_26381/Algorithm.lean): general weighted ABNKm update `abnkmWeightedStep`, natural gradient-norm weights `naturalBlockWeights`, constant-step ABNKm `abnkmConstStep`, momentum-free ABNK `abnkStep`/`abnkSeq`, ideal adaptive momentum ABNKAm `abnkamIdealStep`/`abnkamIdealSeq` (`Algorithm 2.1`), safeguarded hybrid ABNKAm `abnkamHybridStep`/`abnkamHybridSeq` (`Algorithm 2.2`), linearization–projection correspondences, computability nonvanishing (`Corollary 3.6`), and orthogonal-kernel preservation.
+- [`OneStepEstimates.lean`](Papers/arxiv_2603_26381/OneStepEstimates.lean): greedy-block scale factor `fullBlockScale`, recurrence coefficient combinations (`idealCoeffB1`, `idealCoeffB2`, `abnkContractionRate`, `hybridCoeffA1`), one-step squared-error estimates for ideal ABNKAm (`Lemma 3.8`), and one-step and global trajectory contraction bounds for momentum-free ABNK (`Lemma 3.11`).
+- [`Convergence.lean`](Papers/arxiv_2603_26381/Convergence.lean): finite-horizon and global exponential convergence theorems for ideal ABNKAm (`Theorem 3.9`, both full-Jacobian and block-kernel formulations) and safeguarded hybrid ABNKAm (`Theorem 3.12`), regime-wise asymptotic convergence rates, and fallback degeneration to `abnkSeq`.
+- [`Benchmarks.lean`](Papers/arxiv_2603_26381/Benchmarks.lean): linear system specialization (the classical Kaczmarz row projection and best-approximation characterization after `Lemma 3.2`), speed-up ratio `speedUpRatio`, residual termination predicate `isResidualTerminated`, and the five nonlinear benchmark systems (`Problems 4.1–4.5`).
+- [`ErrataCounterexamples.lean`](Papers/arxiv_2603_26381/ErrataCounterexamples.lean): machine-checked counterexamples verifying the formalization notes in `Lemma 3.8`, $\varepsilon_0$, and $C_4$.
+
+## Formalization Notes
+
+The notes below record mathematical discrepancies identified in the compiled source `ex_article.tex` (`arXiv:2603.26381v1`, Renjie Ding, Dongling Wang, and Jun Zou, *Average block nonlinear Kaczmarz methods with adaptive momentum for nonlinear systems of equations*) during formalization in Lean 4, together with machine-checked counterexamples and amended formulations.
+
+### 1. Denominator in the Third Inequality of Lemma 3.1 (line 462)
+
+- **Source statement (`ex_article.tex:462`)**: Under Hypothesis 3.1(ii)–(iii), for every $\mathcal{J} \subseteq \{1, \dots, m\}$ and $x, \widetilde{x} \in B_{\delta_0}(x_0)$,
+  $$\|F_{\mathcal{J}}(x) - F_{\mathcal{J}}(\widetilde{x})\|_2^2 \ge \frac{1}{1 + \eta^2} \|F'_{\mathcal{J}}(x)(x - \widetilde{x})\|_2^2.$$
+- **Note**: The first inequality of Lemma 3.1 (`ex_article.tex:460`) establishes $\|F_{\mathcal{J}}(x) - F_{\mathcal{J}}(\widetilde{x})\|_2 \ge \frac{1}{1 + \eta} \|F'_{\mathcal{J}}(x)(x - \widetilde{x})\|_2$, whose square carries denominator $(1 + \eta)^2 = 1 + 2\eta + \eta^2 > 1 + \eta^2$ for every $\eta > 0$. The stated factor $\frac{1}{1 + \eta^2}$ is strictly too large when quadratic remainder terms are present.
+- **Counterexample (`TangentialCone.lean`, `counterexample_lemma_cy_third_ineq`)**: On $n = m = 1$ with $F(x) = x + \frac{1}{8}x^2$, $D = \overline{B}_1(0)$, $x_0 = 0$, $\delta_0 = 1$, and $\eta = 1/3$, all standing assumptions (`StandingAssumptions F D x₀ δ₀ η`) hold, yet at $x = 4/5, \widetilde{x} = -4/5 \in B_1(0)$, $(F(x) - F(\widetilde{x}))^2 = 128/225 < 1296/2250 = \frac{1}{1 + \eta^2}(F'(x)(x - \widetilde{x}))^2$.
+- **Formalization**: `tangentialCone_block_sq_lower_repaired` (`TangentialCone.lean`) replaces $\frac{1}{1 + \eta^2}$ with $\frac{1}{(1 + \eta)^2}$, and `fullBlockScale` (`OneStepEstimates.lean`) incorporates $(1 + \eta)^2$ accordingly.
+
+### 2. Omitted Near-Zero Hypothesis in Lemma 3.3 (lines 486–488)
+
+- **Source statement (`ex_article.tex:486–488`)**: Assuming only Hypothesis 3.1(ii)–(iii), for every $i \in \{1, \dots, m\}$, $F_i(x) = 0$ for all $x \in B_{\delta_0}(x_0)$ if and only if there exists $\widetilde{x}_i \in B_{\delta_0}(x_0)$ such that $F'(\widetilde{x}_i)^\top e_i = 0$.
+- **Note**: Without Hypothesis 3.1(iv) (existence of a root of $F$ in $B_{\delta_0/4}(x_0)$), the local tangential cone inequality with $\nabla F_i(\widetilde{x}_i) = 0$ implies $|F_i(\widetilde{x}_i) - F_i(x)| \le \eta_i |F_i(\widetilde{x}_i) - F_i(x)|$ with $\eta_i < 1/2$, which forces $F_i$ to be constant on $B_{\delta_0}(x_0)$ rather than identically zero.
+- **Counterexample (`TangentialCone.lean`, `counterexample_lemma_as_odd`)**: On $n = m = 1$ with $F(x) = 1$, $D = \overline{B}_1(0)$, $x_0 = 0$, $\delta_0 = 1/2$, and $\eta = 1/4$, Hypothesis 3.1(i)–(iii) (`LocalTangentialCone`) holds and $\nabla F_1(x_0) = 0$, yet $F_1(x_0) = 1 \ne 0$.
+- **Formalization**: `exists_compGrad_eq_zero_iff_const` (`TangentialCone.lean`) characterizes vanishing component gradients via constancy of $F_i$ under `LocalTangentialCone`, and `exists_compGrad_eq_zero_iff_zero_of_hasNearZero` (`TangentialCone.lean`) establishes the equivalence with $F_i \equiv 0$ when `HasNearZero` (Hypothesis 3.1(iv)) is included.
+
+### 3. Omitted Sign Hypothesis $\beta_k \ge 0$ in Lemma 3.8 (lines 535–548)
+
+- **Source statement (`ex_article.tex:535–548`)**: Under Hypothesis 3.1 and $\Delta_k \ne 0$ (with no sign restriction on $\beta_k$), every step of the ideal ABNKAm iteration satisfies
+  $$\|x_{k+1} - x_*\|_2^2 \le (1 + 3\beta_k + 2\beta_k^2)\|x_k - x_*\|_2^2 + (2\beta_k^2 + \beta_k)\|x_{k-1} - x_*\|_2^2 - (1 - 2\eta + \cot^2\theta_k)\frac{\|F_{\mathcal{J}_k}(x_k)\|_2^2}{\sigma_{\max}^2(F'_{\mathcal{J}_k}(x_k))\sin^2\theta_k}.$$
+- **Note**: In lines 608–610 of the proof, $\beta_k \|x_k - x_{k-1}\|_2^2$ is bounded above by $2\beta_k(\|x_k - x_*\|_2^2 + \|x_{k-1} - x_*\|_2^2)$, which requires $\beta_k \ge 0$. When $\langle x_k - x_{k-1}, d_k \rangle < 0$, the ideal adaptive parameter $\beta_k$ is negative and the bound fails.
+- **Counterexample (`ErrataCounterexamples.lean`, `counterexample_lemma_estimate1_neg_beta`)**: On $n = m = 2$ with $F(x) = x$, $D = \overline{B}_2(0)$, $x_0 = 0$, $\delta_0 = 2$, $\eta = 1/4$, $\theta = 1$, $x_{k-1} = (1, 1)$, and $x_k = (1/2, 0)$, all standing assumptions hold, $\Delta_k = 1/4 \ne 0$, and $\beta_k = -1/4 < 0$, while the right-hand side is at most $-25/64 < 0 < 1/16 = \|x_{k+1} - x_*\|_2^2$.
+- **Formalization**: `abnkamIdealStep_norm_sq_sub_le` (`OneStepEstimates.lean`) includes the hypothesis `0 ≤ abnkamBeta F θ x_prev x`.
+
+### 4. Numerator Sign in $\varepsilon_0$ and $\varepsilon_1$ (`ex_article.tex:627–628, 842–844`)
+
+- **Source statement (`ex_article.tex:627–628, 842–844`)**: For $\eta \in (0, 1/2)$, the threshold
+  $$\varepsilon_0 = \frac{\eta(1 + \eta^2) + \sqrt{\eta^2(1 + \eta^2)^2 + (1 + \eta^2)(1 - 2\eta^2 - 4\eta^3)}}{1 - 2\eta^2 - 4\eta^3}$$
+  (and $\varepsilon_1$, defined as the minimum of $\varepsilon_0$ and a second term) is asserted to lie in $(0, 1)$.
+- **Note**: Because $+\eta(1 + \eta^2) > 0$ appears in the numerator instead of $-\eta(1 + \eta^2)$, $\varepsilon_0 > 1$ for every $\eta \in (0, 1/2)$, making the interval $(\varepsilon_0/2, \varepsilon_0)$ incompatible with $\sin^2 \theta_k \le \gamma < 1$ and causing $C_1(\eta, \gamma) < 1$ on part of $(\varepsilon_0/2, \varepsilon_0)$.
+- **Counterexample (`ErrataCounterexamples.lean`, `counterexample_paperEpsZero_gt_one`)**: At $\eta = 1/4 \in (0, 1/2)$, `paperEpsZero (1 / 4) > 3 / 2 > 1`.
+- **Formalization**: `epsZero` (`Parameters.lean`) uses $-\eta R$ in the numerator (the positive root of $(1 - 2\eta)(2R - 1 + 2\eta)\gamma^2 + 2\eta R \gamma - R = 0$), with `epsZero_pos`, `one_div_sqrt_two_lt_epsZero`, and `epsZero_lt_one` proved in `Parameters.lean`.
+
+### 5. Sign discrepancy in $C_4(\eta, \gamma)$ and $b_3 + \xi < 1$ in Theorem 3.12 (lines 848–850, 874, 933–934)
+
+- **Source statement (`ex_article.tex:848–850, 874, 933–934`)**: For $\gamma \in (\varepsilon_1/2, \varepsilon_1)$, $K \in [1, C_3(\eta, \gamma))$, and $\beta_{\max} \in (0, C_4(\eta, \gamma))$, Theorem 3.12 asserts $b_3 + \xi < 1$, where $b_1 = 1 + 3\beta_{\max} + 2\beta_{\max}^2 - c$, $b_2 = 2\beta_{\max}^2 + \beta_{\max}$, $b_3 = 1 - \frac{1 - 2\eta}{(1 + \eta^2)K^2}$, $q = \frac{b_1 + \sqrt{b_1^2 + 4b_2}}{2}$, and $\xi = q - b_1$.
+- **Note**: Line 933 replaces $b_3 + \xi < 1$ with $b_2 + (1 - b_3)b_1 - (1 - b_3)^2 < 0$ (which tests $q < b_3$ rather than $b_3 + \xi < 1$) and reverses the sign of $c$ inside the third branch of $C_4(\eta, \gamma)$. When $c > 1 + 3\beta_{\max} + 2\beta_{\max}^2$ (so $b_1 < 0$), $\xi = q - b_1 > -b_1$ can make $b_3 + \xi \ge 1$ even when $0 < \beta_{\max} < C_4(\eta, \gamma)$.
+- **Counterexample (`ErrataCounterexamples.lean`, `counterexample_paperBoundC4_b3_add_xi_ge_one`)**: At $\eta = 1/10$, $\gamma = 3/5$, $K = 1$, and $\beta_{\max} = 1/25$, all threshold inequalities hold with `0 < β_max < paperBoundC4 η γ K`, yet `b₃ + ξ ≥ 3 / 2 > 1`.
+- **Formalization**: `boundC4Repaired` (`Parameters.lean`) adds the bound $2\beta_{\max}^2 + \beta_{\max} < d^2(1 - b_3)$ and `hybridCoeffA1` (`OneStepEstimates.lean`) shifts $a_1 = \max(b_1, d^2 + b_3 - 1)$, proved in `hybrid_coeff_properties` (`Parameters.lean`) to yield both $q < d^2 < 1$ and $b_3 + \xi < 1$.
+
+### 6. Submatrix Kernel Coercivity and Block Scale in Lemma 3.11, Theorem 3.9, and Theorem 3.12 (`ex_article.tex:642, 683, 820, 833, 856, 923`)
+
+- **Source statement (`ex_article.tex:642, 683, 820, 833, 856, 923`)**: Assuming $\ker(F'(x_*)) \subseteq \ker(F'(x))$ for all $x \in B_{\delta_0/2}(x_*)$, the proofs invoke Lemma 3.4 to bound $\|F'_{\mathcal{J}_k}(x_k)(x_k - x_*)\|_2^2 \ge \sigma_{\min}^2(F'_{\mathcal{J}_k}(x_k))\|x_k - x_*\|_2^2$ for $x_k - x_* \in \ker(F'(x_*))^\perp$ without accounting for the greedy-block selection factor $(1 + (m - 1)\theta)$ or the larger kernel of the row-restricted Jacobian $F'_{\mathcal{J}_k}(x_k)$.
+- **Note**: Even when $\ker(F'(x_*)) = \ker(F'(x_k))$ and $x_k - x_* \in \ker(F'(x_k))^\perp$, restricting $F'(x_k)$ to the row block $\mathcal{J}_k$ can place nonzero vectors of $\ker(F'(x_k))^\perp$ into $\ker(F'_{\mathcal{J}_k}(x_k))$, so $\|F'_{\mathcal{J}_k}(x_k)(x_k - x_*)\|_2$ can vanish while $\|x_k - x_*\|_2 > 0$ and $F'_{\mathcal{J}_k}(x_k) \ne 0$.
+- **Counterexample (`MatrixBounds.lean`, `exists_restrictRows_ker_strict_counterexample`)**: For $A = I_2$, $\mathcal{J} = \{0\}$, and $v = (0, 1) \in (\ker A)^\perp$, one has $\|v\|_2 = 1$ and $A_{\mathcal{J}} \ne 0$, yet $A_{\mathcal{J}} v = 0$.
+- **Formalization**: `OneStepEstimates.lean` and `Convergence.lean` provide both full-Jacobian theorems (`abnkSeq_converges`, `abnkamIdealSeq_converges`, `abnkamHybridSeq_converges`) assuming $\ker(F'(x_*)) = \ker(F'(x))$ on $B_{\delta_0/2}(x_*)$, bounding the full-Jacobian condition number `rectCondNumber (jacobianMatrix F x_j) <= K` rather than the block condition number $\kappa(F'_{\mathcal{J}_j}(x_j)) \le K$, and incorporating the explicit greedy-block scale factor $R = (1 + (m - 1)\theta)(1 + \eta)^2$, alongside block-kernel theorems (`abnkSeq_converges_of_blockKer`, `abnkamIdealSeq_converges_of_blockKer`, `abnkamHybridSeq_converges_of_blockKer`) assuming $x_k - x_* \in (\ker F'_{\mathcal{J}_k}(x_k))^\perp$ with $R = (1 + \eta)^2$. In addition, the formalization resolves the minor typo in `ex_article.tex` lines 658, 696, 875, 911, and 931 (which write $\delta$ instead of $\gamma$ in $b_1$) by using $\gamma$ in `idealCoeffB1`, and resolves the discrepancy between line 7 of `Algorithm 2.2` (which writes `or`) and equation `(2.14)` / the proof of Theorem 3.12 (which use `and`) by adopting the conjunctive activation test in `isMomentumActive`.
+
+## Source & Attribution
+
+- **Title**: *Average block nonlinear Kaczmarz methods with adaptive momentum for nonlinear systems of equations*
+- **Author(s)**: Renjie Ding, Dongling Wang, Jun Zou
+- **Copyright**: Copyright © 2026 Renjie Ding, Dongling Wang, Jun Zou (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2603.26381 (`arXiv:2603.26381v1`); arXiv math.NA (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

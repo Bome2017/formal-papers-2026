@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.24476"
+  description: "Lean 4 formalization of \"Iterating the Lehmer code on inversion sequences: Catalan fixed points and finite stabilization\" (arXiv:2608.24476)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Iterating the Lehmer code on inversion sequences: Catalan fixed points and finite stabilization"
+    authors:
+      - "Julian Allagan"
+      - "Shanzhen Gao"
+      - "Benjamin Testart"
+    id: "https://arxiv.org/abs/2608.24476"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.24476"
+    source_category: "arxiv"
+    arxiv: "2608.24476"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-10"
+    updated_date: "2026-09-11"
+    note: "source_tarball_sha256=b9c43a5225d6e5df6107c28296a733e501b28ab1fb945db6b1ba03a1f8d0539e"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

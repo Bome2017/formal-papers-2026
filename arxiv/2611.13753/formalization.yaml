@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2611.13753"
+  description: "Lean 4 formalization of \"Gaussian limits for non-cyclic and elementary abelian Sylow subgroups of the multiplicative group\" (arXiv:2611.13753)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Gaussian limits for non-cyclic and elementary abelian Sylow subgroups of the multiplicative group"
+    authors:
+      - "Aimin Guo"
+    id: "https://arxiv.org/abs/2611.13753"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.13753"
+    source_category: "arxiv"
+    arxiv: "2611.13753"
+    arxiv_version: "v1"
+    submitted_date: "2026-11-10"
+    updated_date: "2026-11-11"
+    note: "source_tarball_sha256=dfa90e7b633662b468d98fa46b0cff7e1b4980a9080ac2d95b0dda2b62fc32a9"
+
+classification:
+  arxiv:
+    - "math.AT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

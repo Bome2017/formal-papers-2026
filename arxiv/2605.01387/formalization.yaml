@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.01387"
+  description: "Lean 4 formalization of \"Stack Constructions and Equality Cases for Laffey's Bound for Maximal Commutative Matrix Algebras\" (arXiv:2605.01387)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Stack Constructions and Equality Cases for Laffey's Bound for Maximal Commutative Matrix Algebras"
+    authors:
+      - "Małgorzata Nowak-Kępczyk"
+    id: "https://arxiv.org/abs/2605.01387"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.01387"
+    source_category: "arxiv"
+    arxiv: "2605.01387"
+    arxiv_version: "v4"
+    submitted_date: "2026-10-23"
+    updated_date: "2026-10-26"
+    note: "source_tarball_sha256=fed32ff0de5ba9c3703c125dd667f32f19d58eab4cb86cec2bec6995bf0a48ca"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.AC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None — all compiled statements of arXiv:2605.01387v4 (Stack_simplified.tex) are formalized under standard Lean axioms; characteristic-independent proofs hold over arbitrary fields."
+
+review:
+  status: "agent-reviewed"

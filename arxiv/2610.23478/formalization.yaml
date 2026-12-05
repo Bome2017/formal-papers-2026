@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2610.23478"
+  description: "Formalization of \"Subvariety intervals and limit varieties of zero extensions of mirror-word semirings\" (arXiv:2610.23478)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Subvariety intervals and limit varieties of zero extensions of mirror-word semirings"
+    authors:
+      - "Ruijing Wang"
+      - "Mengya Yue"
+    id: "arXiv:2610.23478"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.23478"
+    source_category: "arxiv"
+    arxiv: "2610.23478"
+    submitted_date: "2026-10-16"
+    updated_date: "2026-10-16"
+    venue: "arXiv math.GR (2026)"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.GR"
+  msc2020:
+    - "16Y60"
+    - "08B15"
+    - "08B05"
+    - "05C60"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

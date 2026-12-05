@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.06029"
+  description: "Lean 4 formalization of \"Lin--Lu--Yau Curvature and Edge-Connectivity of Hypergraphs\" (arXiv:2608.06029)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lin--Lu--Yau Curvature and Edge-Connectivity of Hypergraphs"
+    authors:
+      - "Qing Xia"
+    id: "https://arxiv.org/abs/2608.06029"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.06029"
+    source_category: "arxiv"
+    arxiv: "2608.06029"
+    arxiv_version: "v4"
+    updated_date: "2026-11-13"
+    venue: "arXiv math.CO (2026)"
+    note: "source_tarball_sha256=794438f78e6fa26c45a0fd60efe2cd0dfb5b0290f5fe033912207dd983173c50"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

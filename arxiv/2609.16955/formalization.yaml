@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.16955"
+  description: "Lean 4 formalization of \"The Aldous chain on cladograms mixes in order $n^2$ steps\" (arXiv:2609.16955)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Aldous chain on cladograms mixes in order $n^2$ steps"
+    authors:
+      - "Valentin Féray"
+      - "Lucas Teyssier"
+    id: "https://arxiv.org/abs/2609.16955"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.16955"
+    source_category: "arxiv"
+    arxiv: "2609.16955"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-03"
+    updated_date: "2026-11-04"
+    note: "source_tarball_sha256=f02d666dee7f7fe0c9c35f7d7a68f2ebe39c91bd7209e7663c7a448656c4ed8a"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

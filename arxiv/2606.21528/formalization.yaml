@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.21528"
+  description: "Lean 4 formalization of \"Accelerated and Stable Convergence with Anchored Generalized Optimistic Method\" (arXiv:2606.21528)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Accelerated and Stable Convergence with Anchored Generalized Optimistic Method"
+    authors:
+      - "Motahareh Sohrabi"
+      - "Jianxin You"
+      - "Simon Lacoste-Julien"
+      - "Eduard Gorbunov"
+      - "Gauthier Gidel"
+    id: "https://arxiv.org/abs/2606.21528"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.21528"
+    source_category: "arxiv"
+    arxiv: "2606.21528"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-03"
+    updated_date: "2026-08-05"
+    note: "source_tarball_sha256=c27c1d4f9b08cdbce1fb9ef329c61607ab10e4eb67bb84d2d6152cbd03d6e9eb"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.GT"
+    - "cs.LG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

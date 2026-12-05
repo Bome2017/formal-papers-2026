@@ -1,0 +1,31 @@
+# Score-Based VAMP with Fisher-Information-Based Onsager Correction (`arXiv:2601.07095v1`)
+
+## Source & Attribution
+
+- **Title**: *Score-Based VAMP with Fisher-Information-Based Onsager Correction*
+- **Author(s)**: Tadashi Wadayama, Takumi Takahashi
+- **Copyright**: Copyright © 2026 Tadashi Wadayama, Takumi Takahashi (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2601.07095 (`arXiv:2601.07095v1`); arXiv cs.IT (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Formalization Scope
+
+- **Root module**: `Papers.arxiv_2601_07095` (imported from `Papers/arxiv_2601_07095.lean`), with all declarations inside `namespace Papers.arxiv_2601_07095`.
+- **Coverage**: All compiled mathematical definitions, derivations, Theorem 1 (`thm:consistency`), Remark 1 (vector linear Gaussian models), Sections II–VII, and Appendix `sec:autodiff` in `main.tex` (`arXiv:2601.07095v1`) are formalized. The three figures in Section VII (`fig_mse_convergence.pdf`, `fig_exit_analysis.pdf`, `correlated_gaussian_result.pdf`) are purely empirical convergence/EXIT plots; the theoretical quantities underlying the experiments (Section VII-A–B) are formalized directly in `ScoreMatching.lean`, `Decoupling.lean`, and `StructuredPriors.lean`.
+
+## Module Map
+
+1. [`Papers/arxiv_2601_07095/Defs.lean`](Papers/arxiv_2601_07095/Defs.lean) — Score functions, conditional Fisher information, vector divergence, SISO posterior/extrinsic mean and variance updates, Fisher-information Onsager coefficient $\alpha = 1 - \frac{v_{\mathrm{in}}}{N} J$, SC-VAMP trajectory, Gaussian kernel score identities, and LMMSE precision/gain operators (Sections II–IV).
+2. [`Papers/arxiv_2601_07095/SisoDerivation.lean`](Papers/arxiv_2601_07095/SisoDerivation.lean) — Gaussian-smoothed joint density, conditional posterior measure, conditional Tweedie's formula, Gaussian extrinsic reproducibility, precision-additive and mean-convexity updates, and nonlinear AWGN instantiation (Sections III-A–III-C5).
+3. [`Papers/arxiv_2601_07095/GaussianOptimality.lean`](Papers/arxiv_2601_07095/GaussianOptimality.lean) — Theorem 1 (`thm:consistency`: scalar Gaussian channel SC-VAMP optimality, closed-form fixed-point consistency for both score-driven and true-score iterations, trajectory convergence, and posterior-mean consistency) and Remark 1 (eigenmode generalization to vector linear Gaussian models and mutual information equivalence) (Section IV).
+4. [`Papers/arxiv_2601_07095/ScoreMatching.lean`](Papers/arxiv_2601_07095/ScoreMatching.lean) — Empirical Fisher/Onsager estimators, pre-trained denoiser implicit score correspondence, Denoising Score Matching (unconditional, conditional-on-$Y$, multi-scale), and Vincent's DSM–ESM equivalence with global optimality of the true score function (Sections III-E, III-F, V, VII-B3).
+5. [`Papers/arxiv_2601_07095/OnsagerDerivation.lean`](Papers/arxiv_2601_07095/OnsagerDerivation.lean) — Divergence/Stein integration-by-parts Onsager route (unconditional and conditional-on-$Y$), MMSE–Fisher identities, and scalar/product AWGN de Bruijn and I–MMSE Onsager derivations (Sections III-C6, III-C7).
+6. [`Papers/arxiv_2601_07095/DeBruijnImmse.lean`](Papers/arxiv_2601_07095/DeBruijnImmse.lean) — Heat-equation regularity bounds, log-density integrability, $N$-dimensional Euclidean integration by parts, and the general $N$-dimensional Euclidean de Bruijn identity (Section III-C7).
+7. [`Papers/arxiv_2601_07095/ConditionalDeBruijn.lean`](Papers/arxiv_2601_07095/ConditionalDeBruijn.lean) — Unconditional and conditional-on-$Y$ $N$-dimensional AWGN mutual information, de Bruijn (`\eqref{eq:de_Bruijins}`), I–MMSE (`\eqref{eq:immse}`), and Onsager variance consistency (`\eqref{eq:Onsager_correction}`) identities (Section III-C7).
+8. [`Papers/arxiv_2601_07095/LinearVampRecovery.lean`](Papers/arxiv_2601_07095/LinearVampRecovery.lean) — Recovery of standard Bayes-optimal linear VAMP via LMMSE precision/covariance (`ridgePrecision`), volume/Gaussian posterior bridge, Jacobian divergence trace identity, and exact agreement of the Fisher-information Onsager coefficient with $\frac{1}{N v_{\mathrm{in}}} \mathrm{Tr}(\bm{\Sigma}_{\mathrm{post}})$ (Section III-D).
+9. [`Papers/arxiv_2601_07095/Decoupling.lean`](Papers/arxiv_2601_07095/Decoupling.lean) — Permutation invariance and statistical symmetry, cycle-free component-wise factor graph and Jacobian trace decoupling, random interleaving, right-rotationally invariant sensing matrices (e.g. isotropic Gaussian matrices, Gram spectrum/determinant preservation, mutual information invariance), double-sided orthogonal conjugation of SISO updates, and the information-theoretic entropic CLT / orthogonal-mixing KL Gaussianizer bound (Section VI).
+10. [`Papers/arxiv_2601_07095/HybridSampling.lean`](Papers/arxiv_2601_07095/HybridSampling.lean) — Differentiable nonlinear observation vector–Jacobian product (`\eqref{eq:vjp}`), unnormalized log-posterior gradient, Unadjusted Langevin Algorithm (ULA) transition kernel, Monte Carlo posterior expectation, and linear-Gaussian LMMSE stationary consistency (Appendix `sec:autodiff`).
+11. [`Papers/arxiv_2601_07095/StructuredPriors.lean`](Papers/arxiv_2601_07095/StructuredPriors.lean) — Bernoulli–Gaussian smoothed prior/score/Tweedie formula, RRI sensing matrix construction, correlated 2D Gaussian prior (`Matrix.equicorr`) with positive mutual information, Softplus pairwise score network realized on canonical `TauCeti.Neuromanifold.MLPSpec` + `Optimization.mlpRealizeEuclidean`, and the $N$-dimensional Stein moment identity $\mathbb{E}[r^\top s(r)] = -N$ with mini-batch Stein calibration (Section VII).
+12. [`Papers/arxiv_2601_07095.lean`](Papers/arxiv_2601_07095/) — Root umbrella module re-exporting modules 1–11.

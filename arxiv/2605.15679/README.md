@@ -1,0 +1,125 @@
+# Spectral Separation of Variables from Equivalent Lagrangian Systems
+
+Formalization in Lean 4 of Mattia Scomparin, *Spectral separation of variables from equivalent Lagrangian systems* (`arXiv:2605.15679v1`).
+
+## Formalization Notes
+
+The notes below record eight statement discrepancies identified while formalizing Mattia Scomparin, *Spectral separation of variables from equivalent Lagrangian systems* (`arXiv:2605.15679v1`, `Scomparin_article.tex`). Every discrepancy is accompanied by a compiling counterexample on canonical carriers in [`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean) (proved under standard Lean axioms) and a corresponding sharp amended theorem in the formalization.
+
+### 1. Additive constant in full separation when $n = 1$
+
+- **Compiled location**: Section 3 (`sec:sep`), Theorem 2 (`th:strong`, `eq:strong-potentials`, `eq:strong-energies`, lines 698–725).
+- **Source statement**: For every symmetric matrix $A$ whose eigenspaces all have dimension $1$, $\widetilde U = \sum_{k=1}^n \lambda_k f_k(x_k)$ and $\widetilde E = \sum_{k=1}^n \lambda_k (\tfrac{1}{2}\dot x_k^2 + f_k(x_k))$ with zero additive constant.
+- **Note**: Theorem 1 (`th:weak`) retains an additive constant $C$ in $\widetilde U = \sum_{k=1}^r \lambda_k H_k[x_{(k)}] + C$. For $n \ge 2$, distinctness of $\lambda_1 \neq \lambda_2$ allows shifting $f_1 \mapsto f_1 + \delta$ and $f_2 \mapsto f_2 - \delta$ with $\delta = C / (\lambda_1 - \lambda_2)$ to absorb $C$ while preserving $U = \sum_{k=1}^n f_k(x_k)$. When $n = 1$, $U(x_1) = f_1(x_1)$ uniquely determines $f_1$, leaving no shift freedom between multiple summands to absorb a nonzero residual constant $C = \widetilde U - \lambda_1 U \neq 0$ (for example, $A = 2 I_1, U = 0, \widetilde U = 1$, or even $A = I_1, U = 0, \widetilde U = 1$; whereas when $C = 0$, $f_1 = U$ works for every $\lambda_1$).
+- **Counterexample and formalization**: `erratum_fullSeparation_dimOne_counterexample` ([`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean)) refutes the constant-free form for $n = 1$. In [`Separation.lean`](Papers/arxiv_2605_15679/Separation.lean), `full_spectral_separation_with_const` retains the additive constant $C$ for all $n \ge 1$, while `full_spectral_separation` proves the constant-free statement under the sharp hypothesis $2 \le n$.
+
+### 2. Sawada--Kotera cubic coefficient in spectral coordinates
+
+- **Compiled location**: Section 4.1 (`sec:app`), Eqs. (37)–(40) (lines 961–995).
+- **Source statement**: Under $x_1 = (q_1 + q_2)/\sqrt{2}$ and $x_2 = (q_1 - q_2)/\sqrt{2}$, the potential $U(q) = \frac{1}{2}(q_1^2 + q_2^2) + q_1^2 q_2 + \frac{1}{3} q_2^3$ is written as $U(x_1, x_2) = \frac{1}{2}(x_1^2 + x_2^2) + \frac{1}{6} x_1^3 - \frac{1}{6} x_2^3$ (Eq. (37)) with decoupled equations $\ddot x_1 + x_1 + \frac{1}{2} x_1^2 = 0$ and $\ddot x_2 + x_2 - \frac{1}{2} x_2^2 = 0$ (Eq. (38)), and corresponding cubic coefficients $\pm 1/6$ in Eqs. (39)–(40).
+- **Note**: Substituting $q_1 = (x_1 + x_2)/\sqrt{2}$ and $q_2 = (x_1 - x_2)/\sqrt{2}$ yields $(\sqrt{2})^3 = 2\sqrt{2}$ in the denominator:
+  $$q_1^2 q_2 + \frac{1}{3} q_2^3 = \frac{2(x_1^3 - x_2^3)}{3\sqrt{2}} = \frac{\sqrt{2}}{3}(x_1^3 - x_2^3),$$
+  so the cubic potential coefficients are $\pm\sqrt{2}/3$ rather than $\pm 1/6$ (a factor of $2\sqrt{2}$ discrepancy), and the quadratic force terms in the equations of motion are $\pm\sqrt{2}\, x_k^2$ rather than $\pm \frac{1}{2} x_k^2$. For instance, at $q = (1, 1)$ ($x_1 = \sqrt{2}$, $x_2 = 0$), $U(1,1) = 7/3$, whereas Eq. (37) evaluates to $1 + (\sqrt{2})^3 / 6 = 1 + \sqrt{2}/3 \neq 7/3$.
+- **Counterexample and formalization**: `erratum_sawadaKotera_cubic_counterexample` ([`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean)) refutes the $\pm 1/6$ and $\pm 1/2$ coefficients. [`SawadaKotera.lean`](Papers/arxiv_2605_15679/SawadaKotera.lean) defines the exact separated potentials `sawadaKoteraF` and `sawadaKoteraG` with cubic coefficients $\pm\sqrt{2}/3$ and proves `spectralPotential_sawadaKoteraPotential` and `isCanonicalEL_sawadaKoteraPotential_iff`.
+
+### 3. Hénon--Heiles block commutator, $\mu(q_n)$ formula, and Case I classification
+
+- **Compiled location**: Section 4.2 (`sec:HHhigher`), Eqs. (45)–(46) (`eq:commHH`, `eq:mu`, lines 1041–1070); Section 4.2.1 and Table `tab:separation-cases` Case I (lines 1309–1335).
+- **Source statement**:
+  1. Eq. (45) (`eq:commHH`) writes the upper-right commutator block of $[\partial^2_{qq} U, A]$ as $B(2a q_{1:n-1}) - v(\beta + 6b q_n)$ (omitting the diagonal $(\alpha + 2a q_n) I_{n-1}$ contribution to $[H, A]_{12}$ and the upper-left $2a(q_{1:n-1} v^T - v q_{1:n-1}^T)$ term), yielding Eq. (46) (`eq:mu`): $\mu(q_n) = 2 a d / (\beta + 6 b q_n)$.
+  2. Case I in Section 4.2.1 / Table `tab:separation-cases` claims that for $a \neq 0$, $b = 0$, a compatible matrix $A$ can be made constant along appropriate directions, recovering integrable Hénon--Heiles cases.
+- **Note**:
+  1. Because the upper-left block of $\partial^2_{qq} U$ is $(\alpha + 2a q_n) I_{n-1}$ rather than $0$, the upper-right commutator entry of $[\partial^2_{qq} U, A]$ is $[(\alpha + 2a q_n) - (\beta + 6b q_n)] v + 2a (d I_{n-1} - B) q_{1:n-1}$. Substituting $B = d I_{n-1}$ cancels the $2a d q_{1:n-1}$ term identically and leaves $[(\alpha - \beta) + 2(a - 3b) q_n]\, v = 0$. Consequently, the matrix $A$ constructed using $\mu = 2 a d / (\beta + 6b q_n)$ generally fails to commute with $\partial^2_{qq} U(q)$ (e.g., at $\alpha=1, \beta=2, a=1, b=0, d=2, q=(1/2, 0)$).
+  2. For $a \neq 0$ and $b = 0$, no non-scalar constant symmetric matrix commutes with $\partial^2_{qq} U(q)$ for all $q \in \mathbb{R}^n$: in dimension $n = 2$, constant non-scalar commutators exist iff $\alpha = \beta$ and $a = 3b$ (so $a \neq 0$ requires $b \neq 0$), and in dimensions $n \ge 3$ with $a \neq 0$, every constant symmetric commuting matrix is a scalar multiple $d I_n$.
+- **Counterexample and formalization**: `erratum_henonHeiles_comm_and_caseI_counterexample` ([`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean)) refutes both the `eq:mu` matrix commutation and the existence of non-scalar constant commuting matrices when $a = 1, b = 0$ in dimensions $2$ and $\ge 3$. [`HenonHeilesCommutation.lean`](Papers/arxiv_2605_15679/HenonHeilesCommutation.lean) proves the exact commutator identities (`henonHeilesHessianMatrix_comm_generalBlockMatrix_iff`, `henonHeilesHessianMatrix_comm_borderedMatrix_iff`) and the exact constant-matrix classifications (`henonHeiles_comm_const_symm_iff_dim2`, `henonHeiles_comm_const_symm_eq_scalar_of_three_le`).
+
+### 4. Hénon--Heiles parameter classification (Cases II and III in Table 1)
+
+- **Compiled location**: Section 4.2.1 and Table `tab:separation-cases` (lines 1314–1335).
+- **Source statement**:
+  1. **Case II ($a = 0, b \neq 0$)**: *"The potential reduces to a sum of independent harmonic oscillators; $A$ is trivial and the system is separable"* (Table 1: *"Harmonic oscillators only, trivial"*).
+  2. **Case III ($a \neq 0, b \neq 0$)**: *"In all other cases ($a \neq 0$, $b \neq 0$), both $q_{1:n-1}$ and $\mu(q_n)$ vary along the motion, the matrix $A$ is non-constant, and spectral separation is impossible"* (Table 1: *"Non-separable, $x_i$ coupled to $x_\pm$"*).
+- **Note**:
+  1. When $a = 0$ and $b \neq 0$, the potential separates as $U(q) = \frac{\alpha}{2}\sum_{i=1}^{n-1} q_i^2 + \frac{\beta}{2} q_n^2 + b q_n^3$, so the $q_n$ coordinate satisfies the nonlinear anharmonic equation $\ddot q_n + \beta q_n + 3 b q_n^2 = 0$ rather than a linear harmonic oscillator equation. Moreover, $\partial^2_{qq} U(q)$ is diagonal for all $q$, so every constant diagonal matrix $\mathrm{diag}(c_1, \dots, c_n)$ commutes with $\partial^2_{qq} U(q)$ — $A$ need not be trivial ($I_n$ or $d I_n$).
+  2. When $a \neq 0$ and $b \neq 0$ in dimension $n = 2$, constant non-scalar symmetric commuting matrices exist precisely when $\alpha = \beta$ and $a = 3b$, yielding full spectral separation — exemplified directly by the paper's Section 4.1 Sawada--Kotera system ($\alpha = \beta = 1, a = 1, b = 1/3$).
+- **Counterexample and formalization**: `erratum_henonHeiles_caseII_and_caseIII_counterexample` ([`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean)) refutes both claims (nonlinear $\partial_{q_2} U(0, s) = s + 3s^2$ and non-scalar commuting $\mathrm{diag}(1, 2)$ for Case II; non-scalar commuting `sawadaKoteraMatrix 2 1` and equivalent system for Case III in $n = 2$). [`HenonHeilesCommutation.lean`](Papers/arxiv_2605_15679/HenonHeilesCommutation.lean) proves `henonHeilesPotential_a_eq_zero`, `isCanonicalEL_henonHeilesPotential_a_eq_zero_iff`, `henonHeiles_a_eq_zero_diagonal_comm`, and `henonHeiles_comm_const_symm_iff_dim2`, and [`SawadaKotera.lean`](Papers/arxiv_2605_15679/SawadaKotera.lean) proves `sawadaKoteraPotential_eq_henonHeilesPotential` and `sawadaKotera_full_spectral_separation_witness`.
+
+### 5. Hénon--Heiles eigenbasis potential expansion, EOMs, and $\widetilde E$
+
+- **Compiled location**: Section 4.2 (`sec:HHhigher`), Eqs. (55)–(58) (lines 1239–1281).
+- **Source statement**: In the orthonormal eigenbasis $(e_{(1)}, \dots, e_{(n-2)}, u_{(+)}, u_{(-)})$ where $u_{(\pm)} = (q_{1:n-1}, \pm\|q_{1:n-1}\|)^T / (\sqrt{2}\,\|q_{1:n-1}\|)$, Eq. (55) (lines 1239–1245) writes
+  $$U(x) = \frac{\alpha}{2} \sum_{i=1}^{n-2} x_i^2 + \frac{\beta}{2}(x_+^2 + x_-^2) + a(x_+ + x_-) \sum_{i=1}^{n-2} x_i^2 + b(x_+ + x_-)^3,$$
+  followed by the corresponding equations of motion (Eq. (56), lines 1247–1257), canonical energy (Eq. (57), lines 1259–1268), and compatible integral $\tilde E$ (Eq. (58), lines 1270–1281).
+- **Note**: Expanding $q = \sum_{i=1}^{n-2} x_i (e_{(i)}, 0)^T + x_+ u_{(+)} + x_- u_{(-)}$ yields $q_n = (x_+ - x_-)/\sqrt{2}$ (difference divided by $\sqrt{2}$) and $\|q_{1:n-1}\|^2 = \sum_{i=1}^{n-2} x_i^2 + (x_+ + x_-)^2 / 2$, so the $\alpha$, $\beta$, $a$, and $b$ terms actually read
+  $$\frac{\alpha}{2}\!\left(\sum_{i=1}^{n-2} x_i^2 + \frac{(x_+ + x_-)^2}{2}\right) + \frac{\beta}{4}(x_+ - x_-)^2 + a\,\frac{x_+ - x_-}{\sqrt{2}}\!\left(\sum_{i=1}^{n-2} x_i^2 + \frac{(x_+ + x_-)^2}{2}\right) + b\left(\frac{x_+ - x_-}{\sqrt{2}}\right)^3.$$
+  For instance, at $n = 3$, $\alpha = \beta = 1$, $a = 0$, $b = 1$, and $x = (0, 1, 1)$, the true value $U(Qx)$ is $1$ whereas Eq. (55) gives $9$. Moreover, Eqs. (56)–(58) (lines 1247–1281) inherit these missing factors from Eq. (55), and Eq. (58) for $\tilde E$ also assumes a compatible potential $\widetilde U$ for a $q$-dependent non-commuting matrix $A$ that fails to commute when $a \neq 0$ (Discrepancy 3).
+- **Counterexample and formalization**: `erratum_henonHeiles_eigenbasis_counterexample` ([`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean)) refutes Eq. (55). [`HenonHeilesCommutation.lean`](Papers/arxiv_2605_15679/HenonHeilesCommutation.lean) proves the exact expansion `henonHeilesPotential_eigenbasis_expansion`, pullback `spectralPotential_henonHeilesEigenbasisMatrix`, and repaired canonical energy `canonicalEnergy_henonHeilesEigenbasisMatrix`.
+
+### 6. Four-dimensional transcendental example
+
+- **Compiled location**: Section 4.3 (`sec:app`), Eqs. (59)–(69) (lines 1347–1435; specifically Eq. (60) at lines 1351–1354, Eq. (62) at lines 1376–1384, Eq. (64) at lines 1394–1396, and Eqs. (65)–(69) at lines 1405–1434).
+- **Source statement**:
+  1. $U(q_1,q_2,q_3,q_4) = e^{q_1}\sin(q_2) + \arctan(q_3) + \ln(1+q_4^2) + q_1 q_3 + q_2 q_4$ (Eq. (60)) separates in $x = Q^T q$ into $H_1(x_1, x_2) + H_2(x_3, x_4)$ (Eqs. (65)–(67)) where $H_1$ uses $e^{q_1} + \arctan(q_3) + q_1 q_3$ and $H_2$ uses $\sin(q_2) + \ln(1+q_4^2) + q_2 q_4$.
+  2. The matrix $A_{\mathrm{paper}}$ (Eq. (62)) with entries $a=c=b=d=f=e=1$ (rank 2, eigenvalues $2, 0, 2, 0$ in Eq. (64)) commutes with $\partial^2_{qq} U$ and satisfies the theory's invertibility assumptions.
+  3. Only the eigenvalue-2 velocities appear in $E_1 = \frac{1}{2} \dot x_1^2 + H_1$ and $E_2 = \frac{1}{2} \dot x_3^2 + H_2$ (Eq. (69)) while asserting $E = E_1 + E_2$.
+- **Note**:
+  1. The product $e^{q_1}\sin(q_2)$ in Eq. (60) couples the $(x_1, x_2)$ and $(x_3, x_4)$ blocks and prevents any decomposition $H_1(x_1, x_2) + H_2(x_3, x_4)$, whereas replacing $e^{q_1}\sin(q_2)$ by the additive sum $e^{q_1} + \sin(q_2)$ (already implicit in Eqs. (66)–(67)) separates exactly.
+  2. $A_{\mathrm{paper}}$ has $\det A_{\mathrm{paper}} = 0$ (violating invertibility in Section 2) and does not commute with the Hessian of either Eq. (60) or the repaired additive potential at $q = 0$. The invertible diagonal matrix $\mathrm{diag}(\lambda_1, \lambda_2, \lambda_1, \lambda_2)$ with $\lambda_1 \neq \lambda_2$ nonzero commutes with the Hessian of the additive potential and yields $Q^T A Q = \mathrm{diag}(\lambda_1, \lambda_1, \lambda_2, \lambda_2)$.
+  3. Omitting $\frac{1}{2} \dot x_2^2$ and $\frac{1}{2} \dot x_4^2$ makes $E_1 + E_2$ unequal to the canonical energy $E$ whenever $(\dot x_2, \dot x_4) \neq (0, 0)$.
+- **Counterexample and formalization**: `erratum_transcendental_counterexample` ([`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean)) collects compiling refutations of all three claims. [`TranscendentalExample.lean`](Papers/arxiv_2605_15679/TranscendentalExample.lean) proves those refutations individually and constructs the repaired additive system with invertible `transcendentalBlockMatrix` and full block energies `transcendentalBlockEnergy1`/`2`, realizing a joint witness for `weak_spectral_separation`.
+
+### 7. Variational Euler--Lagrange equation for non-symmetric kinetic matrices
+
+- **Compiled location**: Section 5 (`sec:inv`), Eq. (70) (`eq:Lagasym`, lines 1448–1453) and Proposition 7 (lines 1460–1480).
+- **Source statement**: The Euler--Lagrange equations of the quadratic Lagrangian $\widetilde{\mathcal{L}}(q, \dot q) = \frac{1}{2} \sum_{i,j=1}^n A_{ij} \dot q_i \dot q_j - \widetilde U(q)$ are stated as $\sum_{j=1}^n A_{ij} \ddot q_j + \partial_{q_i} \widetilde U(q) = 0$ for a general (not necessarily symmetric) constant invertible matrix $A \in M_n(\mathbb{R})$.
+- **Note**: In the quadratic form $\frac{1}{2} \dot q^T A \dot q = \frac{1}{2} \dot q^T A_{\mathrm{sym}} \dot q$ where $A_{\mathrm{sym}} = \frac{1}{2}(A + A^T)$, the antisymmetric part of $A$ cancels identically. Consequently, the variational derivative $\partial_{\dot q} \widetilde{\mathcal{L}}$ yields $A_{\mathrm{sym}} \dot q$, and the variational Euler--Lagrange equation of $\widetilde{\mathcal{L}}$ is $A_{\mathrm{sym}} \ddot q + \nabla \widetilde U(q) = 0$, not $A \ddot q + \nabla \widetilde U(q) = 0$.
+- **Counterexample and formalization**: `erratum_inverse_variational_nonSymm_counterexample` ([`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean)) exhibits $A = [[1, 1], [-1, 1]]$, $\widetilde U(q) = q_1^2 - 2 q_1 q_2 - q_2^2$ (`inverseQuadraticPotential A ![1, -1] 0 0 q`), $f_1(x) = x^2$, $f_2(x) = -x^2$, and global trajectory $q(t) = (\cos(\sqrt{2}\,t), 0)$ solving both the separated canonical Euler--Lagrange equations and the ODE $A \ddot q + \nabla \widetilde U(q) = 0$ (`IsQuadraticEL A Utilde`), yet failing the variational Euler--Lagrange condition `IsGeneralEL (quadraticLagrangian A Utilde)`. [`Inverse.lean`](Papers/arxiv_2605_15679/Inverse.lean) formalizes the ODE equivalence `sameEulerLagrangeEqs_separated_iff` verbatim and proves the exact variational repair `isGeneralEL_quadraticLagrangian_iff_separated` using $\frac{1}{2}(A + A^T)$.
+
+### 8. Necessity of off-diagonal coupling in the inverse potential characterization
+
+- **Compiled location**: Section 5 (`sec:inv`), Proposition 8 (lines 1502–1548, Eq. (73) `eq:potentialU`).
+- **Source statement**: Assuming $\partial_{q_i} \widetilde U(q) = \sum_{j=1}^n A_{ij} f_j'(q_j)$ (`eq:condE`, Eq. (71)) for an invertible (not necessarily symmetric) matrix $A$, Proposition 8 deduces from $A_{ik} f_k''(q_k) = A_{ki} f_i''(q_i)$ ($i \neq k$) that every $f_i''$ is constant, hence $f_i'(q_i) = 2\alpha_i q_i + \beta_i$ and $\widetilde U$ is quadratic (`eq:potentialU`, Eq. (73)).
+- **Note**: Deducing that $f_i''$ is constant from $A_{ik} f_k''(q_k) = A_{ki} f_i''(q_i)$ ($i \neq k$) requires that for each $i$ there exists $k \neq i$ with $A_{ki} \neq 0$ (`HasOffDiagColEntry A`; note that if $A_{ki} = 0$ while $A_{ik} \neq 0$, then $f_k'' = 0$, whereas if $A_{ki} = 0$ for all $k \neq i$, the identity imposes no constraint on $f_i''$). Using 1-based indexing matching $f_1, f_2$ and $q_1^3$, for the upper-triangular invertible non-symmetric matrix $A = [[1, 1], [0, 1]]$ ($A_{21} = 0$, i.e. 0-indexed `A 1 0 = 0`), column $1$ (the $q_1$-column) has no nonzero off-diagonal entry, and any $C^2$ univariate potential $f_1$ with $\widetilde U(q) = f_1(q_1)$ satisfies `eq:condE` without $f_1'$ being affine or $\widetilde U$ being quadratic.
+- **Counterexample and formalization**: `erratum_inverse_quadratic_without_offDiag_counterexample` ([`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean)) refutes the conclusion without off-diagonal coupling using $A = [[1, 1], [0, 1]]$, $f_1(x) = x^3$, $f_2(x) = 0$, and $\widetilde U(q) = q_1^3$. [`Inverse.lean`](Papers/arxiv_2605_15679/Inverse.lean) proves the sufficiency half `inverseQuadraticPotential_satisfies_condE` unconditionally and proves the necessity half `inverse_potential_characterization` under the sharp hypothesis `HasOffDiagColEntry A`, jointly witnessed by `nonSymmExample_joint_witness`.
+
+## Source & Attribution
+
+- **Title**: *Spectral separation of variables from equivalent Lagrangian systems*
+- **Author(s)**: Mattia Scomparin
+- **Copyright**: Copyright © 2026 Mattia Scomparin (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2605.15679 (`arXiv:2605.15679v1`); arXiv math-ph (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- All definitions, propositions, theorems, remarks, and explicit applications in `Scomparin_article.tex` (`arXiv:2605.15679v1`) are formalized strictly inside `namespace Papers.arxiv_2605_15679` on canonical Euclidean, matrix, calculus, and symplectic carriers.
+- Every theorem and counterexample is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axiomatized theorems and zero `sorry`s.
+- **Poincaré-lemma domain scope**: In Proposition 2 (`eq:commHess`), the forward necessity direction `hessian_comm_of_grad_eq` holds globally on $\mathbb{R}^n$, while the converse (`exists_potential_of_hessian_comm_on_starConvex` and `exists_potential_iff_hessian_comm`) is formalized for arbitrary open star-convex domains $\Omega \subseteq \mathbb{R}^n$ (in particular all of $\mathbb{R}^n$), rather than arbitrary simply connected open subsets.
+- **Statement discrepancies & repairs**: Eight compiled-source discrepancies (such as missing domain/dimension hypotheses, sign/numerical typos in examples, parameter-regime misclassifications, and missing coupling assumptions) are proved false via concrete counterexamples in [`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean) and documented in `## Formalization Notes`, with sharp amended theorems proved in [`Separation.lean`](Papers/arxiv_2605_15679/Separation.lean), [`HenonHeilesCommutation.lean`](Papers/arxiv_2605_15679/HenonHeilesCommutation.lean), [`SawadaKotera.lean`](Papers/arxiv_2605_15679/SawadaKotera.lean), [`TranscendentalExample.lean`](Papers/arxiv_2605_15679/TranscendentalExample.lean), and [`Inverse.lean`](Papers/arxiv_2605_15679/Inverse.lean).
+
+## Module Map
+
+| Module | Contents |
+|:--- |:--- |
+| [`Papers/arxiv_2605_15679.lean`](Papers/arxiv_2605_15679/) | Public root module exporting all formalization submodules. |
+| [`Defs.lean`](Papers/arxiv_2605_15679/Defs.lean) | Partial derivatives, `mulVecCLM`, `canonicalLagrangian`, `quadraticLagrangian`, `canonicalEnergy`, `quadraticEnergy`, `IsGeneralEL`, `IsCanonicalEL`, `IsQuadraticEL`, `SameEulerLagrangeEqs`, and variational-ODE bridges. |
+| [`SpectralFramework.lean`](Papers/arxiv_2605_15679/SpectralFramework.lean) | Orthogonal spectral coordinates `spectralCoord`, `spectralPotential`, `SpectralFramework`, block projections/embeddings `blockCoord`/`blockEmbed`, and `SpectralFramework.ofIsSymm`. |
+| [`Equivalence.lean`](Papers/arxiv_2605_15679/Equivalence.lean) | Section 2: trivial $A = I_n$ case, Prop. 1 (`sameEulerLagrangeEqs_iff_grad_eq`, `energies_conserved_of_sameEulerLagrangeEqs`), Prop. 2 (`hessian_comm_of_grad_eq`, `exists_potential_of_hessian_comm_on_starConvex`, `exists_sameEulerLagrangeEqs_iff_hessian_comm`), Prop. 3 (`isCanonicalEL_iff_spectral_coord`, `isQuadraticEL_iff_spectral_coord`), energies in spectral coordinates, Prop. 4, and gauge non-equivalence (`quadraticLagrangian_not_gauge_of_ne_one`). |
+| [`Separation.lean`](Papers/arxiv_2605_15679/Separation.lean) | Section 3: eigenspace submodules & isometric equivalences, Prop. 5 (`SpectralFramework.sameEulerLagrangeEqs_iff_spectral_partialDeriv`), Theorem 1 (`weak_spectral_separation`), Theorem 2 (`full_spectral_separation_with_const` for $n \ge 1$ and `full_spectral_separation` for $n \ge 2$), and `injective_eigenvalue_iff_orthogonal_commutant_diagonal`. |
+| [`HenonHeiles.lean`](Papers/arxiv_2605_15679/HenonHeiles.lean) | Section 4.2: generalized $(m + 2)$-dimensional Hénon--Heiles potential `henonHeilesPotential`, explicit Hessian `henonHeilesHessianMatrix`, bordered symmetric matrix `henonHeilesBorderedMatrix`, Schur-complement characteristic polynomial, and Prop. 6 (`det_henonHeilesBorderedMatrix_sub_eq_zero_iff`, `mem_eigenspace_d_iff`, `finrank_henonHeilesDegenerateSubspace`, eigenvectors $h_\pm, u_\pm$). |
+| [`HenonHeilesCommutation.lean`](Papers/arxiv_2605_15679/HenonHeilesCommutation.lean) | Section 4.2: exact block commutators, orthonormal eigenbasis matrix `henonHeilesEigenbasisMatrix`, repaired eigenbasis potential & energy expansions, constant-matrix commutation classification (`henonHeiles_comm_const_symm_iff_dim2`, `henonHeiles_comm_const_symm_eq_scalar_of_three_le`), and decoupled Case II ($a = 0$) dynamics. |
+| [`SawadaKotera.lean`](Papers/arxiv_2605_15679/SawadaKotera.lean) | Section 4.1: two-dimensional Sawada--Kotera potential, commuting family `a I₂ + b J₂`, diagonalization, repaired separated potentials $\frac{1}{2}s^2 \pm \frac{\sqrt{2}}{3}s^3$, decoupled ODEs, conserved integrals `I₁, I₂`, and joint non-vacuity witness for `full_spectral_separation`. |
+| [`TranscendentalExample.lean`](Papers/arxiv_2605_15679/TranscendentalExample.lean) | Section 4.3: refutation of the verbatim Eq. (60) (line 1353) potential and singular `transcendentalPaperA`, repaired additive 4D transcendental system, conserved block energies `E₁, E₂`, and joint non-vacuity witness for `weak_spectral_separation`. |
+| [`Inverse.lean`](Papers/arxiv_2605_15679/Inverse.lean) | Section 5: Prop. 7 (`sameEulerLagrangeEqs_separated_iff`, `isQuadraticEL_iff_separated_of_nonSymmCompatCond`, repaired variational `isGeneralEL_quadraticLagrangian_iff_separated`), Prop. 8 (`inverseQuadraticPotential_satisfies_condE`, necessity `inverse_potential_characterization` under `HasOffDiagColEntry`), and `nonSymmExample_joint_witness`. |
+| [`Errata.lean`](Papers/arxiv_2605_15679/Errata.lean) | Compiling counterexamples on canonical carriers for all eight compiled-source discrepancies. |
+
+## Canonical Carriers & Upstream Imports
+
+- Configuration space $\mathbb{R}^n$: `EuclideanSpace ℝ (Fin n)` (`Mathlib.Analysis.InnerProductSpace.PiL2`).
+- Symmetric matrices, orthogonal group $O(n)$, and spectral theorem: `Matrix.IsSymm`, `Matrix.orthogonalGroup (Fin n) ℝ`, `Matrix.IsHermitian.eigenvectorUnitary` (`Mathlib.Analysis.Matrix.Spectrum`).
+- Gradient and Hessian: `gradient` (`Mathlib.Analysis.Calculus.Gradient.Basic`), `Optimization.hessianMatrix`, `Optimization.hessianMatrix_isSymm`, `Optimization.hessianMatrix_eq_fderiv_gradient`, `Optimization.fderiv_fderiv_eq_dotProduct_mulVec` (`PaperLib.Optimization.NonlinearProgramming.SecondOrder`).
+- Energy conservation for general Euler--Lagrange systems: `TauCeti.energy_eq_of_eulerLagrange` (`TauCeti.Geometry.Symplectic.Hamiltonian.EulerLagrange`).
+- Poincaré lemma on open star-convex domains: `StarConvex.exists_contDiffOn_forall_extDeriv_eq` (`TauCeti.Analysis.Calculus.DifferentialForm.Poincare`).
+- Schur complement determinant identity: `Matrix.det_fromBlocks₁₁` (`Mathlib.LinearAlgebra.Matrix.SchurComplement`).

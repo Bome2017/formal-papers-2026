@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.21021"
+  description: "Lean 4 formalization of \"More minor summation formulae\" (arXiv:2603.21021)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "More minor summation formulae"
+    authors:
+      - "Shane Chern"
+      - "Theresia Eisenkölbl"
+      - "Ilse Fischer"
+      - "Moritz Gangl"
+      - "Mona Gatzweiler"
+      - "Álvaro Gutiérrez"
+      - "Christian Krattenthaler"
+      - "Nishu Kumari"
+      - "Markus Reibnegger"
+      - "Marcus Schönfelder"
+      - "Atsuro Yoshida"
+    id: "https://arxiv.org/abs/2603.21021"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.21021"
+    source_category: "arxiv"
+    arxiv: "2603.21021"
+    arxiv_version: "v2"
+    note: "source_tarball_sha256=8db09496ddb4ac7d4d10d01b75210a17c4dc34769f05bba0417a0b86cf494b33"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

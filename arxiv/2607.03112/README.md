@@ -1,0 +1,56 @@
+# Dimension Reduction for Curves: Simplified and Generalized
+
+Lean 4 (`v4.36.0`) formalization of Matthijs Ebbens, Jie Lu, and Alexander Munteanu, *Dimension Reduction for Curves: Simplified and Generalized* (`arXiv:2607.03112`).
+
+## Source & Attribution
+
+- **Title**: *Dimension Reduction for Curves: Simplified and Generalized*
+- **Author(s)**: Matthijs Ebbens, Jie Lu, Alexander Munteanu
+- **Copyright**: Matthijs Ebbens, Jie Lu, and Alexander Munteanu (c) 2026
+- **Source**: https://arxiv.org/abs/2607.03112 (`arXiv:2607.03112`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module Overview
+
+- [`Papers/arxiv_2607_03112/SubspaceEmbedding.lean`](Papers/arxiv_2607_03112/SubspaceEmbedding.lean) — Unconditional Rademacher oblivious subspace embeddings (Theorem 2) and `k`-sparse subspace embeddings (Theorem 3), proved via `1/4`-net polarization and parallelogram-law chaining atop `CslibFrontier.Probability.JohnsonLindenstrauss`, `CslibFrontier.Foundations.Analysis.Normed.CoveringNumber`, and `Cslib.Probability.PMF`.
+- [`Papers/arxiv_2607_03112/CurvesAndSurfaces.lean`](Papers/arxiv_2607_03112/CurvesAndSurfaces.lean) — Polygonal curves (`PolygonalCurve`, `PolygonalCurve.ofVertices`), the `4`-sparse representation of curve difference vectors (`polygonalCurve_sub_mem_kSparse`), `γ`-dimensional piecewise linear surfaces (`PiecewiseLinearSurface`), pairwise-piece subspaces of dimension at most `2(γ + 1)` (`finrank_piecePairSubspace_le`), and Carathéodory's theorem on `γ`-dimensional affine subspaces (`caratheodory_affineSubspace_representation`).
+- [`Papers/arxiv_2607_03112/FrechetAndDissimilarity.lean`](Papers/arxiv_2607_03112/FrechetAndDissimilarity.lean) — Continuous Fréchet distance and Proposition 4 (`dimRed_continuousFrechet`), generalized `L^q(μ)` surface dissimilarity measures for `q ∈ (0, ∞]` (`surfaceLpDist`, `dimRed_surfaces_eLpNorm`) and Bochner-integral form for finite `q > 0` (`surfaceIntegralDist`, `dimRed_surfaces_integral`, corresponding to Theorem 1), and the Hausdorff distance extension (`dimRed_surfaces_hausdorff`).
+- [`Papers/arxiv_2607_03112/DiscreteTraversals.lean`](Papers/arxiv_2607_03112/DiscreteTraversals.lean) — Sequence-based (`IsTraversalSeq`) and set-based (`IsLiteralTraversalSet`, `IsTraversalSet`) discrete traversals, the counterexample (`literalTraversalSet_not_realized_by_seq`) and sharp boundary-complete equivalence (`isTraversalSet_iff_exists_seq`, `traversalSeq_unique_of_toFinset_eq`) for Appendix A (Lemma 6), and corner-shortcutting (`exists_sub_traversal_card_le`).
+- [`Papers/arxiv_2607_03112/VoronoiTraversals.lean`](Papers/arxiv_2607_03112/VoronoiTraversals.lean) — Orientable homeomorphisms of `[0, 1]` (`OrientableIntervalHomeo`, `ofKnots`), intrinsic curve Voronoi cells with lexicographic tie-breaking (`curveVoronoiCell`, `mem_curveVoronoiCell_iff_mid`), Proposition 5, Part 1 (`inducedTraversal_isTraversalSet`), universal cardinality upper bound (`card_inducedTraversal_le`), and the counterexample to the literal converse (`exists_traversal_not_inducedTraversal`).
+- [`Papers/arxiv_2607_03112/VoronoiRealization.lean`](Papers/arxiv_2607_03112/VoronoiRealization.lean) — Sharp converse characterization of Proposition 5, Part 2 (`exists_homeo_inducedTraversal_eq_iff`: a discrete traversal `T` equals `T_h` for some orientable homeomorphism `h` iff `|T| ≤ m' + m'' - 2`), plus exact equivalence of discrete Fréchet (`discreteFrechet_induced_eq`) and discrete `q`-DTW (`discreteDTW_induced_eq`) optima over `{T_h}`.
+- [`Papers/arxiv_2607_03112/NonVacuity.lean`](Papers/arxiv_2607_03112/NonVacuity.lean) — Concrete, non-degenerate, intended-domain joint-hypothesis witnesses for all main results.
+- [`Papers/arxiv_2607_03112.lean`](Papers/arxiv_2607_03112/) — Root module re-exporting the entire formalization under `namespace Papers.arxiv_2607_03112`.
+
+## Paper-to-Lean Correspondence
+
+| Source Reference (`main.tex`, `arXiv:2607.03112`) | Lean Declaration (`namespace Papers.arxiv_2607_03112`) | Status |
+| --- | --- | --- |
+| Theorem 2 (Section 2, `main.tex:266-272`) | `subspaceEmbedding_woodruff` | Proved unconditionally (Rademacher matrices) |
+| Theorem 3 (Section 2, `main.tex:274-281`) | `kSparseSubspaceEmbedding`, `kSparseSubspaceEmbedding_general` | Proved unconditionally (Rademacher matrices) |
+| Section 3.1 (`main.tex:305-324`) | `polygonalCurve_sub_mem_kSparse`, `continuousFrechetDist_approx_of_pointwise` | Proved |
+| Proposition 4 (Section 3.1, `main.tex:295-301`) | `dimRed_continuousFrechet` | Proved |
+| Section 4.1 (`main.tex:368-404`) | `caratheodory_affineSubspace_representation`, `finrank_piecePairSubspace_le`, `dimRed_surfaces_pointwise` | Proved |
+| Theorem 1 (Sections 1.1 & 4.1, `main.tex:157-167, 361`) | `dimRed_surfaces_eLpNorm`, `dimRed_surfaces_integral` | Proved (all `q ∈ (0, ∞]`, arbitrary `μ`, `T`) |
+| Hausdorff extension (`main.tex:169, 210, 215`) | `dimRed_surfaces_hausdorff` | Proved |
+| Proposition 5, Part 1 (Section 4.2, `main.tex:423-442`) | `inducedTraversal_isTraversalSet` | Proved |
+| Proposition 5, Part 2 (Section 4.2, `main.tex:424`) | `exists_traversal_not_inducedTraversal` (counterexample), `exists_homeo_inducedTraversal_eq_iff` (sharp repair), `discreteFrechet_induced_eq`, `discreteDTW_induced_eq` | Repaired (see Formalization Notes) |
+| Lemma 6 (Appendix A, `main.tex:474-508`) | `literalTraversalSet_not_realized_by_seq` (counterexample), `isTraversalSet_iff_exists_seq`, `traversalSeq_unique_of_toFinset_eq` (sharp repair) | Repaired (see Formalization Notes) |
+
+## Formalization Notes
+
+During formalization of `arXiv:2607.03112`, two subtle boundary/cardinality edge cases were identified in the discrete traversal characterization (Appendix A, Lemma 6 and Section 4.2, Proposition 5), alongside a minor domain typo in Theorem 2. In both substantive cases, a counterexample to the literal formulation and a sharp repaired theorem have been proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and we verify that the downstream application of Proposition 5 to discrete Fréchet and discrete `q`-DTW distances holds unconditionally as intended.
+
+1. **Appendix A, Lemma 6 (`main.tex:474-491`; also `main.tex:246, 433`)**:
+   - *Observation*: Condition 2 of the set-based definition quantifies only over strict interior indices `i ∈ [m' - 1], j ∈ [m'' - 1]` (in 1-based indexing), inadvertently omitting boundary pairs with `i = m'` and `j < m''` (or `i < m'` and `j = m''`). As literally written, a set `S` can skip vertices along the top or right boundary of the grid without violating literal Condition 2. Moreover, the equivalence holds for the unique monotone sequence `T` enumerating `S`, rather than for arbitrary out-of-order permutations of `S`.
+   - *Counterexample*: `Papers.arxiv_2607_03112.literalTraversalSet_not_realized_by_seq` proves that for `m' = 2, m'' = 3`, the set `S = {(0, 0), (1, 0), (1, 2)}` satisfies all three literal conditions (`IsLiteralTraversalSet`), yet skips `(1, 1)` and admits no valid discrete traversal sequence `L` (`IsTraversalSeq`) with `L.toFinset = S`.
+   - *Repair*: Extending Condition 2 to all `p ∈ S \ {(m' - 1, m'' - 1)}` (`IsTraversalSet`) restores an exact bijection between valid traversal sets and valid traversal sequences (`isTraversalSet_iff_exists_seq` and `traversalSeq_unique_of_toFinset_eq`).
+
+2. **Proposition 5, Part 2 (Section 4.2, `main.tex:423-446`)**:
+   - *Observation*: Using intrinsic curve Voronoi cells on `[0, 1]` with lexicographic tie-breaking (avoiding potential disconnection of ambient Euclidean Voronoi cells along non-convex hairpin curves), the forward statement ("`T_h` is a valid discrete traversal") holds unconditionally, even under the boundary-complete definition (`inducedTraversal_isTraversalSet`). However, the literal converse ("for every discrete traversal `T`, there exists an orientable homeomorphism `h` such that `T = T_h`") does not hold for diagonal-free traversals. Because each of the `m'` knots of `f` falls into a unique Voronoi cell of `g` and each of the `m''` knots of `g` pulls back into a unique Voronoi cell of `f`, while the endpoint constraints `h(0) = 0` and `h(1) = 1` force both `(0, 0)` and `(m' - 1, m'' - 1)` to be counted in both sets, every homeomorphism-induced traversal satisfies `|T_h| ≤ m' + m'' - 2` (`card_inducedTraversal_le`). In contrast, every diagonal-free discrete traversal has cardinality `m' + m'' - 1`.
+   - *Counterexample*: `Papers.arxiv_2607_03112.exists_traversal_not_inducedTraversal` proves that for `m' = m'' = 2` and `s = t = ![0, 1]` (straight-line segments where intrinsic and ambient Voronoi cells coincide), the valid traversal `T = {(0, 0), (0, 1), (1, 1)}` has size `3 > 2` and therefore satisfies `inducedTraversal s s h ≠ T` for every orientable homeomorphism `h`.
+   - *Sharp Repair & Distance Preservation*: `exists_homeo_inducedTraversal_eq_iff` proves that a discrete traversal `T` equals `inducedTraversal s t h` for some orientable homeomorphism `h` if and only if `|T| ≤ m' + m'' - 2` (equivalently, `T` contains at least one diagonal step). Furthermore, because every diagonal-free traversal contains a corner whose removal yields a sub-traversal `T' ⊆ T` with `|T'| ≤ m' + m'' - 2` (`exists_sub_traversal_card_le`), minimizing any non-negative discrete Fréchet (`max`) or discrete `q`-DTW (`sum`) cost over `{T_h}` yields the exact same optimum as minimizing over all discrete traversals `T` (`discreteFrechet_induced_eq` and `discreteDTW_induced_eq`), preserving the intended application in Section 4.2.
+
+3. **Typo in Theorem 2 (Section 2, `main.tex:269`)**:
+   - The displayed equation for `A ∈ ℝ^{d × k}` writes `∀ x ∈ ℝ^d` in place of `∀ x ∈ ℝ^k` (cf. the definition of `ε`-subspace embedding in `main.tex:196`). `subspaceEmbedding_woodruff` is formalized over the well-typed domain `x : EuclideanSpace ℝ (Fin k)`.

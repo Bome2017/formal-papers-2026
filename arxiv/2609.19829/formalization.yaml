@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.19829"
+  description: "Lean 4 formalization of \"On φ-Normality of Harmonic Mappings and Their Families\" (arXiv:2609.19829v1): proves all sound Section 1-2 definitions, Poisson interior gradient and convergence lemmas, forward Zalcman-Pang rescaling (Lemma 2.1 =>), harmonic Hurwitz theorem (Lemma 2.3), Liouville reduction, Nevanlinna fundamental theorems (Lemmas 2.4-2.5), and holomorphic/harmonic multiplicity bounds (Lemmas 2.6-2.9), and refutes Results 1.1-1.4, Theorems 1.1-1.7, Lemma 2.1 (<=), and Lemma 2.2 on (-1, 0] via explicit sense-preserving harmonic counterexamples."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On φ-Normality of Harmonic Mappings and Their Families"
+    authors:
+      - "Gopal Datt"
+      - "Ritesh Pal"
+    id: "https://arxiv.org/abs/2609.19829"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.19829v1"
+    source_category: "arxiv"
+    arxiv: "2609.19829"
+    arxiv_version: "v1"
+    submitted_date: "2026-09-17"
+    updated_date: "2026-09-18"
+    venue: "arXiv math.CV (2026)"
+
+classification:
+  arxiv:
+    - "math.CV"
+  msc2020:
+    - "30D45"
+    - "31A05"
+    - "30D35"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Full Section 1-2 definitions, sound Section 2 lemmas (Lemma 2.1 =>, Lemmas 2.3-2.9), standing-hypothesis non-vacuity witnesses, and explicit counterexample refutations of Results 1.1-1.4, Theorems 1.1-1.7, Lemma 2.1 (<=), and Lemma 2.2 on (-1, 0]; broken downstream Section 3 proofs depending on refuted Lemma 2.1 (<=) and Lemma 2.2 (beta = 0) are omitted rather than wrapped conditionally."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2609_19829.not_exists_rescaling_of_isPhiNormalHarmonic"
+      file: "Papers/arxiv_2609_19829/HarmonicLemmas.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.hurwitz_zero_iff_clusterPt"
+      file: "Papers/arxiv_2609_19829/HarmonicLemmas.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.firstFundamentalTheorem"
+      file: "Papers/arxiv_2609_19829/NevanlinnaSFT.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.secondFundamentalTheorem"
+      file: "Papers/arxiv_2609_19829/NevanlinnaSFT.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.threevaluelemma"
+      file: "Papers/arxiv_2609_19829/NevanlinnaHarmonic.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.twovalueharmonic"
+      file: "Papers/arxiv_2609_19829/NevanlinnaHarmonic.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_result_1_1"
+      file: "Papers/arxiv_2609_19829/DisproofsSingle.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_result_1_2"
+      file: "Papers/arxiv_2609_19829/DisproofsSingle.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_theorem_1_1"
+      file: "Papers/arxiv_2609_19829/DisproofsSingle.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_theorem_1_3"
+      file: "Papers/arxiv_2609_19829/DisproofsSingle.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_theorem_1_5"
+      file: "Papers/arxiv_2609_19829/DisproofsSingle.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_theorem_1_7"
+      file: "Papers/arxiv_2609_19829/DisproofsSingle.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_lemma_2_1_converse"
+      file: "Papers/arxiv_2609_19829/DisproofsSingle.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_result_1_3"
+      file: "Papers/arxiv_2609_19829/DisproofsFamily.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_theorem_1_2"
+      file: "Papers/arxiv_2609_19829/DisproofsFamily.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_theorem_1_4"
+      file: "Papers/arxiv_2609_19829/DisproofsFamily.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_result_1_4_intended"
+      file: "Papers/arxiv_2609_19829/DisproofsFamily.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_result_1_4_literal"
+      file: "Papers/arxiv_2609_19829/DisproofsFamily.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_theorem_1_6"
+      file: "Papers/arxiv_2609_19829/DisproofsFamily.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_19829.disproof_lemma_2_2"
+      file: "Papers/arxiv_2609_19829/DisproofsFamily.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Unlike meromorphic functions, 1/f is not harmonic for a complex harmonic mapping f. Consequently, the converse of Lemma 2.1 (zalharfun) and Lemma 2.2 (zalcmann) for beta in (-1, 0] (in particular at beta = 0), as well as all normality criteria in Results 1.1-1.4 and Theorems 1.1-1.7, are false under all standing hypotheses. All 13 false compiled statements are formally refuted in DisproofsSingle.lean and DisproofsFamily.lean using explicit sense-preserving harmonic counterexamples (phiEx, fEx) and (phiEx, famEx), and the broken Section 3 proofs and intermediate claims that invoke Lemma 2.1 (<=) or Lemma 2.2 (beta = 0) are omitted rather than wrapped conditionally."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound)."

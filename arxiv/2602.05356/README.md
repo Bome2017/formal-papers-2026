@@ -1,0 +1,58 @@
+# Reaching Univalency with Subquadratic Communication (`arXiv:2602.05356v1`)
+
+Lean 4 formalization of Andrew Lewis-Pye, *Reaching Univalency with Subquadratic Communication* (`arXiv:2602.05356v1`). All theorems, propositions, lemmas, background constructions, lower bounds, and counterexample witnesses are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, `admit`, or `native_decide`.
+
+## Source & Attribution
+
+- **Title**: *Reaching Univalency with Subquadratic Communication*
+- **Author(s)**: Andrew Lewis-Pye
+- **Copyright**: Copyright © 2026 Andrew Lewis-Pye (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2602.05356v1 (`arXiv:2602.05356v1`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module Overview
+
+All declarations live inside `namespace Papers.arxiv_2602_05356` and are re-exported by [`Papers/arxiv_2602_05356.lean`](Papers/arxiv_2602_05356/). The formalization builds directly on upstream `Cslib` and `CslibFrontier` carriers (`Cslib.Distributed.Byzantine.Protocol`, `Protocol.SolvesByzantineAgreement`, and the finite-product PMF / Hoeffding–Chernoff library `Cslib.Probability.PMF.{pi, uniformOfFintype, pi_sum_abs_sub_mean_ge_card_mul, pi_sum_ge_le_exp, toOuterMeasure_*}`).
+
+| Module | Contents |
+| :--- | :--- |
+| `Papers.arxiv_2602_05356.Defs` | Synchronous unauthenticated, authenticated (`AuthMsg`, `AuthAllowable`, `WellSigned`, `AdvUnforgeable`), omission-fault (`OmissionSchedule`), and crash-fault (`CrashSchedule`) models; `SolvesEpsilonBA`, `SolvesExtractableBA`, `SolvesAuthBA`. |
+| `Papers.arxiv_2602_05356.Reductions` | Propositions 3–5 (`prop_epsilon_to_ba`, `prop_extractable_to_ba`, `prop_reduction`) connecting $\epsilon$-BA, Extractable BA, and full BA. |
+| `Papers.arxiv_2602_05356.Gradecast` | Section 3.1 Gradecast (Figure 1; `gradecast_timeSlot1_agreement`, `gradecast_validity_plus`, `gradecast_knowledge_of_agreement`), Basic Phase King (`basicPhaseKing_solvesByzantineAgreement`), and the literal non-monotone Extractable BA counterexample (`prop_extractable_to_ba_literal_counterexample`). |
+| `Papers.arxiv_2602_05356.ProbabilisticRPK` | Section 4 committee split, sampling statistics, Probabilistic $\epsilon$-RPK execution (Figure 2; `runRPK`), and repaired Lemma 6 (`lemma_good_implies_correct`). |
+| `Papers.arxiv_2602_05356.LiteralLemma4Counterexample` | Concrete counterexample (`lemma_good_implies_correct_literal_false`) to the literal Step-1 threshold and tolerance in Lemma 6. |
+| `Papers.arxiv_2602_05356.Derandomization` | Section 5 probabilistic-method existence of universal constant-$k$ non-bad sampling choices (`exists_good_step_sampling`, `exists_good_sampling_choice`). |
+| `Papers.arxiv_2602_05356.EpsilonRPK` | Section 5 deterministic $\epsilon$-RPK protocol (Figure 3; `combineRPK`, `exists_epsilonRPK`), Theorem 1 (`thm_epsilon_ba_intro`), and Theorem 2 (`thm_extractable_ba_intro`, `thm_extractable_ba_all_f`). |
+| `Papers.arxiv_2602_05356.LowerBounds` | Appendix A omission-fault dissemination lower bound (Theorem 7; `thm_dissemination_lower_bound`), Appendix B crash-fault univalency lower bound (`thm_univalency_active_lower_bound`, `thm_univalency_lower_bound`), and joint non-vacuity witnesses. |
+
+## Main Results
+
+| Paper Item (`main.tex`, `arXiv:2602.05356v1`) | Lean Declaration (`Papers.arxiv_2602_05356.*`) | Notes |
+| :--- | :--- | :--- |
+| Theorem 1 (Section 1.2, L85–87) | `thm_epsilon_ba_intro` (via `exists_epsilonRPK`) | Deterministic $O(n \log n)$ $\epsilon$-BA for all $n \ge 2$, $\epsilon \in (0, 1/3)$, $f < n(1/3 - \epsilon)$. |
+| Theorem 2 (Section 1.2, L92–94) | `thm_extractable_ba_intro`, `thm_extractable_ba_all_f` | Deterministic $O(f \log f)$ authenticated Extractable BA for $f \ge 2$ (and $O((f+2)\log(f+2))$ for all $f \ge 0$), $f < n(1/3 - \epsilon)$. |
+| Proposition 3 (Section 2.3, L226–232) | `prop_epsilon_to_ba` | 1-round majority dissemination extends $\epsilon$-BA to full BA when $f < n(1/2 - \epsilon)$. |
+| Proposition 4 (Section 2.4, L266–273) | `prop_extractable_to_ba` | 1-round all-to-all log dissemination extends finitely terminating Extractable BA to full authenticated BA (monotonic Consistency; see `## Formalization Notes`). |
+| Proposition 5 (Section 2.5, L277–283) | `prop_reduction` | Committee size $m = \lfloor f/(1/3-\epsilon)\rfloor + 1$ yields Extractable BA with communication $\le C(m) + m$. |
+| Section 3.1 Gradecast (Figure 1) & Basic Phase King (L288–362) | `gradecast_timeSlot1_agreement`, `gradecast_validity_plus`, `gradecast_knowledge_of_agreement`, `basicPhaseKing_solvesByzantineAgreement`, `solvesEpsilonBA_of_solvesByzantineAgreement` | Complete proof of Gradecast properties and $3(f+1)$-round Basic Phase King for $3f < n$. |
+| Lemma 6 (Section 4.2, L443–456) | `lemma_good_implies_correct` | Repaired Step-1 threshold $k(2/3 - \epsilon/4)$ and tolerance $\epsilon/4$ including Byzantine fraction $\beta_s$ (see `## Formalization Notes`). |
+| Section 5 Derandomization (L458–498) | `exists_good_step_sampling`, `exists_good_sampling_choice` | Existence of universal constant $k = k(\epsilon)$ and non-bad `SamplingChoice n k` for every $n > 2$. |
+| Theorem 7 (Appendix A, L1172–1190) | `thm_dissemination_lower_bound` (via `dissemination_lower_bound_linear`, `dissemination_lower_bound_quadratic`) | Explicit $n + f^2 \le 5 M$ lower bound for $f < n - 1$ in the omission-fault model (polymorphic over message type `Option M`, including `Option (AuthMsg P)`). |
+| Appendix B Lower Bound (L1193–1211) | `thm_univalency_active_lower_bound`, `thm_univalency_lower_bound` | Explicit $f \le 2 |A|$ active-processor bound and $f \le 4 M$ message bound for crash-fault univalency with $f < n$. |
+| Joint non-vacuity witnesses | `nonvacuity_solvesEpsilonBA`, `nonvacuity_solvesExtractableBA`, `nonvacuity_dissemination_lower_bound`, `nonvacuity_achievesCrashUnivalency` | Concrete non-degenerate instantiations (`Fin 4`, `Fin 5`) verifying all main specifications are jointly inhabitable. |
+
+## Formalization Notes
+
+Two local definitions/parameters in `arXiv:2602.05356v1` required minor tightening so that the intermediate statements hold literally; both headline theorems (`thm_epsilon_ba_intro` and `thm_extractable_ba_intro`) and the overall proof architecture hold verbatim after these adjustments.
+
+1. **Extractable BA Consistency monotonicity (Proposition 4, `main.tex:252` vs `main.tex:259` and `main.tex:266–273`, `arXiv:2602.05356v1`).**
+   The bulleted Consistency condition at `main.tex:252` states $\forall M \subseteq M_a,\ \mathcal{F}(M) \preceq \mathcal{F}(M_a)$, whereas the explanatory paragraph at `main.tex:259` and the proof of Proposition 4 (`main.tex:271`) rely on full monotonicity: once $\mathcal{F}(M_c) \in \{0,1\}$, every intermediate set $M_c \subseteq M \subseteq M_a$ satisfies $\mathcal{F}(M) = \mathcal{F}(M_c)$. Under the literal one-sided clause $\mathcal{F}(M) \preceq \mathcal{F}(M_a)$ alone, an extraction function can return $\mathcal{F}(M_c) = \mathcal{F}(M_a) \in \{0, 1\}$ while returning the empty string on an intermediate set $M_c \subsetneq M \subsetneq M_a$, causing two correct processors to receive different supersets of $M_c$ during the dissemination round and fail agreement.
+   - **Witness:** `Papers.arxiv_2602_05356.prop_extractable_to_ba_literal_counterexample` (`Gradecast.lean`) constructs a finitely terminating protocol and extraction function on `Fin 7` with `f = 2` and `tStar = 10` satisfying literal `SolvesExtractableBALiteral` whose `extractableToBA` extension violates authenticated Byzantine Agreement.
+   - **Resolution:** `SolvesExtractableBA.consistency` (`Defs.lean`) adopts the monotone condition $\forall M_1 \subseteq M_2 \subseteq M_a,\ \mathcal{F}(M_1) \preceq \mathcal{F}(M_2)$ described at `main.tex:259`. Both `prop_extractable_to_ba` (Proposition 4) and `prop_reduction` (Proposition 5), as well as Theorem 2, hold unconditionally under this monotonic definition.
+
+2. **Probabilistic $\epsilon$-RPK Step-1 threshold and bad-sampling tolerance (Figure 2 & Lemma 6, `main.tex:397, 436–456`, `arXiv:2602.05356v1`).**
+   In Figure 2 (`main.tex:397`) and Section 4.2 (`main.tex:436`), the Step-1 response threshold is set to $k(2/3 - \epsilon/2)$ and a sampling choice is defined as bad for $p$ only when $|\alpha_{s,b} - \alpha_{s,b,p}| \ge \epsilon/2$ for some $b \in \{0,1\}$, without controlling the sampled Byzantine fraction $\beta_{s,p}$. Because Byzantine responses are unrestricted, the Step-2 Knowledge of Agreement argument inside $\epsilon$-Agreement (`main.tex:453`) breaks down: the proof asserts that if a non-bad correct processor obtains grade 2 for $b$ in Step 2 (receiving at least $2k/3$ responses equal to $b$), then $\alpha_{2,b} > 2/3 - \epsilon/2$. Once Byzantine responses in the Step-2 sample are accounted for, however, a non-bad processor can reach $2k/3$ responses for $b$ even when $\alpha_{2,b}$ is far below $2/3 - \epsilon/2$, allowing two groups of non-bad correct processors to obtain grade 2 for opposite values.
+   - **Witness:** `Papers.arxiv_2602_05356.lemma_good_implies_correct_literal_false` (`LiteralLemma4Counterexample.lean`) exhibits an explicit instance with $n = 100$, $f = 23$, $k = 100$, and $\epsilon = 1/10$ (satisfying $n > 2$, $\epsilon \in (0, 1/3)$, $f < n(1/3 - \epsilon)$, $|F| \le f$) in which zero correct processors are bad under `IsBadForLiteral`: in **Step 1**, two disjoint groups of $36$ correct processors each sample enough matching honest and Byzantine processors to exceed the Step-1 threshold $k(2/3 - \epsilon/2) = 61.\overline{6}$ for opposite values (`false` vs `true`); then in **Step 2** (where the grade-2 threshold is $2k/3 = 66.\overline{6}$ and the sampled Byzantine fraction $\beta_{2,p}$ is unconstrained by `IsBadForLiteral`), both groups sample honest responses within $\epsilon/2 = 0.05$ of $\alpha_{2,b} = 36/100$ together with enough Byzantine responses to exceed $2k/3$ and obtain grade 2 for opposite values. Consequently, $36$ correct processors output `false` and $36$ output `true` for every choice of committee outputs `outC1, outC2`, violating $\epsilon$-Agreement ($36 \ge 10 = n\epsilon$).
+   - **Resolution:** Raising the Step-1 threshold to $k(2/3 - \epsilon/4)$ and defining `IsBadStepFor` at tolerance $\delta = \epsilon/4$ over $(\alpha_{s,0}, \alpha_{s,1}, \beta_s)$ (where $\beta_s$ is the Byzantine fraction of the response set) restores Step-2 Knowledge of Agreement: `lemma_good_implies_correct` (`ProbabilisticRPK.lean`) holds with exact margin, the Hoeffding–Chernoff derandomization (`exists_good_step_sampling`, `exists_good_sampling_choice` in `Derandomization.lean`) still yields a constant $k = k(\epsilon)$ independent of $n$, and the deterministic protocol `combineRPK` (`EpsilonRPK.lean`) achieves $O(n \log n)$ for Theorem 1 and $O(f \log f)$ for Theorem 2 verbatim.

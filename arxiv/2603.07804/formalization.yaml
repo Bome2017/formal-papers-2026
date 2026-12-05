@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.07804"
+  description: "Lean 4 formalization of \"Solvability of a class of integro-differential equations with Laplace and bi-Laplace operators\" (arXiv:2603.07804)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Solvability of a class of integro-differential equations with Laplace and bi-Laplace operators"
+    authors:
+      - "Vitali Vougalter"
+      - "Vitaly Volpert"
+    id: "https://arxiv.org/abs/2603.07804"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.07804"
+    source_category: "arxiv"
+    arxiv: "2603.07804"
+    arxiv_version: "v1"
+    submitted_date: "2026-03-08"
+    updated_date: "2026-03-10"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Case-1 repair of sign-cancellation gap in intermediate L1 bound at valnbi.tex:701-708 (see README.md ## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

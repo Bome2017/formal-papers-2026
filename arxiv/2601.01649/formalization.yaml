@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2601_01649"
+  description: "Lean 4 formalization of \"Communication-Efficient Federated AUC Maximization with Cyclic Client Participation\" (arxiv:2601.01649)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Communication-Efficient Federated AUC Maximization with Cyclic Client Participation"
+    authors:
+      - "Umesh Vangapally"
+      - "Wenhan Wu"
+      - "Chen Chen"
+      - "Zhishuai Guo"
+    id: "arxiv:2601.01649"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.01649"
+    source_category: "arxiv"
+    arxiv: "2601.01649"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-01"
+    updated_date: "2026-01-01"
+    venue: "Transactions on Machine Learning Research (TMLR), 2026"
+    language: "en"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

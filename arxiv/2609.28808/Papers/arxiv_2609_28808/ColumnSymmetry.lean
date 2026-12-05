@@ -1,0 +1,451 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Madjid Mirzavaziri, Daniel Yaqubi, "Cyclic
+   Latin Eulerian Numbers", arXiv:2609.28808, https://arxiv.org/abs/2609.28808. Original paper
+   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Papers.arxiv_2609_28808.Obstructions
+
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
+
+/-!
+# Dihedral Column Symmetries and Small-Order Cyclic Latin-Eulerian Counts
+
+Dihedral column-permutation invariance (`finRotate` and `Fin.revPerm`) of `cyclicLatinEulerian n`
+for all `n`, full symmetric-group invariance for `n ≤ 3`, all Table 1 cyclic counts at `n = 4, 5`
+with explicit non-dihedral counterexamples disproving full $S_n$-invariance at `n = 4, 5`, and
+structural incompleteness of the cyclic family at `n = 5` via `balancedFiveLatinSquare`.
+
+## Main declarations
+
+- **Dihedral and small-order column symmetries**:
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_comp_finRotate`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_comp_revPerm`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_comp_perm_of_le_three`.
+- **Table 1 counts at `n = 4` and $S_4$ counterexample**:
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_0111`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_1112`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_1113`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_0222`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_1222`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_2223`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_0123`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_1122`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_1212`,
+  `Papers.arxiv_2609_28808.not_forall_perm_cyclicLatinEulerian_four`.
+- **Counts at `n = 5`, $S_5$ counterexample, and structural incompleteness**:
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_01111`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_11112`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_11113`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_12222`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_11222`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_12122`,
+  `Papers.arxiv_2609_28808.not_forall_perm_cyclicLatinEulerian_five`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_allTwo`,
+  `Papers.arxiv_2609_28808.balancedFiveLatinSquare`,
+  `Papers.arxiv_2609_28808.balancedFiveLatinSquare_def`,
+  `Papers.arxiv_2609_28808.colAscentCount_balancedFiveLatinSquare`,
+  `Papers.arxiv_2609_28808.latinEulerian_five_allTwo_pos`.
+
+## Source correspondence
+
+`CLEN.tex`, Section 3 (lines 321–352):
+- `\label{rem:extra-sym}` (lines 321–324):
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_comp_finRotate`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_comp_revPerm`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_comp_perm_of_le_three`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_1212`,
+  `Papers.arxiv_2609_28808.not_forall_perm_cyclicLatinEulerian_four`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_11222`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_12122`,
+  `Papers.arxiv_2609_28808.not_forall_perm_cyclicLatinEulerian_five`.
+- `\label{tab:cyclic-compare}` (lines 328–351):
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_0111`..`cyclicLatinEulerian_four_0123`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_four_1122`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_01111`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_11112`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_11113`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_12222`,
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_allTwo`.
+- Structural incompleteness at `n = 5` (line 352):
+  `Papers.arxiv_2609_28808.cyclicLatinEulerian_five_allTwo`,
+  `Papers.arxiv_2609_28808.balancedFiveLatinSquare`,
+  `Papers.arxiv_2609_28808.colAscentCount_balancedFiveLatinSquare`,
+  `Papers.arxiv_2609_28808.latinEulerian_five_allTwo_pos`.
+
+## Formalization Notes
+
+In `CLEN.tex`, Section 3, `\label{rem:extra-sym}` (lines 321–324)
+claims that computations for $n \le 5$ (`\label{tab:cyclic-compare}`, lines 328–351, which
+tabulates sorted multiset representatives rather than individual column-ascent tuples) reveal that
+$\mathrm{LE}_c(n; \mathbf{k})$ is invariant under the full symmetric group action on $\mathbf{k}$.
+Full $S_n$-invariance holds for $n \le 3$
+(`Papers.arxiv_2609_28808.cyclicLatinEulerian_comp_perm_of_le_three`), and dihedral
+$D_n$-invariance generated by cyclic column rotation
+(`Papers.arxiv_2609_28808.cyclicLatinEulerian_comp_finRotate`) and column reversal
+(`Papers.arxiv_2609_28808.cyclicLatinEulerian_comp_revPerm`) holds for all $n$. At $n = 4$ and
+$n = 5$, however, non-dihedral column permutations change the count:
+`cyclicLatinEulerian 4 ![1, 1, 2, 2] = 2` whereas `cyclicLatinEulerian 4 ![1, 2, 1, 2] = 0`
+(`Papers.arxiv_2609_28808.not_forall_perm_cyclicLatinEulerian_four`), and
+`cyclicLatinEulerian 5 ![1, 1, 2, 2, 2] = 4` whereas `cyclicLatinEulerian 5 ![1, 2, 1, 2, 2] = 0`
+(`Papers.arxiv_2609_28808.not_forall_perm_cyclicLatinEulerian_five`).
+-/
+
+public section
+
+namespace Papers.arxiv_2609_28808
+
+open LatinSquare
+open scoped Papers.arxiv_2609_28808
+
+private lemma eq_of_cast_zmod_eq {n a b : ℕ} (ha : a < n) (hb : b < n)
+    (h : (a : ZMod n) = (b : ZMod n)) : a = b := by
+  have hval := congrArg ZMod.val h
+  rwa [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] at hval
+
+private lemma cast_val_add_zmod {n : ℕ} (x y : Fin n) :
+    ((x + y).val : ZMod n) = (x.val : ZMod n) + (y.val : ZMod n) := by
+  rw [Fin.val_add, ZMod.natCast_mod, Nat.cast_add]
+
+/-! ### Dihedral column symmetries and `n ≤ 3` invariance -/
+
+section DihedralSymmetry
+
+/-- Cyclic column-rotation invariance of `cyclicLatinEulerian n`: shifting the column-ascent tuple
+along `finRotate n` leaves the count unchanged. -/
+theorem cyclicLatinEulerian_comp_finRotate (n : ℕ) (k : Fin n → ℕ) :
+    cyclicLatinEulerian n (k ∘ finRotate n) = cyclicLatinEulerian n k := by
+  rcases n with _ | m
+  · simp
+  · rw [cyclicLatinEulerian_def, cyclicLatinEulerian_def]
+    let t : Fin (m + 1) := finRotate (m + 1) 0
+    have hcol : ∀ (π : Equiv.Perm (Fin (m + 1))) (c : Fin (m + 1)),
+        colAscentCount (cyclicLatinSquare (Equiv.addRight t * π)) c =
+          colAscentCount (cyclicLatinSquare π) (finRotate (m + 1) c) := by
+      intro π c
+      rw [colAscentCount_eq_card_filter, colAscentCount_eq_card_filter]
+      have hentry : ∀ i : Fin (m + 1),
+          cyclicLatinSquare (Equiv.addRight t * π) i c =
+            cyclicLatinSquare π i (finRotate (m + 1) c) := by
+        intro i
+        rw [cyclicLatinSquare_apply, cyclicLatinSquare_apply]
+        simp only [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.coe_addRight, t,
+          finRotate_apply, zero_add]
+        abel
+      simp_rw [hentry]
+    symm
+    refine Finset.card_bij (fun π _ ↦ Equiv.addRight t * π) ?_
+      (fun _ _ _ _ h ↦ mul_left_cancel h) ?_
+    · intro π hπ
+      have hk := (Finset.mem_filter.mp hπ).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun c ↦ ?_⟩
+      rw [hcol π c, Function.comp_apply, hk (finRotate (m + 1) c)]
+    · intro π hπ
+      have hk := (Finset.mem_filter.mp hπ).2
+      have hmul : Equiv.addRight t * (Equiv.addRight (-t) * π) = π := by ext i; simp
+      refine ⟨Equiv.addRight (-t) * π, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun c ↦ ?_⟩,
+        hmul⟩
+      let c' := (finRotate (m + 1)).symm c
+      have hc' : finRotate (m + 1) c' = c := (finRotate (m + 1)).apply_symm_apply c
+      rw [← hc', ← hcol (Equiv.addRight (-t) * π) c', hmul, hk c', Function.comp_apply]
+
+/-- Column-reversal invariance of `cyclicLatinEulerian n`: reversing the column-ascent tuple along
+`Fin.revPerm` leaves the count unchanged. -/
+theorem cyclicLatinEulerian_comp_revPerm (n : ℕ) (k : Fin n → ℕ) :
+    cyclicLatinEulerian n (k ∘ Fin.revPerm) = cyclicLatinEulerian n k := by
+  rcases n with _ | m
+  · rw [show k ∘ Fin.revPerm = k by ext c; exact Fin.elim0 c]
+  · rw [cyclicLatinEulerian_def, cyclicLatinEulerian_def]
+    let Φ : Equiv.Perm (Fin (m + 1)) → Equiv.Perm (Fin (m + 1)) :=
+      fun π ↦ Equiv.neg (Fin (m + 1)) * π * Fin.revPerm
+    have hΦ_inv : ∀ π, Φ (Φ π) = π := fun π ↦ by ext i; simp [Φ]
+    have hrev_add : ∀ x c : Fin (m + 1), (-x) + c = (x + c.rev).rev := by
+      intro x c; ext
+      apply eq_of_cast_zmod_eq ((-x + c).isLt) ((x + c.rev).rev.isLt)
+      rw [cast_val_add_zmod]
+      have hneg : ((-x).val : ZMod (m + 1)) = -(x.val : ZMod (m + 1)) := by
+        have h0 := cast_val_add_zmod (-x) x
+        rw [neg_add_cancel, Fin.val_zero, Nat.cast_zero] at h0
+        exact eq_neg_of_add_eq_zero_left h0.symm
+      rw [hneg, Fin.val_rev, Nat.cast_sub (by have := (x + c.rev).isLt; omega),
+        CharP.cast_eq_zero (ZMod (m + 1)) (m + 1), Nat.cast_add, cast_val_add_zmod, Fin.val_rev,
+        Nat.cast_sub (by have := c.isLt; omega), CharP.cast_eq_zero (ZMod (m + 1)) (m + 1),
+        Nat.cast_add, Nat.cast_one]
+      ring
+    have hcol : ∀ (π : Equiv.Perm (Fin (m + 1))) (c : Fin (m + 1)),
+        colAscentCount (cyclicLatinSquare (Φ π)) c =
+          colAscentCount (cyclicLatinSquare π) c.rev := by
+      intro π c
+      rw [colAscentCount_eq_card_filter, colAscentCount_eq_card_filter]
+      refine Finset.card_bij (fun j _ ↦ j.rev) ?_ (fun _ _ _ _ h ↦ Fin.rev_injective h) ?_
+      · intro j hj
+        have hlt := (Finset.mem_filter.mp hj).2
+        simp only [cyclicLatinSquare_apply, Φ, Equiv.Perm.coe_mul, Function.comp_apply,
+          Equiv.neg_apply, Fin.revPerm_apply, hrev_add, Fin.rev_lt_rev] at hlt
+        have hi0 : (⟨j.val + 1, by omega⟩ : Fin (m + 1)).rev = ⟨j.rev.val, by omega⟩ := by
+          ext; simp only [Fin.val_rev]; omega
+        have hi1 : (⟨j.val, by omega⟩ : Fin (m + 1)).rev = ⟨j.rev.val + 1, by omega⟩ := by
+          ext; simp only [Fin.val_rev]; omega
+        rw [hi0, hi1] at hlt
+        exact Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, by simpa only [cyclicLatinSquare_apply] using hlt⟩
+      · intro j hj
+        have hlt := (Finset.mem_filter.mp hj).2
+        refine ⟨j.rev, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, Fin.rev_rev j⟩
+        simp only [cyclicLatinSquare_apply, Φ, Equiv.Perm.coe_mul, Function.comp_apply,
+          Equiv.neg_apply, Fin.revPerm_apply, hrev_add, Fin.rev_lt_rev]
+        have hi0 : (⟨j.rev.val + 1, by omega⟩ : Fin (m + 1)).rev = ⟨j.val, by omega⟩ := by
+          ext; simp only [Fin.val_rev]; omega
+        have hi1 : (⟨j.rev.val, by omega⟩ : Fin (m + 1)).rev = ⟨j.val + 1, by omega⟩ := by
+          ext; simp only [Fin.val_rev]; omega
+        rw [hi0, hi1]; simpa only [cyclicLatinSquare_apply] using hlt
+    symm
+    refine Finset.card_bij (fun π _ ↦ Φ π) ?_
+      (fun π₁ _ π₂ _ hEq ↦ by rw [← hΦ_inv π₁, hEq, hΦ_inv π₂]) ?_
+    · intro π hπ
+      have hk := (Finset.mem_filter.mp hπ).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun c ↦ ?_⟩
+      rw [hcol π c, Function.comp_apply, Fin.revPerm_apply, hk c.rev]
+    · intro π hπ
+      have hk := (Finset.mem_filter.mp hπ).2
+      refine ⟨Φ π, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun c ↦ ?_⟩, hΦ_inv π⟩
+      have hc := hcol (Φ π) c.rev; rw [hΦ_inv π, Fin.rev_rev] at hc
+      rw [← hc, hk c.rev, Function.comp_apply, Fin.revPerm_apply, Fin.rev_rev]
+
+/-- For `n ≤ 3`, the dihedral symmetries span `Equiv.Perm (Fin n)`, so `cyclicLatinEulerian n` is
+invariant under all column permutations `σ : Equiv.Perm (Fin n)`. -/
+theorem cyclicLatinEulerian_comp_perm_of_le_three {n : ℕ} (hn : n ≤ 3) (k : Fin n → ℕ)
+    (σ : Equiv.Perm (Fin n)) :
+    cyclicLatinEulerian n (k ∘ σ) = cyclicLatinEulerian n k := by
+  obtain rfl | rfl | rfl | rfl : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 := by omega
+  · rw [Subsingleton.elim σ 1]; rfl
+  · rw [Subsingleton.elim σ 1]; rfl
+  · have hcases : σ = 1 ∨ σ = Fin.revPerm := by revert σ; decide
+    rcases hcases with rfl | rfl
+    · rfl
+    · exact cyclicLatinEulerian_comp_revPerm 2 k
+  · have hcases :
+        σ = 1 ∨ σ = finRotate 3 ∨ σ = finRotate 3 * finRotate 3 ∨ σ = Fin.revPerm ∨
+          σ = finRotate 3 * Fin.revPerm ∨ σ = finRotate 3 * (finRotate 3 * Fin.revPerm) := by
+      revert σ; decide
+    rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl
+    · rfl
+    · exact cyclicLatinEulerian_comp_finRotate 3 k
+    · change cyclicLatinEulerian 3 ((k ∘ finRotate 3) ∘ finRotate 3) = cyclicLatinEulerian 3 k
+      rw [cyclicLatinEulerian_comp_finRotate, cyclicLatinEulerian_comp_finRotate]
+    · exact cyclicLatinEulerian_comp_revPerm 3 k
+    · change cyclicLatinEulerian 3 ((k ∘ finRotate 3) ∘ Fin.revPerm) = cyclicLatinEulerian 3 k
+      rw [cyclicLatinEulerian_comp_revPerm, cyclicLatinEulerian_comp_finRotate]
+    · change cyclicLatinEulerian 3 (((k ∘ finRotate 3) ∘ finRotate 3) ∘ Fin.revPerm) =
+        cyclicLatinEulerian 3 k
+      rw [cyclicLatinEulerian_comp_revPerm, cyclicLatinEulerian_comp_finRotate,
+        cyclicLatinEulerian_comp_finRotate]
+
+end DihedralSymmetry
+
+/-! ### Table 1 counts, `n = 4, 5` counterexamples, and `n = 5` structural incompleteness -/
+
+section SmallOrderCounterexamples
+
+private def computableCyclicLatinEulerian (n : ℕ) (k : Fin n → ℕ) : ℕ :=
+  (Finset.univ.filter fun π : Equiv.Perm (Fin n) ↦
+    ∀ c : Fin n,
+      (Finset.univ.filter fun j : Fin (n - 1) ↦
+        ((π ⟨j.val, by omega⟩).val + c.val) % n <
+          ((π ⟨j.val + 1, by omega⟩).val + c.val) % n).card = k c).card
+
+private lemma cyclicLatinEulerian_eq_computable (n : ℕ) (k : Fin n → ℕ) :
+    cyclicLatinEulerian n k = computableCyclicLatinEulerian n k := by
+  rw [cyclicLatinEulerian_def, computableCyclicLatinEulerian]
+  congr 1; ext π; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  refine forall_congr' fun c ↦ ?_
+  rw [colAscentCount_eq_card_filter]
+  suffices hflt :
+      (Finset.univ.filter fun j : Fin (n - 1) ↦
+          cyclicLatinSquare π ⟨j.val, by omega⟩ c < cyclicLatinSquare π ⟨j.val + 1, by omega⟩ c) =
+        (Finset.univ.filter fun j : Fin (n - 1) ↦
+          ((π ⟨j.val, by omega⟩).val + c.val) % n <
+            ((π ⟨j.val + 1, by omega⟩).val + c.val) % n) by
+    rw [hflt]
+  ext j
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def, cyclicLatinSquare_apply_val]
+
+private def computableCyclicLatinEulerianFive (k : Fin 5 → ℕ) : ℕ :=
+  ((Finset.univ : Finset (Fin 5 × Equiv.Perm (Fin 4))).filter fun p ↦
+    let π := Equiv.Perm.decomposeFin.symm p
+    ∀ c : Fin 5,
+      (Finset.univ.filter fun j : Fin 4 ↦
+        ((π ⟨j.val, by omega⟩).val + c.val) % 5 <
+          ((π ⟨j.val + 1, by omega⟩).val + c.val) % 5).card = k c).card
+
+private lemma cyclicLatinEulerian_five_eq_computable (k : Fin 5 → ℕ) :
+    cyclicLatinEulerian 5 k = computableCyclicLatinEulerianFive k := by
+  rw [cyclicLatinEulerian_eq_computable, computableCyclicLatinEulerian,
+    computableCyclicLatinEulerianFive]
+  refine Finset.card_bij (fun π _ ↦ Equiv.Perm.decomposeFin π) ?_
+    (fun _ _ _ _ h ↦ Equiv.Perm.decomposeFin.injective h) ?_
+  · intro π hπ; have hk := (Finset.mem_filter.mp hπ).2
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    simpa only [Equiv.symm_apply_apply] using hk
+  · intro p hp; have hk := (Finset.mem_filter.mp hp).2
+    exact ⟨Equiv.Perm.decomposeFin.symm p, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hk⟩,
+      Equiv.Perm.decomposeFin.apply_symm_apply p⟩
+
+/-- Exact cyclic Latin-Eulerian count at `n = 4`: `cyclicLatinEulerian 4 ![0, 1, 1, 1] = 1`. -/
+theorem cyclicLatinEulerian_four_0111 : cyclicLatinEulerian 4 ![0, 1, 1, 1] = 1 := by
+  rw [cyclicLatinEulerian_eq_computable]; decide
+
+/-- Exact cyclic Latin-Eulerian count at `n = 4`: `cyclicLatinEulerian 4 ![1, 1, 1, 2] = 1`. -/
+theorem cyclicLatinEulerian_four_1112 : cyclicLatinEulerian 4 ![1, 1, 1, 2] = 1 := by
+  rw [cyclicLatinEulerian_eq_computable]; decide
+
+/-- Exact cyclic Latin-Eulerian count at `n = 4`: `cyclicLatinEulerian 4 ![1, 1, 1, 3] = 0`. -/
+theorem cyclicLatinEulerian_four_1113 : cyclicLatinEulerian 4 ![1, 1, 1, 3] = 0 := by
+  rw [cyclicLatinEulerian_eq_computable]; decide
+
+/-- Exact cyclic Latin-Eulerian count at `n = 4`: `cyclicLatinEulerian 4 ![0, 2, 2, 2] = 0`. -/
+theorem cyclicLatinEulerian_four_0222 : cyclicLatinEulerian 4 ![0, 2, 2, 2] = 0 := by
+  rw [cyclicLatinEulerian_eq_computable]; decide
+
+/-- Exact cyclic Latin-Eulerian count at `n = 4`: `cyclicLatinEulerian 4 ![1, 2, 2, 2] = 1`. -/
+theorem cyclicLatinEulerian_four_1222 : cyclicLatinEulerian 4 ![1, 2, 2, 2] = 1 := by
+  rw [cyclicLatinEulerian_eq_computable]; decide
+
+/-- Exact cyclic Latin-Eulerian count at `n = 4`: `cyclicLatinEulerian 4 ![2, 2, 2, 3] = 1`. -/
+theorem cyclicLatinEulerian_four_2223 : cyclicLatinEulerian 4 ![2, 2, 2, 3] = 1 := by
+  rw [cyclicLatinEulerian_eq_computable]; decide
+
+/-- Exact cyclic Latin-Eulerian count at `n = 4`: `cyclicLatinEulerian 4 ![0, 1, 2, 3] = 0`. -/
+theorem cyclicLatinEulerian_four_0123 : cyclicLatinEulerian 4 ![0, 1, 2, 3] = 0 := by
+  rw [cyclicLatinEulerian_eq_computable]; decide
+
+/-- At `n = 4`, the adjacent column-ascent tuple `![1, 1, 2, 2]` occurs for `2` cyclic squares. -/
+theorem cyclicLatinEulerian_four_1122 : cyclicLatinEulerian 4 ![1, 1, 2, 2] = 2 := by
+  rw [cyclicLatinEulerian_eq_computable]; decide
+
+/-- At `n = 4`, the alternating column-ascent tuple `![1, 2, 1, 2]` occurs for `0` cyclic squares.
+-/
+theorem cyclicLatinEulerian_four_1212 : cyclicLatinEulerian 4 ![1, 2, 1, 2] = 0 := by
+  rw [cyclicLatinEulerian_eq_computable]; decide
+
+/-- Disproof of full $S_4$-invariance for `cyclicLatinEulerian 4`: permuting columns `1` and `2`
+maps `![1, 1, 2, 2]` (count `2`) to `![1, 2, 1, 2]` (count `0`). -/
+theorem not_forall_perm_cyclicLatinEulerian_four :
+    ¬ ∀ (k : Fin 4 → ℕ) (σ : Equiv.Perm (Fin 4)),
+      cyclicLatinEulerian 4 (k ∘ σ) = cyclicLatinEulerian 4 k := by
+  intro hall
+  have h := hall ![1, 1, 2, 2] (Equiv.swap 1 2)
+  rw [show (![1, 1, 2, 2] : Fin 4 → ℕ) ∘ Equiv.swap 1 2 = ![1, 2, 1, 2] by
+    ext c; fin_cases c <;> rfl, cyclicLatinEulerian_four_1212,
+    cyclicLatinEulerian_four_1122] at h
+  omega
+
+/-- Exact cyclic Latin-Eulerian count at `n = 5`: `cyclicLatinEulerian 5 ![0, 1, 1, 1, 1] = 1`. -/
+theorem cyclicLatinEulerian_five_01111 : cyclicLatinEulerian 5 ![0, 1, 1, 1, 1] = 1 := by
+  rw [cyclicLatinEulerian_five_eq_computable]; decide
+
+/-- Exact cyclic Latin-Eulerian count at `n = 5`: `cyclicLatinEulerian 5 ![1, 1, 1, 1, 2] = 1`. -/
+theorem cyclicLatinEulerian_five_11112 : cyclicLatinEulerian 5 ![1, 1, 1, 1, 2] = 1 := by
+  rw [cyclicLatinEulerian_five_eq_computable]; decide
+
+/-- Exact cyclic Latin-Eulerian count at `n = 5`: `cyclicLatinEulerian 5 ![1, 1, 1, 1, 3] = 0`. -/
+theorem cyclicLatinEulerian_five_11113 : cyclicLatinEulerian 5 ![1, 1, 1, 1, 3] = 0 := by
+  rw [cyclicLatinEulerian_five_eq_computable]; decide
+
+/-- Exact cyclic Latin-Eulerian count at `n = 5`: `cyclicLatinEulerian 5 ![1, 2, 2, 2, 2] = 4`. -/
+theorem cyclicLatinEulerian_five_12222 : cyclicLatinEulerian 5 ![1, 2, 2, 2, 2] = 4 := by
+  rw [cyclicLatinEulerian_five_eq_computable]; decide
+
+/-- At `n = 5`, the adjacent column-ascent tuple `![1, 1, 2, 2, 2]` occurs for `4` cyclic squares.
+-/
+theorem cyclicLatinEulerian_five_11222 : cyclicLatinEulerian 5 ![1, 1, 2, 2, 2] = 4 := by
+  rw [cyclicLatinEulerian_five_eq_computable]; decide
+
+/-- At `n = 5`, the separated column-ascent tuple `![1, 2, 1, 2, 2]` occurs for `0` cyclic squares.
+-/
+theorem cyclicLatinEulerian_five_12122 : cyclicLatinEulerian 5 ![1, 2, 1, 2, 2] = 0 := by
+  rw [cyclicLatinEulerian_five_eq_computable]; decide
+
+/-- Disproof of full $S_5$-invariance for `cyclicLatinEulerian 5`: permuting columns `1` and `2`
+maps `![1, 1, 2, 2, 2]` (count `4`) to `![1, 2, 1, 2, 2]` (count `0`). -/
+theorem not_forall_perm_cyclicLatinEulerian_five :
+    ¬ ∀ (k : Fin 5 → ℕ) (σ : Equiv.Perm (Fin 5)),
+      cyclicLatinEulerian 5 (k ∘ σ) = cyclicLatinEulerian 5 k := by
+  intro hall
+  have h := hall ![1, 1, 2, 2, 2] (Equiv.swap 1 2)
+  rw [show (![1, 1, 2, 2, 2] : Fin 5 → ℕ) ∘ Equiv.swap 1 2 = ![1, 2, 1, 2, 2] by
+    ext c; fin_cases c <;> rfl, cyclicLatinEulerian_five_12122,
+    cyclicLatinEulerian_five_11222] at h
+  omega
+
+/-- Structural incompleteness of the cyclic Latin family at `n = 5`: no row-reordered cyclic Latin
+square realizes the balanced column-ascent composition `![2, 2, 2, 2, 2]` (`∑ k = 10` is a
+multiple of `5`). -/
+theorem cyclicLatinEulerian_five_allTwo : cyclicLatinEulerian 5 ![2, 2, 2, 2, 2] = 0 := by
+  rw [cyclicLatinEulerian_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  intro π _ hπ
+  have htot : totalAscent (cyclicLatinSquare π) = 10 := by
+    rw [totalAscent_def, Finset.sum_congr rfl fun c _ ↦ hπ c]
+    decide
+  have hmem : π ∈ Finset.univ.filter
+      (fun σ : Equiv.Perm (Fin 5) ↦ (totalAscent (cyclicLatinSquare σ) : ℤ) = 10) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ π, by exact_mod_cast htot⟩
+  have hpos : 0 < cyclicTotalAscentCount 5 10 := by
+    rw [cyclicTotalAscentCount_def]
+    exact Finset.card_pos.mpr ⟨π, hmem⟩
+  have hzero : cyclicTotalAscentCount 5 10 = 0 :=
+    cyclicTotalAscentCount_eq_zero_of_dvd (by decide) ⟨2, rfl⟩
+  omega
+
+/-- Explicit `5 × 5` Latin square on `Fin 5` in which every column has exactly `2` ascents. -/
+def balancedFiveLatinSquare : LatinSquare (Fin 5) :=
+  LatinSquare.ofIsLatinRectangle
+    (L := fun i : Fin 5 ↦ match i with
+      | 0 => ![0, 1, 2, 3, 4]
+      | 1 => ![1, 0, 3, 4, 2]
+      | 2 => ![4, 3, 1, 2, 0]
+      | 3 => ![3, 2, 4, 0, 1]
+      | 4 => ![2, 4, 0, 1, 3])
+    (isLatinRectangle_iff.mpr (by decide))
+
+/-- Entrywise definitional unfolding of `balancedFiveLatinSquare`. -/
+lemma balancedFiveLatinSquare_def (i c : Fin 5) :
+    balancedFiveLatinSquare i c =
+      ((match i with
+        | 0 => ![0, 1, 2, 3, 4]
+        | 1 => ![1, 0, 3, 4, 2]
+        | 2 => ![4, 3, 1, 2, 0]
+        | 3 => ![3, 2, 4, 0, 1]
+        | 4 => ![2, 4, 0, 1, 3]) : Fin 5 → Fin 5) c := by
+  rfl
+
+/-- Every column of `balancedFiveLatinSquare` has exactly `2` ascents. -/
+theorem colAscentCount_balancedFiveLatinSquare (c : Fin 5) :
+    colAscentCount balancedFiveLatinSquare c = 2 := by
+  rw [colAscentCount_eq_card_filter]; simp_rw [balancedFiveLatinSquare_def]; revert c; decide
+
+private lemma latinEulerian_pos_of_exists {n : ℕ} {k : Fin n → ℕ}
+    (h : ∃ L : LatinSquare (Fin n), ∀ c, colAscentCount L c = k c) :
+    0 < latinEulerian n k := by
+  rcases h with ⟨L, hL⟩
+  rw [latinEulerian_def, Finset.card_pos]
+  exact ⟨L, Finset.mem_filter.mpr ⟨Finset.mem_univ L, hL⟩⟩
+
+/-- Unlike `cyclicLatinEulerian 5 ![2, 2, 2, 2, 2] = 0`, the full Latin-Eulerian number
+`latinEulerian 5 ![2, 2, 2, 2, 2]` is strictly positive. -/
+theorem latinEulerian_five_allTwo_pos : 0 < latinEulerian 5 ![2, 2, 2, 2, 2] :=
+  latinEulerian_pos_of_exists ⟨balancedFiveLatinSquare, fun c ↦ by
+    rw [colAscentCount_balancedFiveLatinSquare]; fin_cases c <;> rfl⟩
+
+end SmallOrderCounterexamples
+
+end Papers.arxiv_2609_28808

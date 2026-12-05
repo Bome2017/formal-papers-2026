@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.31882"
+  description: "Lean 4 formalization of \"Pointed Modal Abelian Logic, Algebraically\" (arXiv:2606.31882)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Pointed Modal Abelian Logic, Algebraically"
+    authors:
+      - "Filip Jankovec"
+      - "Wolfgang Poiger"
+    id: "https://arxiv.org/abs/2606.31882"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.31882"
+    source_category: "arxiv"
+    arxiv: "2606.31882"
+    arxiv_version: "v1"
+    submitted_date: "2026-06-30"
+    updated_date: "2026-08-04"
+    doi: "10.4204/EPTCS.447.29"
+    venue: "EPTCS 447, 2026, pp. 518-531"
+    note: "source_tarball_sha256=8a5c549c9cdec1e654e86a9fe57cfa09fb75a913b17ef2b809faf74a2790b1b5"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

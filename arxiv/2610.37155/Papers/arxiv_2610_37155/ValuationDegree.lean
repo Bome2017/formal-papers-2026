@@ -1,0 +1,1195 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Zhengmao He, "The existence of the
+   compatible lattice order on the complex field $\mathbb{C}$", arXiv:2610.37155,
+   https://arxiv.org/abs/2610.37155. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.AlgebraicClosure
+public import Mathlib.FieldTheory.RatFunc.Valuation
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import TauCeti.RingTheory.Valuation.ValuationSubring
+
+import Mathlib.Algebra.AlgebraicCard
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+import Mathlib.RingTheory.Nakayama
+
+/-!
+# Countable Algebraically Closed Subfield and Rational Degree Function
+
+This module formalizes Section 4 of Zhengmao He, *The existence of the compatible lattice order on
+the complex field $\mathbb{C}$* (`arXiv:2610.37155`).
+
+For a fixed real number $t$ transcendental over $\mathbb{Q}$, let $F = \mathbb{Q}(t) \subseteq
+\mathbb{C}$ and let $K \subseteq \mathbb{C}$ be the relative algebraic closure of $F$ in
+$\mathbb{C}$. We establish that $K$ is a countable algebraically closed subfield of $\mathbb{C}$
+containing $i$, transfer the valuation at infinity on $\mathbb{Q}(t)$ to a valuation subring
+$\mathcal{O} \subseteq K$, extract a rational-valued degree function $\delta : K \to \mathbb{Q} \cup
+\{-\infty\}$, and define the filtration subspaces $K_n = \{x \in K : \delta(x) \le n\}$ together
+with the $\mathbb{Q}$-linear residue maps $\ell_n : K_n \to \mathcal{O}/\mathfrak{m}$.
+
+## Main declarations
+
+* `ratFuncSubfield`, `algSubfield`: the rational function subfield $\mathbb{Q}(t) \subseteq
+  \mathbb{C}$ and its algebraic closure $K \subseteq \mathbb{C}$.
+* `tAlg`, `iAlg`: the canonical elements $t, i \in K$.
+* `isAlgebraic_iff_finiteDimensional_adjoin`, `finiteDimensional_and_finrank_mul`: finite-degree
+  characterization of algebraic elements and multiplicativity of extension degrees.
+* `algSubfield_cardinalMk`, `algSubfield_countable`, `algSubfield_infinite`: $K$ is countably
+  infinite, algebraically closed, and contains $i$.
+* `nakayama_eq_bot`, `exists_valuationSubring_dominating_localSubring`,
+  `torsionFree_of_linearOrderedAddCommGroup`: Nakayama's lemma, domination of local subrings by
+  valuation subrings, and torsion-freeness of totally ordered abelian groups.
+* `ratFuncEquiv`, `ratFuncValSubring`, `valSubring`, `degMap`: the isomorphism $\mathbb{Q}(X)
+  \simeq_{\mathbb{Q}} \mathbb{Q}(t)$, the valuation subring $\mathcal{O} \subseteq K$ extending
+  the valuation at infinity, and the rational degree function $\delta : K \to \mathbb{Q} \cup
+  \{-\infty\}$.
+* `resField`, `degSubspace`, `resLinearMap`: the residue field $k = \mathcal{O}/\mathfrak{m}$, the
+  filtration subspaces $K_n$, and the multiplicative $\mathbb{Q}$-linear functionals $\ell_n$.
+
+## Source correspondence
+
+* Section 4 setup (`ratFuncSubfield`, `algSubfield`, `tAlg`, `iAlg`)
+* Lemma 4.1 (`isAlgebraic_iff_finiteDimensional_adjoin`)
+* Lemma 4.2 (`finiteDimensional_and_finrank_mul`)
+* Lemma 4.3 (`algSubfield_cardinalMk`, `algSubfield_countable`, `algSubfield_infinite`,
+  `algSubfield_isAlgClosed`, `iAlg_mem`, `tAlg_mem`)
+* Lemma 4.4 (`nakayama_eq_bot`)
+* Lemma 4.5 (`exists_valuationSubring_dominating_localSubring`)
+* Lemma 4.6 (`torsionFree_of_linearOrderedAddCommGroup`, `eq_zero_of_nsmul_eq_zero`)
+* Proposition 4.7 (`degMap`, `degMap_zero`, `degMap_tAlg`, `degMap_ratCast`, `degMap_mul`,
+  `degMap_add_le`, `degMap_div`, `degMap_pow`, `degMap_ratFunc`,
+  `mem_valSubring_iff_degMap_le_zero`, `mem_maximalIdeal_iff_degMap_lt_zero`)
+* Lemma 4.8 (`resField`, `algebraMap_rat_resField_injective`, `degSubspace`, `resLinearMap`,
+  `resLinearMap_eq_zero_iff`, `tAlg_pow_mem_degSubspace`, `resLinearMap_tAlg_pow`,
+  `mul_mem_degSubspace`, `resLinearMap_mul`)
+
+## Formalization Notes
+
+* In Lemma 4.1 of `ordered_filed.tex` (`arXiv:2610.37155`, line 383), the conclusion is printed
+  as "$\alpha$ is algebraic over $F$ if and only if $[E(\alpha):E]<\infty$" instead of
+  "algebraic over $E$". We formalize the intended mathematical statement
+  `isAlgebraic_iff_finiteDimensional_adjoin` and record the literal counterexample
+  `lemma_4_1_counterexample` (any transcendental real number inside $\mathbb{R}/\mathbb{Q}$).
+-/
+
+@[expose] public section
+
+namespace Papers.arxiv_2610_37155
+
+open scoped IntermediateField nonZeroDivisors
+
+section SubfieldSetup
+
+/-- The rational function subfield `ℚ(t)` inside `ℂ` generated by a real number `t`. -/
+noncomputable def ratFuncSubfield (t : ℝ) : IntermediateField ℚ ℂ :=
+  IntermediateField.adjoin ℚ {(t : ℂ)}
+
+/-- The subfield `K ⊆ ℂ` of complex numbers algebraic over `ℚ(t)`. -/
+noncomputable def algSubfield (t : ℝ) : IntermediateField (ratFuncSubfield t) ℂ :=
+  algebraicClosure (ratFuncSubfield t) ℂ
+
+/-- Algebraic closure instance on `algSubfield t`. -/
+instance instIsAlgClosedAlgSubfield (t : ℝ) : IsAlgClosed (algSubfield t) :=
+  (algebraicClosure.isAlgClosure (ratFuncSubfield t) ℂ).isAlgClosed
+
+/-- The canonical copy of `t` inside `ratFuncSubfield t`. -/
+noncomputable def tRat (t : ℝ) : ratFuncSubfield t :=
+  ⟨(t : ℂ), IntermediateField.mem_adjoin_simple_self ℚ (t : ℂ)⟩
+
+/-- The real parameter `t` viewed in `ℂ` belongs to `algSubfield t`. -/
+theorem tAlg_mem (t : ℝ) : (t : ℂ) ∈ (algSubfield t : Set ℂ) := by
+  change (t : ℂ) ∈ algebraicClosure (ratFuncSubfield t) ℂ
+  exact mem_algebraicClosure_iff.mpr
+    (isAlgebraic_algebraMap (⟨(t : ℂ), IntermediateField.mem_adjoin_simple_self ℚ (t : ℂ)⟩ :
+      ratFuncSubfield t))
+
+/-- The imaginary unit `Complex.I` belongs to `algSubfield t`. -/
+theorem iAlg_mem (t : ℝ) : Complex.I ∈ (algSubfield t : Set ℂ) := by
+  change Complex.I ∈ algebraicClosure (ratFuncSubfield t) ℂ
+  rw [mem_algebraicClosure_iff]
+  refine ⟨Polynomial.X ^ 2 + 1, Polynomial.X_pow_add_C_ne_zero (by norm_num) 1, ?_⟩
+  simp [Complex.I_sq]
+
+/-- The canonical copy of `t` inside `algSubfield t`. -/
+noncomputable def tAlg (t : ℝ) : algSubfield t :=
+  ⟨(t : ℂ), tAlg_mem t⟩
+
+/-- The canonical copy of `Complex.I` inside `algSubfield t`. -/
+noncomputable def iAlg (t : ℝ) : algSubfield t :=
+  ⟨Complex.I, iAlg_mem t⟩
+
+@[simp]
+theorem coe_tAlg (t : ℝ) : ((tAlg t : algSubfield t) : ℂ) = (t : ℂ) :=
+  rfl
+
+@[simp]
+theorem coe_iAlg (t : ℝ) : ((iAlg t : algSubfield t) : ℂ) = Complex.I :=
+  rfl
+
+@[simp]
+theorem iAlg_sq (t : ℝ) : iAlg t ^ 2 = -1 := by
+  ext
+  simp
+
+@[simp]
+theorem ratCast_coe_eq (t : ℝ) (q : ℚ) : ((q : algSubfield t) : ℂ) = (q : ℂ) :=
+  map_ratCast (algSubfield t).val q
+
+theorem tAlg_ne_zero (t : ℝ) (ht : Transcendental ℚ t) : tAlg t ≠ 0 := by
+  intro h
+  have ht0 : t = 0 := Complex.ofReal_injective (by simpa using congrArg Subtype.val h)
+  exact ht (ht0 ▸ isAlgebraic_zero)
+
+theorem iAlg_ne_zero (t : ℝ) : iAlg t ≠ 0 := by
+  intro h
+  exact Complex.I_ne_zero (congrArg Subtype.val h)
+
+/-- **Lemma 4.1**: An element `α` of a field extension `E / F` is algebraic over `F` if and only
+if the simple extension `F⟮α⟯` is finite-dimensional over `F`. -/
+theorem isAlgebraic_iff_finiteDimensional_adjoin {F E : Type*} [Field F] [Field E] [Algebra F E]
+    (α : E) : IsAlgebraic F α ↔ FiniteDimensional F F⟮α⟯ := by
+  refine ⟨fun h ↦ IntermediateField.adjoin.finiteDimensional h.isIntegral, fun h ↦ ?_⟩
+  have : FiniteDimensional F F⟮α⟯ := h
+  have : Algebra.IsAlgebraic F F⟮α⟯ := Algebra.IsAlgebraic.of_finite F F⟮α⟯
+  exact (IntermediateField.isAlgebraic_iff (x := IntermediateField.AdjoinSimple.gen F α)).mp
+    (Algebra.IsAlgebraic.isAlgebraic _)
+
+/-- Counterexample to the literal text of Lemma 4.1 (`ordered_filed.tex:383`), where the base
+field `E` is printed as `F` ("`α` is algebraic over `F` iff `[E(α) : E] < ∞`"): in the real-over-
+rational extension `ℝ / ℚ`, any transcendental real number `t` is algebraic over `ℝ` yet
+`ℚ⟮t⟯` is infinite-dimensional over `ℚ` (and such transcendental real numbers exist). -/
+theorem lemma_4_1_counterexample :
+    ∃ t : ℝ, IsAlgebraic ℝ t ∧ ¬ FiniteDimensional ℚ ℚ⟮t⟯ := by
+  have hex : ∃ t : ℝ, Transcendental ℚ t := by
+    by_contra hnot
+    push Not at hnot
+    have hcount : Set.Countable (Set.univ : Set ℝ) :=
+      (Algebraic.countable ℚ ℝ).mono fun x _ ↦ not_not.mp (by simpa [Transcendental] using hnot x)
+    exact Cardinal.aleph0_lt_continuum.not_ge
+      (by simpa [Cardinal.mk_real] using hcount.le_aleph0)
+  obtain ⟨t, ht⟩ := hex
+  refine ⟨t, isAlgebraic_algebraMap t, ?_⟩
+  intro hfin
+  exact ht ((isAlgebraic_iff_finiteDimensional_adjoin t).mpr hfin)
+
+/-- **Lemma 4.2**: For a tower of fields `E / F / K`, if `F / E` and `K / F` are finite-dimensional,
+then `K / E` is finite-dimensional and `[K : E] = [F : E] * [K : F]`. -/
+theorem finiteDimensional_and_finrank_mul (E F K : Type*) [Field E] [Field F] [Field K]
+    [Algebra E F] [Algebra F K] [Algebra E K] [IsScalarTower E F K]
+    [FiniteDimensional E F] [FiniteDimensional F K] :
+    FiniteDimensional E K ∧ Module.finrank E K = Module.finrank E F * Module.finrank F K :=
+  ⟨FiniteDimensional.trans E F K, (Module.finrank_mul_finrank E F K).symm⟩
+
+private theorem ratFuncSubfield_countable (t : ℝ) : Countable (ratFuncSubfield t) := by
+  rw [← Cardinal.mk_le_aleph0_iff]
+  refine (IntermediateField.cardinalMk_adjoin_le ℚ ({(t : ℂ)} : Set ℂ)).trans ?_
+  simp
+
+/-- **Lemma 4.3 (cardinality)**: `algSubfield t` has cardinality `ℵ₀`. -/
+theorem algSubfield_cardinalMk (t : ℝ) : Cardinal.mk (algSubfield t) = Cardinal.aleph0 := by
+  have : Countable (ratFuncSubfield t) := ratFuncSubfield_countable t
+  have e : algSubfield t ≃ {z : ℂ // IsAlgebraic (ratFuncSubfield t) z} :=
+    Equiv.subtypeEquivRight fun _ ↦ mem_algebraicClosure_iff
+  rw [Cardinal.mk_congr e]
+  exact Algebraic.cardinalMk_of_countable_of_charZero (ratFuncSubfield t) ℂ
+
+/-- **Lemma 4.3 (countability)**: `algSubfield t` is countable. -/
+theorem algSubfield_countable (t : ℝ) : Countable (algSubfield t) :=
+  Cardinal.mk_le_aleph0_iff.mp (algSubfield_cardinalMk t).le
+
+/-- **Lemma 4.3 (infinitude)**: `algSubfield t` is infinite. -/
+theorem algSubfield_infinite (t : ℝ) : Infinite (algSubfield t) :=
+  Cardinal.infinite_iff.mpr (algSubfield_cardinalMk t).ge
+
+/-- Countability instance on `algSubfield t`. -/
+instance instCountableAlgSubfield (t : ℝ) : Countable (algSubfield t) :=
+  algSubfield_countable t
+
+/-- Infinitude instance on `algSubfield t`. -/
+instance instInfiniteAlgSubfield (t : ℝ) : Infinite (algSubfield t) :=
+  algSubfield_infinite t
+
+/-- **Lemma 4.3 (algebraic closure)**: `algSubfield t` is algebraically closed. -/
+theorem algSubfield_isAlgClosed (t : ℝ) : IsAlgClosed (algSubfield t) :=
+  inferInstance
+
+end SubfieldSetup
+
+section ValuationPreliminaries
+
+/-- **Lemma 4.4 (Nakayama's lemma)**: If `M` is a finitely generated module over a commutative
+local ring `R` such that `maximalIdeal R • ⊤ = ⊤`, then `M` is a subsingleton. -/
+theorem nakayama_eq_bot {R M : Type*} [CommRing R] [IsLocalRing R] [AddCommGroup M] [Module R M]
+    [Module.Finite R M] (h : (IsLocalRing.maximalIdeal R • ⊤ : Submodule R M) = ⊤) :
+    Subsingleton M := by
+  have hjac : IsLocalRing.maximalIdeal R ≤ Ring.jacobson R := by
+    rw [← Ideal.jacobson_bot]
+    exact IsLocalRing.maximalIdeal_le_jacobson (I := (⊥ : Ideal R))
+  have htop : (⊤ : Submodule R M) = ⊥ :=
+    Submodule.eq_bot_of_le_smul_of_le_jacobson (IsLocalRing.maximalIdeal R) ⊤
+      Module.Finite.fg_top h.ge hjac
+  refine (subsingleton_iff_forall_eq 0).mpr fun x ↦ ?_
+  rw [← Submodule.mem_bot (R := R), ← htop]
+  exact Submodule.mem_top
+
+/-- **Lemma 4.5**: Every local subring `R` of a field `L` is dominated by a valuation subring `O`
+of `L`. -/
+theorem exists_valuationSubring_dominating_localSubring {L : Type*} [Field L]
+    (R : LocalSubring L) :
+    ∃ (O : ValuationSubring L) (h : R.toSubring ≤ O.toSubring),
+      (IsLocalRing.maximalIdeal O).comap (Subring.inclusion h) =
+        IsLocalRing.maximalIdeal R.toSubring := by
+  obtain ⟨O, hRO, hloc⟩ := LocalSubring.exists_le_valuationSubring R
+  have hRO' : R.toSubring ≤ O.toSubring := hRO
+  refine ⟨O, hRO', ?_⟩
+  ext x
+  rw [Ideal.mem_comap, IsLocalRing.mem_maximalIdeal, IsLocalRing.mem_maximalIdeal,
+    mem_nonunits_iff, mem_nonunits_iff, not_iff_not]
+  exact ⟨fun h ↦ hloc.map_nonunit x h, fun h ↦ h.map (Subring.inclusion hRO')⟩
+
+/-- **Lemma 4.6**: Every linearly ordered abelian group is torsion-free. -/
+theorem torsionFree_of_linearOrderedAddCommGroup (Γ : Type*)
+    [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] :
+    IsAddTorsionFree Γ := by
+  refine ⟨fun n hn a b _ hab ↦ ?_⟩
+  rcases lt_trichotomy a b with h | rfl | h
+  · exact absurd hab (nsmul_lt_nsmul_right hn h).ne
+  · rfl
+  · exact absurd hab.symm (nsmul_lt_nsmul_right hn h).ne
+
+/-- In a linearly ordered abelian group, `n • x = 0` with `n ≠ 0` implies `x = 0`. -/
+theorem eq_zero_of_nsmul_eq_zero {Γ : Type*}
+    [AddCommGroup Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ]
+    {n : ℕ} (hn : n ≠ 0) {x : Γ} (hx : n • x = 0) : x = 0 :=
+  (torsionFree_of_linearOrderedAddCommGroup Γ).eq_of_nsmul_eq_nsmul_of_addCommute
+    hn (AddCommute.all x 0) (hx.trans (nsmul_zero n).symm)
+
+end ValuationPreliminaries
+
+section RationalDegree
+
+theorem tRat_injective (t : ℝ) (ht : Transcendental ℚ t) :
+    Function.Injective (Polynomial.aeval (R := ℚ) (tRat t)) := by
+  have htC : Transcendental ℚ (t : ℂ) :=
+    (transcendental_algebraMap_iff Complex.ofReal_injective).mpr ht
+  have htR : Transcendental ℚ (tRat t) :=
+    (transcendental_algebraMap_iff (S := ratFuncSubfield t) (A := ℂ)
+      Subtype.val_injective).mp htC
+  exact transcendental_iff_injective.mp htR
+
+/-- The canonical `ℚ`-algebra isomorphism `RatFunc ℚ ≃ₐ[ℚ] ratFuncSubfield t` for `t`
+transcendental over `ℚ`. -/
+noncomputable def ratFuncEquiv (t : ℝ) (ht : Transcendental ℚ t) :
+    RatFunc ℚ ≃ₐ[ℚ] ratFuncSubfield t := by
+  let φ : Polynomial ℚ →+* ratFuncSubfield t := (Polynomial.aeval (R := ℚ) (tRat t)).toRingHom
+  have hφ : (Polynomial ℚ)⁰ ≤ (ratFuncSubfield t)⁰.comap φ :=
+    nonZeroDivisors_le_comap_nonZeroDivisors_of_injective _ (tRat_injective t ht)
+  let f₀ : RatFunc ℚ →+* ratFuncSubfield t := RatFunc.liftRingHom φ hφ
+  let f : RatFunc ℚ →ₐ[ℚ] ratFuncSubfield t :=
+    { f₀ with
+      commutes' := fun q ↦ by
+        have hq : algebraMap ℚ (RatFunc ℚ) q = RatFunc.C q :=
+          RingHom.congr_fun (Subsingleton.elim (algebraMap ℚ (RatFunc ℚ)) RatFunc.C) q
+        rw [hq, ← RatFunc.algebraMap_C]
+        change f₀ (algebraMap (Polynomial ℚ) (RatFunc ℚ) (Polynomial.C q)) = _
+        rw [RatFunc.liftRingHom_algebraMap]
+        simp [φ, tRat] }
+  have hfinj : Function.Injective f := RingHom.injective f.toRingHom
+  have hfsurj : Function.Surjective f := by
+    intro x
+    let g : RatFunc ℚ →ₐ[ℚ] ℂ := (ratFuncSubfield t).val.comp f
+    have ht_mem : (t : ℂ) ∈ g.fieldRange := by
+      refine ⟨RatFunc.X, ?_⟩
+      change ((f₀ (algebraMap (Polynomial ℚ) (RatFunc ℚ) Polynomial.X) : ratFuncSubfield t) : ℂ) =
+        (t : ℂ)
+      rw [RatFunc.liftRingHom_algebraMap]
+      simp [φ, tRat]
+    have hle : ratFuncSubfield t ≤ g.fieldRange :=
+      IntermediateField.adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr ht_mem)
+    obtain ⟨r, hr⟩ := hle x.2
+    exact ⟨r, Subtype.ext hr⟩
+  exact AlgEquiv.ofBijective f ⟨hfinj, hfsurj⟩
+
+private theorem ratFuncEquiv_apply_div_aux (t : ℝ) (ht : Transcendental ℚ t)
+    (p q : Polynomial ℚ) :
+    ratFuncEquiv t ht (algebraMap (Polynomial ℚ) (RatFunc ℚ) p /
+      algebraMap (Polynomial ℚ) (RatFunc ℚ) q) =
+      Polynomial.aeval (R := ℚ) (tRat t) p / Polynomial.aeval (R := ℚ) (tRat t) q := by
+  let φ : Polynomial ℚ →+* ratFuncSubfield t := (Polynomial.aeval (R := ℚ) (tRat t)).toRingHom
+  have hφ : (Polynomial ℚ)⁰ ≤ (ratFuncSubfield t)⁰.comap φ :=
+    nonZeroDivisors_le_comap_nonZeroDivisors_of_injective _ (tRat_injective t ht)
+  exact RatFunc.liftRingHom_apply_div φ hφ p q
+
+private theorem aeval_tRat_coe (t : ℝ) (p : Polynomial ℚ) :
+    ((Polynomial.aeval (R := ℚ) (tRat t) p : ratFuncSubfield t) : ℂ) =
+      Polynomial.aeval (t : ℂ) p := by
+  simpa [tRat] using (Polynomial.aeval_algHom_apply (ratFuncSubfield t).val (tRat t) p).symm
+
+/-- Any rational expression `p(t) / q(t)` with `p, q ∈ ℚ[X]` belongs to `ratFuncSubfield t`. -/
+theorem ratFunc_mem_ratFuncSubfield (t : ℝ) (p q : Polynomial ℚ) :
+    Polynomial.aeval (t : ℂ) p / Polynomial.aeval (t : ℂ) q ∈ ratFuncSubfield t := by
+  have hp : Polynomial.aeval (t : ℂ) p ∈ ratFuncSubfield t := by
+    rw [← aeval_tRat_coe]
+    exact (Polynomial.aeval (R := ℚ) (tRat t) p).2
+  have hq : Polynomial.aeval (t : ℂ) q ∈ ratFuncSubfield t := by
+    rw [← aeval_tRat_coe]
+    exact (Polynomial.aeval (R := ℚ) (tRat t) q).2
+  exact div_mem hp hq
+
+theorem ratFuncEquiv_div (t : ℝ) (ht : Transcendental ℚ t) (p q : Polynomial ℚ) :
+    ratFuncEquiv t ht (algebraMap (Polynomial ℚ) (RatFunc ℚ) p /
+      algebraMap (Polynomial ℚ) (RatFunc ℚ) q) =
+      ⟨Polynomial.aeval (t : ℂ) p / Polynomial.aeval (t : ℂ) q,
+        ratFunc_mem_ratFuncSubfield t p q⟩ := by
+  rw [ratFuncEquiv_apply_div_aux]
+  ext
+  simp [aeval_tRat_coe]
+
+@[simp]
+theorem ratFuncEquiv_X (t : ℝ) (ht : Transcendental ℚ t) :
+    ((ratFuncEquiv t ht RatFunc.X : ratFuncSubfield t) : ℂ) = (t : ℂ) := by
+  have h := ratFuncEquiv_div t ht Polynomial.X 1
+  simp only [map_one, div_one, RatFunc.algebraMap_X, Polynomial.aeval_X] at h
+  exact congrArg Subtype.val h
+
+theorem ratFuncEquiv_C (t : ℝ) (ht : Transcendental ℚ t) (q : ℚ) :
+    ratFuncEquiv t ht (RatFunc.C q) = algebraMap ℚ (ratFuncSubfield t) q := by
+  have h := ratFuncEquiv_div t ht (Polynomial.C q) 1
+  simp only [map_one, div_one, RatFunc.algebraMap_C, Polynomial.aeval_C] at h
+  ext
+  exact congrArg Subtype.val h
+
+private theorem inftyValuation_congr (d₁ d₂ : DecidableEq (RatFunc ℚ)) (r : RatFunc ℚ) :
+    @RatFunc.inftyValuation ℚ _ d₁ r = @RatFunc.inftyValuation ℚ _ d₂ r := by
+  simp only [RatFunc.inftyValuation_apply, RatFunc.inftyValuationDef]
+  split_ifs <;> rfl
+
+/-- The valuation subring of `ratFuncSubfield t` corresponding to the valuation at infinity on
+`RatFunc ℚ`. -/
+noncomputable def ratFuncValSubring (t : ℝ) (ht : Transcendental ℚ t) :
+    ValuationSubring (ratFuncSubfield t) :=
+  let _ := Classical.decEq (RatFunc ℚ)
+  ((RatFunc.inftyValuation ℚ).comap (ratFuncEquiv t ht).symm.toRingHom).valuationSubring
+
+theorem mem_ratFuncValSubring_iff (t : ℝ) (ht : Transcendental ℚ t)
+    [DecidableEq (RatFunc ℚ)] (x : ratFuncSubfield t) :
+    x ∈ ratFuncValSubring t ht ↔
+      RatFunc.inftyValuation ℚ ((ratFuncEquiv t ht).symm x) ≤ 1 := by
+  rw [inftyValuation_congr _ (Classical.decEq (RatFunc ℚ))]
+  rfl
+
+/-- A valuation subring of `algSubfield t` dominating the pushforward of
+`ratFuncValSubring t ht`. -/
+noncomputable def valSubring (t : ℝ) (ht : Transcendental ℚ t) :
+    ValuationSubring (algSubfield t) :=
+  Classical.choose
+    (LocalSubring.exists_le_valuationSubring
+      (LocalSubring.map (algebraMap (ratFuncSubfield t) (algSubfield t))
+        (ratFuncValSubring t ht).toLocalSubring))
+
+/-- The pullback of `valSubring t ht` to `ratFuncSubfield t` equals `ratFuncValSubring t ht`. -/
+theorem valSubring_comap (t : ℝ) (ht : Transcendental ℚ t) :
+    (valSubring t ht).comap (algebraMap (ratFuncSubfield t) (algSubfield t)) =
+      ratFuncValSubring t ht := by
+  let ι : ratFuncSubfield t →+* algSubfield t := algebraMap (ratFuncSubfield t) (algSubfield t)
+  let V₀ : ValuationSubring (ratFuncSubfield t) := ratFuncValSubring t ht
+  let R₁ : LocalSubring (algSubfield t) := LocalSubring.map ι V₀.toLocalSubring
+  have hO : R₁ ≤ (valSubring t ht).toLocalSubring :=
+    Classical.choose_spec (LocalSubring.exists_le_valuationSubring R₁)
+  refine (ValuationSubring.eq_of_le_of_nonunits_le (fun x hx ↦ ?_) (fun x hx ↦ ?_)).symm
+  · exact hO.1 ⟨x, hx, rfl⟩
+  · rw [ValuationSubring.mem_nonunits_comap]
+    have hxmem : x ∈ V₀ := V₀.nonunits_subset hx
+    have hxmax : ¬ IsUnit (⟨x, hxmem⟩ : V₀) :=
+      mem_nonunits_iff.mp ((IsLocalRing.mem_maximalIdeal _).mp
+        (ValuationSubring.coe_mem_nonunits_iff.mp hx))
+    let f₁ : V₀ →+* R₁.toSubring := ι.restrict V₀.toSubring R₁.toSubring fun y hy ↦ ⟨y, hy, rfl⟩
+    have hf₁ : IsLocalHom f₁ :=
+      IsLocalHom.of_surjective f₁ fun ⟨_, y, hy, rfl⟩ ↦ ⟨⟨y, hy⟩, rfl⟩
+    have hO' : R₁.toSubring ≤ (valSubring t ht).toSubring := hO.1
+    have hcomp : IsLocalHom ((Subring.inclusion hO').comp f₁) :=
+      @RingHom.isLocalHom_comp _ _ _ _ _ _ _ _ hO.2 hf₁
+    let g : V₀ →+* valSubring t ht :=
+      { toFun := fun y ↦ ⟨ι y.1, hO' ⟨y.1, y.2, rfl⟩⟩
+        map_one' := rfl
+        map_mul' := fun _ _ ↦ rfl
+        map_zero' := rfl
+        map_add' := fun _ _ ↦ rfl }
+    let e : valSubring t ht →+* (valSubring t ht).toSubring :=
+      { toFun := fun y ↦ ⟨y.1, y.2⟩
+        map_one' := rfl
+        map_mul' := fun _ _ ↦ rfl
+        map_zero' := rfl
+        map_add' := fun _ _ ↦ rfl }
+    have hg : IsLocalHom g :=
+      ⟨fun y hy ↦ hcomp.map_nonunit y (hy.map e)⟩
+    have hmap : g ⟨x, hxmem⟩ ∈ IsLocalRing.maximalIdeal (valSubring t ht) :=
+      (IsLocalRing.mem_maximalIdeal (g ⟨x, hxmem⟩)).mpr
+        (mem_nonunits_iff.mpr (mt (hg.map_nonunit ⟨x, hxmem⟩) hxmax))
+    exact ValuationSubring.coe_mem_nonunits_iff.mpr hmap
+
+/-- Additive value-group map on nonzero elements of `algSubfield t`. -/
+noncomputable def valAdd (t : ℝ) (ht : Transcendental ℚ t)
+    (x : algSubfield t) (hx : x ≠ 0) : Additive (valSubring t ht).ValueGroupˣ :=
+  Additive.ofMul
+    (Units.mk0 ((valSubring t ht).valuation x) ((valSubring t ht).valuation.zero_iff.not.mpr hx))
+
+private theorem valAdd_one (t : ℝ) (ht : Transcendental ℚ t) :
+    valAdd t ht 1 one_ne_zero = 0 := by
+  simp [valAdd]
+
+private theorem valAdd_mul (t : ℝ) (ht : Transcendental ℚ t) {x y : algSubfield t}
+    (hx : x ≠ 0) (hy : y ≠ 0) :
+    valAdd t ht (x * y) (mul_ne_zero hx hy) = valAdd t ht x hx + valAdd t ht y hy := by
+  simp [valAdd, map_mul, Units.mk0_mul]
+
+private theorem valAdd_inv (t : ℝ) (ht : Transcendental ℚ t) {x : algSubfield t}
+    (hx : x ≠ 0) :
+    valAdd t ht x⁻¹ (inv_ne_zero hx) = -valAdd t ht x hx := by
+  rw [eq_neg_iff_add_eq_zero, ← valAdd_mul t ht (inv_ne_zero hx) hx]
+  simp_rw [inv_mul_cancel₀ hx, valAdd_one]
+
+private theorem valAdd_div (t : ℝ) (ht : Transcendental ℚ t) {x y : algSubfield t}
+    (hx : x ≠ 0) (hy : y ≠ 0) :
+    valAdd t ht (x / y) (div_ne_zero hx hy) = valAdd t ht x hx - valAdd t ht y hy := by
+  rw [sub_eq_add_neg, ← valAdd_inv t ht hy]
+  have hmul : valAdd t ht (x * y⁻¹) (mul_ne_zero hx (inv_ne_zero hy)) =
+      valAdd t ht x hx + valAdd t ht y⁻¹ (inv_ne_zero hy) :=
+    valAdd_mul t ht hx (inv_ne_zero hy)
+  simpa [div_eq_mul_inv] using hmul
+
+private theorem valAdd_pow (t : ℝ) (ht : Transcendental ℚ t) {x : algSubfield t}
+    (hx : x ≠ 0) (n : ℕ) :
+    valAdd t ht (x ^ n) (pow_ne_zero n hx) = n • valAdd t ht x hx := by
+  induction n with
+  | zero => simp [valAdd_one]
+  | succ n ih =>
+    have hmul : valAdd t ht (x ^ n * x) (mul_ne_zero (pow_ne_zero n hx) hx) =
+        valAdd t ht (x ^ n) (pow_ne_zero n hx) + valAdd t ht x hx :=
+      valAdd_mul t ht (pow_ne_zero n hx) hx
+    simpa [pow_succ, ih, succ_nsmul] using hmul
+
+private theorem valAdd_zpow (t : ℝ) (ht : Transcendental ℚ t) {x : algSubfield t}
+    (hx : x ≠ 0) (k : ℤ) :
+    valAdd t ht (x ^ k) (zpow_ne_zero k hx) = k • valAdd t ht x hx := by
+  cases k with
+  | ofNat n =>
+    simp [valAdd_pow t ht hx n]
+  | negSucc n =>
+    simp only [zpow_negSucc, negSucc_zsmul]
+    rw [valAdd_inv t ht (pow_ne_zero (n + 1) hx), valAdd_pow t ht hx (n + 1)]
+
+private theorem valAdd_le_valAdd (t : ℝ) (ht : Transcendental ℚ t) {x y : algSubfield t}
+    (hx : x ≠ 0) (hy : y ≠ 0) :
+    valAdd t ht x hx ≤ valAdd t ht y hy ↔
+      (valSubring t ht).valuation x ≤ (valSubring t ht).valuation y := by
+  simp [valAdd, ← Units.val_le_val]
+
+private theorem valAdd_le_zero (t : ℝ) (ht : Transcendental ℚ t) {x : algSubfield t}
+    (hx : x ≠ 0) :
+    valAdd t ht x hx ≤ 0 ↔ x ∈ valSubring t ht := by
+  rw [← valAdd_one t ht, valAdd_le_valAdd, map_one, ValuationSubring.valuation_le_one_iff]
+
+private theorem valAdd_lt_zero (t : ℝ) (ht : Transcendental ℚ t) {x : algSubfield t}
+    (hx : x ≠ 0) :
+    valAdd t ht x hx < 0 ↔ x ∈ (valSubring t ht).nonunits := by
+  rw [ValuationSubring.mem_nonunits_iff, ← valAdd_one t ht, lt_iff_le_and_ne, lt_iff_le_and_ne,
+    valAdd_le_valAdd, map_one]
+  simp [valAdd, Units.ext_iff]
+
+private theorem tAlg_eq_algebraMap_tRat (t : ℝ) :
+    tAlg t = algebraMap (ratFuncSubfield t) (algSubfield t) (tRat t) := by
+  ext
+  rfl
+
+private theorem valAdd_tAlg_pos (t : ℝ) (ht : Transcendental ℚ t) :
+    0 < valAdd t ht (tAlg t) (tAlg_ne_zero t ht) := by
+  classical
+  by_contra h
+  rw [not_lt, valAdd_le_zero] at h
+  have h1 : tRat t ∈ (valSubring t ht).comap (algebraMap (ratFuncSubfield t) (algSubfield t)) := by
+    rw [ValuationSubring.mem_comap, ← tAlg_eq_algebraMap_tRat]
+    exact h
+  rw [valSubring_comap, mem_ratFuncValSubring_iff] at h1
+  have hX : (ratFuncEquiv t ht).symm (tRat t) = RatFunc.X := by
+    rw [AlgEquiv.symm_apply_eq]
+    ext
+    simp [tRat]
+  rw [hX, RatFunc.inftyValuation.X] at h1
+  exact absurd h1 (not_le_of_gt (by simp))
+
+private theorem valAdd_ratFuncSubfield (t : ℝ) (ht : Transcendental ℚ t)
+    {b : ratFuncSubfield t} (hb : b ≠ 0) :
+    valAdd t ht (algebraMap (ratFuncSubfield t) (algSubfield t) b)
+      ((map_ne_zero_iff _ (algebraMap (ratFuncSubfield t) (algSubfield t)).injective).mpr hb) =
+      ((ratFuncEquiv t ht).symm b).intDegree • valAdd t ht (tAlg t) (tAlg_ne_zero t ht) := by
+  classical
+  let ι := algebraMap (ratFuncSubfield t) (algSubfield t)
+  let f : RatFunc ℚ := (ratFuncEquiv t ht).symm b
+  have hf : f ≠ 0 := (map_ne_zero_iff _ (ratFuncEquiv t ht).symm.injective).mpr hb
+  let k : ℤ := f.intDegree
+  let c : RatFunc ℚ := f / RatFunc.X ^ k
+  have hc : c ≠ 0 := div_ne_zero hf (zpow_ne_zero k RatFunc.X_ne_zero)
+  have hvc : RatFunc.inftyValuation ℚ c = 1 := by
+    rw [map_div₀, RatFunc.inftyValuation.X_zpow, RatFunc.inftyValuation_apply,
+      RatFunc.inftyValuation_of_ne_zero ℚ hf, div_self (by simp)]
+  have hc_mem : ratFuncEquiv t ht c ∈ ratFuncValSubring t ht := by
+    rw [mem_ratFuncValSubring_iff, AlgEquiv.symm_apply_apply, hvc]
+  have hcinv_mem : (ratFuncEquiv t ht c)⁻¹ ∈ ratFuncValSubring t ht := by
+    rw [mem_ratFuncValSubring_iff, map_inv₀, AlgEquiv.symm_apply_apply, map_inv₀, hvc, inv_one]
+  have hic_mem : ι (ratFuncEquiv t ht c) ∈ valSubring t ht := by
+    rw [← valSubring_comap t ht] at hc_mem
+    exact hc_mem
+  have hicinv_mem : (ι (ratFuncEquiv t ht c))⁻¹ ∈ valSubring t ht := by
+    rw [← valSubring_comap t ht] at hcinv_mem
+    simpa [map_inv₀] using hcinv_mem
+  have hic0 : ι (ratFuncEquiv t ht c) ≠ 0 :=
+    (map_ne_zero_iff _ ι.injective).mpr
+      ((map_ne_zero_iff _ (ratFuncEquiv t ht).injective).mpr hc)
+  have hvalc : valAdd t ht (ι (ratFuncEquiv t ht c)) hic0 = 0 := by
+    apply le_antisymm
+    · exact (valAdd_le_zero t ht hic0).mpr hic_mem
+    · rw [← neg_nonpos, ← valAdd_inv t ht hic0]
+      exact (valAdd_le_zero t ht (inv_ne_zero hic0)).mpr hicinv_mem
+  have hfb : ι b = ι (ratFuncEquiv t ht c) * tAlg t ^ k := by
+    have hf_eq : f = c * RatFunc.X ^ k :=
+      (div_mul_cancel₀ f (zpow_ne_zero k RatFunc.X_ne_zero)).symm
+    have hb_eq : b = ratFuncEquiv t ht c * tRat t ^ k := by
+      have hX : ratFuncEquiv t ht RatFunc.X = tRat t := Subtype.ext (ratFuncEquiv_X t ht)
+      calc
+        b = ratFuncEquiv t ht f := ((ratFuncEquiv t ht).apply_symm_apply b).symm
+        _ = ratFuncEquiv t ht (c * RatFunc.X ^ k) := congrArg (ratFuncEquiv t ht) hf_eq
+        _ = ratFuncEquiv t ht c * ratFuncEquiv t ht RatFunc.X ^ k := by rw [map_mul, map_zpow₀]
+        _ = ratFuncEquiv t ht c * tRat t ^ k := by rw [hX]
+    rw [hb_eq, map_mul, map_zpow₀, ← tAlg_eq_algebraMap_tRat]
+  have hmul0 : ι (ratFuncEquiv t ht c) * tAlg t ^ k ≠ 0 :=
+    mul_ne_zero hic0 (zpow_ne_zero k (tAlg_ne_zero t ht))
+  have hcongr : ∀ {u v : algSubfield t} (hu : u ≠ 0) (hv : v ≠ 0),
+      u = v → valAdd t ht u hu = valAdd t ht v hv := by
+    rintro u v hu hv rfl
+    rfl
+  rw [hcongr _ hmul0 hfb, valAdd_mul t ht hic0 (zpow_ne_zero k (tAlg_ne_zero t ht)), hvalc,
+    zero_add, valAdd_zpow t ht (tAlg_ne_zero t ht) k]
+
+private theorem valuation_sum_lt_of_forall_lt {K Γ₀ : Type*} [Field K]
+    [LinearOrderedCommGroupWithZero Γ₀] (v : Valuation K Γ₀) {ι : Type*} (s : Finset ι)
+    (f : ι → K) {M : Γ₀} (hM : 0 < M) (hf : ∀ i ∈ s, v (f i) < M) :
+    v (∑ i ∈ s, f i) < M := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using hM
+  | @insert a s ha ih =>
+    rw [Finset.sum_insert ha]
+    refine (v.map_add _ _).trans_lt (max_lt (hf a (Finset.mem_insert_self a s)) (ih ?_))
+    exact fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
+
+private theorem exists_nsmul_eq_zsmul_of_ne_zero (t : ℝ) (ht : Transcendental ℚ t)
+    (x : algSubfield t) (hx : x ≠ 0) :
+    ∃ (n : ℕ) (_ : n ≠ 0) (m : ℤ),
+      n • valAdd t ht x hx = m • valAdd t ht (tAlg t) (tAlg_ne_zero t ht) := by
+  classical
+  have halgC : IsAlgebraic (ratFuncSubfield t) (x : ℂ) := mem_algebraicClosure_iff.mp x.2
+  have halg : IsAlgebraic (ratFuncSubfield t) x :=
+    (IntermediateField.isAlgebraic_iff (x := x)).mpr halgC
+  obtain ⟨P, hP, hPx⟩ := halg
+  let ι := algebraMap (ratFuncSubfield t) (algSubfield t)
+  let term : ℕ → algSubfield t := fun j ↦ ι (P.coeff j) * x ^ j
+  have hsum : ∑ j ∈ P.support, term j = 0 := by
+    simpa [Polynomial.aeval_def, Polynomial.eval₂_eq_sum, Polynomial.sum_def, term, ι] using hPx
+  have hsupp : P.support.Nonempty := Polynomial.support_nonempty.mpr hP
+  have hterm_ne : ∀ j ∈ P.support, term j ≠ 0 := fun j hj ↦
+    mul_ne_zero ((map_ne_zero_iff _ ι.injective).mpr (Polynomial.mem_support_iff.mp hj))
+      (pow_ne_zero j hx)
+  obtain ⟨r, hr, hrmax⟩ :=
+    Finset.exists_max_image P.support (fun j ↦ (valSubring t ht).valuation (term j)) hsupp
+  have hex : ∃ u ∈ P.support, u ≠ r ∧
+      (valSubring t ht).valuation (term u) = (valSubring t ht).valuation (term r) := by
+    by_contra hno
+    push Not at hno
+    have hlt : ∀ u ∈ P.support.erase r,
+        (valSubring t ht).valuation (term u) < (valSubring t ht).valuation (term r) := by
+      intro u hu
+      have hu' := Finset.mem_of_mem_erase hu
+      exact lt_of_le_of_ne (hrmax u hu') (hno u hu' (Finset.ne_of_mem_erase hu))
+    have hr_eq : term r = -∑ u ∈ P.support.erase r, term u := by
+      have hadd := Finset.add_sum_erase P.support term hr
+      rw [hsum] at hadd
+      exact eq_neg_of_add_eq_zero_left hadd
+    have hr_pos : 0 < (valSubring t ht).valuation (term r) :=
+      zero_lt_iff.mpr ((valSubring t ht).valuation.zero_iff.not.mpr (hterm_ne r hr))
+    have hsum_lt := valuation_sum_lt_of_forall_lt (valSubring t ht).valuation
+      (P.support.erase r) term hr_pos hlt
+    rw [← Valuation.map_neg, ← hr_eq] at hsum_lt
+    exact (lt_irrefl _ hsum_lt).elim
+  obtain ⟨u, hu, hur, hu_eq⟩ := hex
+  have hvu : valAdd t ht (term u) (hterm_ne u hu) = valAdd t ht (term r) (hterm_ne r hr) := by
+    apply le_antisymm <;> rw [valAdd_le_valAdd]
+    · exact hu_eq.le
+    · exact hu_eq.ge
+  have hcoeff_u : P.coeff u ≠ 0 := Polynomial.mem_support_iff.mp hu
+  have hcoeff_r : P.coeff r ≠ 0 := Polynomial.mem_support_iff.mp hr
+  have htu : valAdd t ht (term u) (hterm_ne u hu) =
+      ((ratFuncEquiv t ht).symm (P.coeff u)).intDegree •
+        valAdd t ht (tAlg t) (tAlg_ne_zero t ht) +
+      (u : ℤ) • valAdd t ht x hx := by
+    rw [valAdd_mul t ht ((map_ne_zero_iff _ ι.injective).mpr hcoeff_u) (pow_ne_zero u hx),
+      valAdd_ratFuncSubfield t ht hcoeff_u, valAdd_pow t ht hx u, natCast_zsmul]
+  have htr : valAdd t ht (term r) (hterm_ne r hr) =
+      ((ratFuncEquiv t ht).symm (P.coeff r)).intDegree •
+        valAdd t ht (tAlg t) (tAlg_ne_zero t ht) +
+      (r : ℤ) • valAdd t ht x hx := by
+    rw [valAdd_mul t ht ((map_ne_zero_iff _ ι.injective).mpr hcoeff_r) (pow_ne_zero r hx),
+      valAdd_ratFuncSubfield t ht hcoeff_r, valAdd_pow t ht hx r, natCast_zsmul]
+  rw [htu, htr] at hvu
+  set ku := ((ratFuncEquiv t ht).symm (P.coeff u)).intDegree
+  set kr := ((ratFuncEquiv t ht).symm (P.coeff r)).intDegree
+  set γ := valAdd t ht (tAlg t) (tAlg_ne_zero t ht)
+  set α := valAdd t ht x hx
+  rcases lt_or_gt_of_ne hur with hlt | hgt
+  · refine ⟨r - u, Nat.sub_ne_zero_of_lt hlt, ku - kr, ?_⟩
+    have hru : ((r - u : ℕ) : ℤ) = (r : ℤ) - (u : ℤ) := Int.ofNat_sub hlt.le
+    rw [← natCast_zsmul, hru, sub_smul, sub_smul]
+    calc
+      (r : ℤ) • α - (u : ℤ) • α
+        = (kr • γ + (r : ℤ) • α) - (kr • γ + (u : ℤ) • α) := by abel
+      _ = (ku • γ + (u : ℤ) • α) - (kr • γ + (u : ℤ) • α) := by rw [hvu]
+      _ = ku • γ - kr • γ := by abel
+  · refine ⟨u - r, Nat.sub_ne_zero_of_lt hgt, kr - ku, ?_⟩
+    have hur' : ((u - r : ℕ) : ℤ) = (u : ℤ) - (r : ℤ) := Int.ofNat_sub hgt.le
+    rw [← natCast_zsmul, hur', sub_smul, sub_smul]
+    calc
+      (u : ℤ) • α - (r : ℤ) • α
+        = (ku • γ + (u : ℤ) • α) - (ku • γ + (r : ℤ) • α) := by abel
+      _ = (kr • γ + (r : ℤ) • α) - (ku • γ + (r : ℤ) • α) := by rw [hvu]
+      _ = kr • γ - ku • γ := by abel
+
+theorem exists_nsmul_eq_zsmul_gamma (t : ℝ) (ht : Transcendental ℚ t)
+    (α : Additive (valSubring t ht).ValueGroupˣ) :
+    ∃ (n : ℕ) (_ : n ≠ 0) (m : ℤ),
+      n • α = m • valAdd t ht (tAlg t) (tAlg_ne_zero t ht) := by
+  obtain ⟨x, hxval⟩ := (valSubring t ht).valuation_surjective
+    ((Additive.toMul α : (valSubring t ht).ValueGroupˣ) : (valSubring t ht).ValueGroup)
+  have hx : x ≠ 0 := by
+    rintro rfl
+    rw [map_zero] at hxval
+    exact Units.ne_zero _ hxval.symm
+  have hα : valAdd t ht x hx = α := by
+    apply Additive.toMul.injective
+    ext
+    exact hxval
+  rw [← hα]
+  exact exists_nsmul_eq_zsmul_of_ne_zero t ht x hx
+
+private theorem zsmul_gamma_nonneg_iff (t : ℝ) (ht : Transcendental ℚ t) (z : ℤ) :
+    0 ≤ z • valAdd t ht (tAlg t) (tAlg_ne_zero t ht) ↔ 0 ≤ z := by
+  set γ := valAdd t ht (tAlg t) (tAlg_ne_zero t ht)
+  have hγ : 0 < γ := valAdd_tAlg_pos t ht
+  refine ⟨fun hz ↦ ?_, fun hz ↦ zsmul_nonneg hγ.le hz⟩
+  by_contra hneg
+  rw [not_le] at hneg
+  have hpos : 0 < (-z).natAbs := Int.natAbs_pos.mpr (neg_ne_zero.mpr hneg.ne)
+  have hlt : 0 < (-z).natAbs • γ := nsmul_pos hγ hpos.ne'
+  have heq : ((-z).natAbs : ℤ) = -z := Int.natAbs_of_nonneg (neg_pos.mpr hneg).le
+  rw [← natCast_zsmul, heq, neg_smul, Left.neg_pos_iff] at hlt
+  exact (not_le_of_gt hlt hz).elim
+
+/-- Rational ratio of an element of the value group relative to the valuation of `t`. -/
+noncomputable def valRatFun (t : ℝ) (ht : Transcendental ℚ t)
+    (α : Additive (valSubring t ht).ValueGroupˣ) : ℚ :=
+  let h := exists_nsmul_eq_zsmul_gamma t ht α
+  (h.choose_spec.choose_spec.choose : ℚ) / (h.choose : ℚ)
+
+private theorem valRatFun_spec (t : ℝ) (ht : Transcendental ℚ t)
+    (α : Additive (valSubring t ht).ValueGroupˣ) {n : ℕ} (hn : n ≠ 0) {m : ℤ}
+    (h : n • α = m • valAdd t ht (tAlg t) (tAlg_ne_zero t ht)) :
+    valRatFun t ht α = (m : ℚ) / (n : ℚ) := by
+  classical
+  set γ := valAdd t ht (tAlg t) (tAlg_ne_zero t ht)
+  let ex := exists_nsmul_eq_zsmul_gamma t ht α
+  let n₀ : ℕ := ex.choose
+  have hn₀ : n₀ ≠ 0 := ex.choose_spec.choose
+  let m₀ : ℤ := ex.choose_spec.choose_spec.choose
+  have h₀ : n₀ • α = m₀ • γ := ex.choose_spec.choose_spec.choose_spec
+  change (m₀ : ℚ) / (n₀ : ℚ) = (m : ℚ) / (n : ℚ)
+  have hmul : ((n : ℤ) * m₀ - (n₀ : ℤ) * m) • γ = 0 := by
+    rw [sub_smul, mul_smul, mul_smul, natCast_zsmul, natCast_zsmul, ← h₀, ← h, smul_comm n n₀ α,
+      sub_self]
+  have hmul' : ((n₀ : ℤ) * m - (n : ℤ) * m₀) • γ = 0 := by
+    rw [sub_smul, ← neg_eq_zero, neg_sub, ← sub_smul, hmul]
+  have hle₁ : (n₀ : ℤ) * m ≤ (n : ℤ) * m₀ :=
+    sub_nonneg.mp ((zsmul_gamma_nonneg_iff t ht _).mp hmul.ge)
+  have hle₂ : (n : ℤ) * m₀ ≤ (n₀ : ℤ) * m :=
+    sub_nonneg.mp ((zsmul_gamma_nonneg_iff t ht _).mp hmul'.ge)
+  have hint : m₀ * (n : ℤ) = m * (n₀ : ℤ) := by linarith
+  have hq : (m₀ : ℚ) * (n : ℚ) = (m : ℚ) * (n₀ : ℚ) := by exact_mod_cast hint
+  have hn₀' : (n₀ : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hn₀
+  have hn' : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hn
+  rw [div_eq_div_iff hn₀' hn', hq]
+
+/-- Order-preserving additive homomorphism from the value group of `valSubring t ht` to `ℚ`. -/
+noncomputable def valRatHom (t : ℝ) (ht : Transcendental ℚ t) :
+    Additive (valSubring t ht).ValueGroupˣ →+o ℚ where
+  toFun := valRatFun t ht
+  map_zero' := by
+    rw [valRatFun_spec t ht 0 one_ne_zero (m := 0) (by simp)]
+    simp
+  map_add' α β := by
+    obtain ⟨n₁, hn₁, m₁, h₁⟩ := exists_nsmul_eq_zsmul_gamma t ht α
+    obtain ⟨n₂, hn₂, m₂, h₂⟩ := exists_nsmul_eq_zsmul_gamma t ht β
+    have h12 : (n₁ * n₂) • (α + β) =
+        ((n₂ : ℤ) * m₁ + (n₁ : ℤ) * m₂) • valAdd t ht (tAlg t) (tAlg_ne_zero t ht) := by
+      calc
+        (n₁ * n₂) • (α + β)
+          = n₂ • (n₁ • α) + n₁ • (n₂ • β) := by
+            rw [smul_add, mul_comm n₁ n₂, mul_smul, mul_comm n₂ n₁, mul_smul]
+        _ = n₂ • (m₁ • valAdd t ht (tAlg t) (tAlg_ne_zero t ht)) +
+              n₁ • (m₂ • valAdd t ht (tAlg t) (tAlg_ne_zero t ht)) := by rw [h₁, h₂]
+        _ = ((n₂ : ℤ) * m₁ + (n₁ : ℤ) * m₂) • valAdd t ht (tAlg t) (tAlg_ne_zero t ht) := by
+            rw [add_smul, mul_smul, mul_smul, natCast_zsmul, natCast_zsmul]
+    rw [valRatFun_spec t ht α hn₁ h₁, valRatFun_spec t ht β hn₂ h₂,
+      valRatFun_spec t ht (α + β) (mul_ne_zero hn₁ hn₂) h12]
+    have hn₁' : (n₁ : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hn₁
+    have hn₂' : (n₂ : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hn₂
+    field_simp
+    push_cast
+    ring
+  monotone' α β hαβ := by
+    obtain ⟨n₁, hn₁, m₁, h₁⟩ := exists_nsmul_eq_zsmul_gamma t ht α
+    obtain ⟨n₂, hn₂, m₂, h₂⟩ := exists_nsmul_eq_zsmul_gamma t ht β
+    rw [valRatFun_spec t ht α hn₁ h₁, valRatFun_spec t ht β hn₂ h₂]
+    have hnsmul : (n₁ * n₂) • α ≤ (n₁ * n₂) • β := by gcongr
+    have h1' : (n₁ * n₂) • α = ((n₂ : ℤ) * m₁) • valAdd t ht (tAlg t) (tAlg_ne_zero t ht) := by
+      rw [mul_comm n₁ n₂, mul_smul, h₁, mul_smul, natCast_zsmul]
+    have h2' : (n₁ * n₂) • β = ((n₁ : ℤ) * m₂) • valAdd t ht (tAlg t) (tAlg_ne_zero t ht) := by
+      rw [mul_smul, h₂, mul_smul, natCast_zsmul]
+    rw [h1', h2', ← sub_nonneg, ← sub_smul, zsmul_gamma_nonneg_iff, sub_nonneg] at hnsmul
+    have hq : (n₂ : ℚ) * (m₁ : ℚ) ≤ (n₁ : ℚ) * (m₂ : ℚ) := by exact_mod_cast hnsmul
+    have hn₁' : (0 : ℚ) < n₁ := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn₁)
+    have hn₂' : (0 : ℚ) < n₂ := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn₂)
+    rw [div_le_div_iff₀ hn₁' hn₂']
+    linarith
+
+private theorem valRatHom_injective (t : ℝ) (ht : Transcendental ℚ t) :
+    Function.Injective (valRatHom t ht) := by
+  rw [injective_iff_map_eq_zero]
+  intro α hα
+  obtain ⟨n, hn, m, h⟩ := exists_nsmul_eq_zsmul_gamma t ht α
+  change valRatFun t ht α = 0 at hα
+  rw [valRatFun_spec t ht α hn h, div_eq_zero_iff, Int.cast_eq_zero, Nat.cast_eq_zero] at hα
+  rcases hα with rfl | h0
+  · rw [zero_smul] at h
+    exact eq_zero_of_nsmul_eq_zero hn h
+  · exact (hn h0).elim
+
+private theorem valRatHom_le_iff (t : ℝ) (ht : Transcendental ℚ t)
+    {α β : Additive (valSubring t ht).ValueGroupˣ} :
+    valRatHom t ht α ≤ valRatHom t ht β ↔ α ≤ β :=
+  (OrderHomClass.mono (valRatHom t ht)).strictMono_of_injective
+    (valRatHom_injective t ht) |>.le_iff_le
+
+private theorem valRatHom_lt_iff (t : ℝ) (ht : Transcendental ℚ t)
+    {α β : Additive (valSubring t ht).ValueGroupˣ} :
+    valRatHom t ht α < valRatHom t ht β ↔ α < β :=
+  (OrderHomClass.mono (valRatHom t ht)).strictMono_of_injective
+    (valRatHom_injective t ht) |>.lt_iff_lt
+
+private theorem valRatHom_gamma (t : ℝ) (ht : Transcendental ℚ t) :
+    valRatHom t ht (valAdd t ht (tAlg t) (tAlg_ne_zero t ht)) = 1 := by
+  change valRatFun t ht _ = 1
+  rw [valRatFun_spec t ht _ one_ne_zero (m := 1) (by simp)]
+  simp
+
+/-- The rational-valued degree function `δ : algSubfield t → WithBot ℚ`, sending `0` to `⊥` and
+nonzero elements to their normalized rational valuation opposite to the valuation at infinity. -/
+noncomputable def degMap (t : ℝ) (ht : Transcendental ℚ t) (x : algSubfield t) : WithBot ℚ :=
+  if hx : x = 0 then ⊥ else ↑(valRatHom t ht (valAdd t ht x hx))
+
+@[simp]
+theorem degMap_zero (t : ℝ) (ht : Transcendental ℚ t) : degMap t ht 0 = ⊥ :=
+  dite_eq_left rfl
+
+@[simp]
+theorem degMap_one (t : ℝ) (ht : Transcendental ℚ t) : degMap t ht 1 = (0 : ℚ) := by
+  rw [degMap, dite_eq_right one_ne_zero, valAdd_one, map_zero, WithBot.coe_zero]
+
+/-- **Proposition 4.7 (1a)**: `degMap t ht (tAlg t) = 1`. -/
+@[simp]
+theorem degMap_tAlg (t : ℝ) (ht : Transcendental ℚ t) : degMap t ht (tAlg t) = (1 : ℚ) := by
+  rw [degMap, dite_eq_right (tAlg_ne_zero t ht), valRatHom_gamma, WithBot.coe_one]
+
+/-- **Proposition 4.7 (1b)**: For every nonzero rational `q`, `degMap t ht q = 0`. -/
+theorem degMap_ratCast (t : ℝ) (ht : Transcendental ℚ t) (q : ℚ) (hq : q ≠ 0) :
+    degMap t ht (q : algSubfield t) = (0 : ℚ) := by
+  have hq0 : (q : algSubfield t) ≠ 0 := Rat.cast_ne_zero.mpr hq
+  have hq_eq : (q : algSubfield t) =
+      algebraMap (ratFuncSubfield t) (algSubfield t) (ratFuncEquiv t ht (RatFunc.C q)) := by
+    rw [ratFuncEquiv_C, ← IsScalarTower.algebraMap_apply]
+    simp
+  have hq_sub0 : ratFuncEquiv t ht (RatFunc.C q) ≠ 0 := by
+    rw [map_ne_zero_iff _ (ratFuncEquiv t ht).injective, ← RatFunc.algebraMap_C]
+    exact (map_ne_zero_iff _ (RatFunc.algebraMap_injective ℚ)).mpr (Polynomial.C_ne_zero.mpr hq)
+  have hcongr : ∀ {u v : algSubfield t} (hu : u ≠ 0) (hv : v ≠ 0),
+      u = v → valAdd t ht u hu = valAdd t ht v hv := by
+    rintro u v hu hv rfl
+    rfl
+  rw [degMap, dite_eq_right hq0,
+    hcongr hq0 ((map_ne_zero_iff _ (algebraMap (ratFuncSubfield t) (algSubfield t)).injective).mpr
+      hq_sub0) hq_eq,
+    valAdd_ratFuncSubfield t ht hq_sub0, AlgEquiv.symm_apply_apply, RatFunc.intDegree_C, zero_smul,
+    map_zero, WithBot.coe_zero]
+
+/-- **Proposition 4.7 (2, nonzero form)**: For nonzero `x, y ∈ algSubfield t`,
+`degMap t ht (x * y) = degMap t ht x + degMap t ht y`. -/
+theorem degMap_mul_of_ne_zero (t : ℝ) (ht : Transcendental ℚ t) {x y : algSubfield t}
+    (hx : x ≠ 0) (hy : y ≠ 0) :
+    degMap t ht (x * y) = degMap t ht x + degMap t ht y := by
+  rw [degMap, dite_eq_right (mul_ne_zero hx hy)]
+  rw [degMap, dite_eq_right hx]
+  rw [degMap, dite_eq_right hy]
+  rw [valAdd_mul t ht hx hy, map_add, WithBot.coe_add]
+
+/-- **Proposition 4.7 (2)**: Multiplicativity of `degMap` on all elements of `algSubfield t`. -/
+theorem degMap_mul (t : ℝ) (ht : Transcendental ℚ t) (x y : algSubfield t) :
+    degMap t ht (x * y) = degMap t ht x + degMap t ht y := by
+  by_cases hx : x = 0
+  · subst hx
+    simp
+  · by_cases hy : y = 0
+    · subst hy
+      simp
+    · exact degMap_mul_of_ne_zero t ht hx hy
+
+/-- **Proposition 4.7 (3)**: Ultrametric inequality
+`degMap t ht (x + y) ≤ max (degMap t ht x) (degMap t ht y)`. -/
+theorem degMap_add_le (t : ℝ) (ht : Transcendental ℚ t) (x y : algSubfield t) :
+    degMap t ht (x + y) ≤ max (degMap t ht x) (degMap t ht y) := by
+  by_cases hxy : x + y = 0
+  · rw [hxy, degMap_zero]
+    exact bot_le
+  · by_cases hx : x = 0
+    · subst hx
+      simp
+    · by_cases hy : y = 0
+      · subst hy
+        simp
+      · rw [degMap, dite_eq_right hxy]
+        rw [degMap, dite_eq_right hx]
+        rw [degMap, dite_eq_right hy]
+        rcases le_max_iff.mp ((valSubring t ht).valuation.map_add x y) with h | h
+        · exact le_max_of_le_left (WithBot.coe_le_coe.mpr
+            ((valRatHom_le_iff t ht).mpr ((valAdd_le_valAdd t ht hxy hx).mpr h)))
+        · exact le_max_of_le_right (WithBot.coe_le_coe.mpr
+            ((valRatHom_le_iff t ht).mpr ((valAdd_le_valAdd t ht hxy hy).mpr h)))
+
+@[simp]
+theorem degMap_neg (t : ℝ) (ht : Transcendental ℚ t) (x : algSubfield t) :
+    degMap t ht (-x) = degMap t ht x := by
+  have h1 : degMap t ht (-1 : algSubfield t) = (0 : ℚ) := by
+    simpa using degMap_ratCast t ht (-1) (by norm_num)
+  rw [← neg_one_mul, degMap_mul, h1, WithBot.coe_zero, zero_add]
+
+theorem degMap_sub_le (t : ℝ) (ht : Transcendental ℚ t) (x y : algSubfield t) :
+    degMap t ht (x - y) ≤ max (degMap t ht x) (degMap t ht y) := by
+  rw [sub_eq_add_neg, ← degMap_neg t ht y]
+  exact degMap_add_le t ht x (-y)
+
+theorem degMap_pow (t : ℝ) (ht : Transcendental ℚ t) (x : algSubfield t) (n : ℕ) :
+    degMap t ht (x ^ n) = n • degMap t ht x := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ, degMap_mul, ih, succ_nsmul]
+
+theorem degMap_div_add (t : ℝ) (ht : Transcendental ℚ t) (x : algSubfield t)
+    {y : algSubfield t} (hy : y ≠ 0) :
+    degMap t ht (x / y) + degMap t ht y = degMap t ht x := by
+  rw [← degMap_mul, div_mul_cancel₀ x hy]
+
+theorem degMap_inv (t : ℝ) (ht : Transcendental ℚ t) {x : algSubfield t} (hx : x ≠ 0) :
+    degMap t ht x⁻¹ = WithBot.map Neg.neg (degMap t ht x) := by
+  rw [degMap, dite_eq_right (inv_ne_zero hx)]
+  rw [degMap, dite_eq_right hx]
+  rw [valAdd_inv t ht hx, map_neg]
+  rfl
+
+theorem degMap_div (t : ℝ) (ht : Transcendental ℚ t) {x y : algSubfield t}
+    (hx : x ≠ 0) (hy : y ≠ 0) :
+    degMap t ht (x / y) = WithBot.map₂ Sub.sub (degMap t ht x) (degMap t ht y) := by
+  rw [degMap, dite_eq_right (div_ne_zero hx hy)]
+  rw [degMap, dite_eq_right hx]
+  rw [degMap, dite_eq_right hy]
+  rw [valAdd_div t ht hx hy, map_sub]
+  rfl
+
+theorem degMap_div_eq (t : ℝ) (ht : Transcendental ℚ t) {x y : algSubfield t} {a b : ℚ}
+    (hx : degMap t ht x = a) (hy : degMap t ht y = b) :
+    degMap t ht (x / y) = ((a - b : ℚ) : WithBot ℚ) := by
+  have hx0 : x ≠ 0 := by rintro rfl; simp at hx
+  have hy0 : y ≠ 0 := by rintro rfl; simp at hy
+  rw [degMap_div t ht hx0 hy0, hx, hy]
+  rfl
+
+/-- **Proposition 4.7 (4, nonzero numerator)**: Degree of a nonzero rational function
+`p(t) / q(t)`. -/
+theorem degMap_ratFunc_of_ne_zero (t : ℝ) (ht : Transcendental ℚ t)
+    {p q : Polynomial ℚ} (hp : p ≠ 0) (hq : q ≠ 0) :
+    degMap t ht (algebraMap (ratFuncSubfield t) (algSubfield t)
+      ⟨Polynomial.aeval (t : ℂ) p / Polynomial.aeval (t : ℂ) q,
+        ratFunc_mem_ratFuncSubfield t p q⟩) =
+      (((p.natDegree : ℚ) - (q.natDegree : ℚ) : ℚ) : WithBot ℚ) := by
+  let f : RatFunc ℚ :=
+    algebraMap (Polynomial ℚ) (RatFunc ℚ) p / algebraMap (Polynomial ℚ) (RatFunc ℚ) q
+  have hp' : algebraMap (Polynomial ℚ) (RatFunc ℚ) p ≠ 0 :=
+    (map_ne_zero_iff _ (RatFunc.algebraMap_injective ℚ)).mpr hp
+  have hq' : algebraMap (Polynomial ℚ) (RatFunc ℚ) q ≠ 0 :=
+    (map_ne_zero_iff _ (RatFunc.algebraMap_injective ℚ)).mpr hq
+  have hf : f ≠ 0 := div_ne_zero hp' hq'
+  have hsub : (⟨Polynomial.aeval (t : ℂ) p / Polynomial.aeval (t : ℂ) q,
+      ratFunc_mem_ratFuncSubfield t p q⟩ : ratFuncSubfield t) = ratFuncEquiv t ht f :=
+    (ratFuncEquiv_div t ht p q).symm
+  have hsub0 : ratFuncEquiv t ht f ≠ 0 :=
+    (map_ne_zero_iff _ (ratFuncEquiv t ht).injective).mpr hf
+  have himg0 : algebraMap (ratFuncSubfield t) (algSubfield t)
+      ⟨Polynomial.aeval (t : ℂ) p / Polynomial.aeval (t : ℂ) q,
+        ratFunc_mem_ratFuncSubfield t p q⟩ ≠ 0 := by
+    rw [hsub]
+    exact (map_ne_zero_iff (algebraMap (ratFuncSubfield t) (algSubfield t))
+      (RingHom.injective (algebraMap (ratFuncSubfield t) (algSubfield t)))).mpr hsub0
+  have hcongr : ∀ {u v : algSubfield t} (hu : u ≠ 0) (hv : v ≠ 0),
+      u = v → valAdd t ht u hu = valAdd t ht v hv := by
+    rintro u v hu hv rfl
+    rfl
+  rw [degMap, dite_eq_right himg0,
+    hcongr himg0
+      ((map_ne_zero_iff _ (algebraMap (ratFuncSubfield t) (algSubfield t)).injective).mpr hsub0)
+      (congrArg (algebraMap (ratFuncSubfield t) (algSubfield t)) hsub),
+    valAdd_ratFuncSubfield t ht hsub0, AlgEquiv.symm_apply_apply, map_zsmul, valRatHom_gamma,
+    zsmul_eq_mul, mul_one, RatFunc.intDegree_div hp' hq', RatFunc.intDegree_polynomial,
+    RatFunc.intDegree_polynomial]
+  norm_cast
+
+/-- **Proposition 4.7 (4)**: Degree of any rational function `p(t) / q(t)` with `q ≠ 0`. -/
+theorem degMap_ratFunc (t : ℝ) (ht : Transcendental ℚ t) (p q : Polynomial ℚ) (hq : q ≠ 0) :
+    degMap t ht (algebraMap (ratFuncSubfield t) (algSubfield t)
+      ⟨Polynomial.aeval (t : ℂ) p / Polynomial.aeval (t : ℂ) q,
+        ratFunc_mem_ratFuncSubfield t p q⟩) =
+      if p = 0 then ⊥ else (((p.natDegree : ℚ) - (q.natDegree : ℚ) : ℚ) : WithBot ℚ) := by
+  by_cases hp : p = 0
+  · subst hp
+    have h0 : (⟨Polynomial.aeval (t : ℂ) 0 / Polynomial.aeval (t : ℂ) q,
+        ratFunc_mem_ratFuncSubfield t 0 q⟩ : ratFuncSubfield t) = 0 := by
+      ext
+      simp
+    rw [ite_eq_left rfl, h0, map_zero, degMap_zero]
+  · rw [ite_eq_right hp]
+    exact degMap_ratFunc_of_ne_zero t ht hp hq
+
+/-- Characterization of `valSubring t ht` as `{x | degMap t ht x ≤ 0}`. -/
+theorem mem_valSubring_iff_degMap_le_zero (t : ℝ) (ht : Transcendental ℚ t) (x : algSubfield t) :
+    x ∈ valSubring t ht ↔ degMap t ht x ≤ (0 : ℚ) := by
+  by_cases hx : x = 0
+  · subst hx
+    simp [zero_mem]
+  · rw [← valAdd_le_zero t ht hx, ← valRatHom_le_iff t ht, map_zero, degMap, dite_eq_right hx,
+      WithBot.coe_le_coe]
+
+/-- Characterization of the maximal ideal of `valSubring t ht` as `{x | degMap t ht x < 0}`. -/
+theorem mem_maximalIdeal_iff_degMap_lt_zero (t : ℝ) (ht : Transcendental ℚ t)
+    (x : valSubring t ht) :
+    x ∈ IsLocalRing.maximalIdeal (valSubring t ht) ↔ degMap t ht x.1 < (0 : ℚ) := by
+  rw [← ValuationSubring.coe_mem_nonunits_iff]
+  by_cases hx : x.1 = 0
+  · simp [hx]
+  · rw [← valAdd_lt_zero t ht hx, ← valRatHom_lt_iff t ht, map_zero, degMap, dite_eq_right hx,
+      WithBot.coe_lt_coe]
+
+end RationalDegree
+
+section FiltrationAndResidue
+
+/-- The residue field `k = O / m` of `valSubring t ht`. -/
+abbrev resField (t : ℝ) (ht : Transcendental ℚ t) :=
+  IsLocalRing.ResidueField (valSubring t ht)
+
+theorem ratCast_mem_valSubring (t : ℝ) (ht : Transcendental ℚ t) (q : ℚ) :
+    (q : algSubfield t) ∈ valSubring t ht := by
+  rw [mem_valSubring_iff_degMap_le_zero]
+  by_cases hq : q = 0
+  · subst hq
+    simp
+  · rw [degMap_ratCast t ht q hq]
+
+/-- Embedding of `ℚ` into `valSubring t ht`. -/
+noncomputable def ratToValSubring (t : ℝ) (ht : Transcendental ℚ t) :
+    ℚ →+* valSubring t ht where
+  toFun q := ⟨(q : algSubfield t), ratCast_mem_valSubring t ht q⟩
+  map_one' := Subtype.ext Rat.cast_one
+  map_mul' a b := Subtype.ext (Rat.cast_mul a b)
+  map_zero' := Subtype.ext Rat.cast_zero
+  map_add' a b := Subtype.ext (Rat.cast_add a b)
+
+/-- Characteristic-zero instance on the residue field `resField t ht`. -/
+instance instCharZeroResField (t : ℝ) (ht : Transcendental ℚ t) : CharZero (resField t ht) := by
+  refine ⟨fun a b hab ↦ ?_⟩
+  rcases lt_trichotomy a b with hlt | rfl | hgt
+  · have hne : b - a ≠ 0 := Nat.sub_ne_zero_of_lt hlt
+    have hres : IsLocalRing.residue (valSubring t ht) (ratToValSubring t ht (b - a : ℕ)) = 0 := by
+      rw [map_natCast (ratToValSubring t ht), map_natCast (IsLocalRing.residue (valSubring t ht)),
+        Nat.cast_sub hlt.le, hab, sub_self]
+    rw [IsLocalRing.residue_eq_zero_iff, mem_maximalIdeal_iff_degMap_lt_zero] at hres
+    change degMap t ht (((b - a : ℕ) : ℚ) : algSubfield t) < (0 : ℚ) at hres
+    rw [degMap_ratCast t ht _ (Nat.cast_ne_zero.mpr hne)] at hres
+    exact absurd hres (lt_irrefl _)
+  · rfl
+  · have hne : a - b ≠ 0 := Nat.sub_ne_zero_of_lt hgt
+    have hres : IsLocalRing.residue (valSubring t ht) (ratToValSubring t ht (a - b : ℕ)) = 0 := by
+      rw [map_natCast (ratToValSubring t ht), map_natCast (IsLocalRing.residue (valSubring t ht)),
+        Nat.cast_sub hgt.le, hab, sub_self]
+    rw [IsLocalRing.residue_eq_zero_iff, mem_maximalIdeal_iff_degMap_lt_zero] at hres
+    change degMap t ht (((a - b : ℕ) : ℚ) : algSubfield t) < (0 : ℚ) at hres
+    rw [degMap_ratCast t ht _ (Nat.cast_ne_zero.mpr hne)] at hres
+    exact absurd hres (lt_irrefl _)
+
+/-- The canonical homomorphism `ℚ →+* resField t ht` is injective. -/
+theorem algebraMap_rat_resField_injective (t : ℝ) (ht : Transcendental ℚ t) :
+    Function.Injective (algebraMap ℚ (resField t ht)) :=
+  RingHom.injective (algebraMap ℚ (resField t ht))
+
+private theorem algebraMap_rat_resField_eq (t : ℝ) (ht : Transcendental ℚ t) (q : ℚ) :
+    algebraMap ℚ (resField t ht) q =
+      IsLocalRing.residue (valSubring t ht) (ratToValSubring t ht q) :=
+  RingHom.congr_fun
+    (Subsingleton.elim (algebraMap ℚ (resField t ht))
+      ((IsLocalRing.residue (valSubring t ht)).comp (ratToValSubring t ht))) q
+
+private theorem degMap_tAlg_pow (t : ℝ) (ht : Transcendental ℚ t) (n : ℕ) :
+    degMap t ht (tAlg t ^ n) = ((n : ℚ) : WithBot ℚ) := by
+  rw [degMap_pow, degMap_tAlg, ← WithBot.coe_nsmul, nsmul_eq_mul, mul_one]
+
+/-- The filtration subspace `K_n = {x ∈ K | degMap t ht x ≤ n}` as a `ℚ`-submodule of
+`algSubfield t`. -/
+noncomputable def degSubspace (t : ℝ) (ht : Transcendental ℚ t) (n : ℕ) :
+    Submodule ℚ (algSubfield t) where
+  carrier := {x | degMap t ht x ≤ (n : ℚ)}
+  zero_mem' := by simp
+  add_mem' hx hy := (degMap_add_le t ht _ _).trans (max_le hx hy)
+  smul_mem' q x hx := by
+    change degMap t ht (q • x) ≤ (n : ℚ)
+    have hq_cast : algebraMap ℚ (algSubfield t) q = (q : algSubfield t) := by simp
+    rw [Algebra.smul_def, hq_cast]
+    by_cases hq : q = 0
+    · subst hq
+      simp
+    · rw [degMap_mul, degMap_ratCast t ht q hq, WithBot.coe_zero, zero_add]
+      exact hx
+
+@[simp]
+theorem mem_degSubspace_iff (t : ℝ) (ht : Transcendental ℚ t) (n : ℕ) (x : algSubfield t) :
+    x ∈ degSubspace t ht n ↔ degMap t ht x ≤ (n : ℚ) :=
+  Iff.rfl
+
+/-- For `x ∈ degSubspace t ht n`, the quotient `x / tAlg t ^ n` lies in `valSubring t ht`. -/
+theorem div_tAlg_pow_mem_valSubring (t : ℝ) (ht : Transcendental ℚ t) {n : ℕ}
+    {x : algSubfield t} (hx : x ∈ degSubspace t ht n) :
+    x / tAlg t ^ n ∈ valSubring t ht := by
+  rw [mem_valSubring_iff_degMap_le_zero]
+  have htn : tAlg t ^ n ≠ 0 := pow_ne_zero n (tAlg_ne_zero t ht)
+  have hsum := degMap_div_add t ht x htn
+  rw [degMap_tAlg_pow] at hsum
+  have hle : degMap t ht (x / tAlg t ^ n) + ((n : ℚ) : WithBot ℚ) ≤
+      ((0 : ℚ) : WithBot ℚ) + ((n : ℚ) : WithBot ℚ) := by
+    rw [← WithBot.coe_add, zero_add, hsum]
+    exact (mem_degSubspace_iff t ht n x).mp hx
+  exact (WithBot.add_le_add_iff_right WithBot.coe_ne_bot).mp hle
+
+/-- **Lemma 4.8**: The `ℚ`-linear residue functional `ℓ_n : K_n → resField t ht` defined by
+`ℓ_n(x) = res(x / t^n)`. -/
+noncomputable def resLinearMap (t : ℝ) (ht : Transcendental ℚ t) (n : ℕ) :
+    degSubspace t ht n →ₗ[ℚ] resField t ht where
+  toFun x := IsLocalRing.residue (valSubring t ht)
+    ⟨x.1 / tAlg t ^ n, div_tAlg_pow_mem_valSubring t ht x.2⟩
+  map_add' x y := by
+    have hsub : (⟨(x + y).1 / tAlg t ^ n,
+        div_tAlg_pow_mem_valSubring t ht (x + y).2⟩ : valSubring t ht) =
+        ⟨x.1 / tAlg t ^ n, div_tAlg_pow_mem_valSubring t ht x.2⟩ +
+        ⟨y.1 / tAlg t ^ n, div_tAlg_pow_mem_valSubring t ht y.2⟩ := by
+      ext
+      simp [add_div]
+    change IsLocalRing.residue (valSubring t ht) ⟨(x + y).1 / tAlg t ^ n, _⟩ = _
+    rw [hsub, map_add]
+  map_smul' q x := by
+    have hsub : (⟨(q • x).1 / tAlg t ^ n,
+        div_tAlg_pow_mem_valSubring t ht (q • x).2⟩ : valSubring t ht) =
+        ratToValSubring t ht q *
+        ⟨x.1 / tAlg t ^ n, div_tAlg_pow_mem_valSubring t ht x.2⟩ := by
+      ext
+      simp [ratToValSubring, Algebra.smul_def, mul_div_assoc]
+    change IsLocalRing.residue (valSubring t ht) ⟨(q • x).1 / tAlg t ^ n, _⟩ = _
+    rw [hsub, map_mul, ← algebraMap_rat_resField_eq, RingHom.id_apply, ← Algebra.smul_def]
+
+theorem resLinearMap_apply (t : ℝ) (ht : Transcendental ℚ t) (n : ℕ)
+    (x : degSubspace t ht n) :
+    resLinearMap t ht n x =
+      IsLocalRing.residue (valSubring t ht)
+        ⟨x.1 / tAlg t ^ n, div_tAlg_pow_mem_valSubring t ht x.2⟩ :=
+  rfl
+
+/-- **Lemma 4.8 (1)**: For `x ∈ K_n`, `ℓ_n(x) = 0` if and only if `degMap t ht x < n`. -/
+theorem resLinearMap_eq_zero_iff (t : ℝ) (ht : Transcendental ℚ t) {n : ℕ}
+    (x : degSubspace t ht n) :
+    resLinearMap t ht n x = 0 ↔ degMap t ht x.1 < (n : ℚ) := by
+  rw [resLinearMap_apply, IsLocalRing.residue_eq_zero_iff, mem_maximalIdeal_iff_degMap_lt_zero]
+  dsimp only
+  have htn : tAlg t ^ n ≠ 0 := pow_ne_zero n (tAlg_ne_zero t ht)
+  have hsum := degMap_div_add t ht x.1 htn
+  rw [degMap_tAlg_pow] at hsum
+  rw [← WithBot.add_lt_add_iff_right (WithBot.coe_ne_bot (a := (n : ℚ))),
+    ← WithBot.coe_add, zero_add, hsum]
+
+/-- `tAlg t ^ n` belongs to `degSubspace t ht n`. -/
+theorem tAlg_pow_mem_degSubspace (t : ℝ) (ht : Transcendental ℚ t) (n : ℕ) :
+    tAlg t ^ n ∈ degSubspace t ht n := by
+  rw [mem_degSubspace_iff, degMap_tAlg_pow]
+
+/-- **Lemma 4.8 (2)**: `ℓ_n(t^n) = 1`. -/
+theorem resLinearMap_tAlg_pow (t : ℝ) (ht : Transcendental ℚ t) (n : ℕ) :
+    resLinearMap t ht n ⟨tAlg t ^ n, tAlg_pow_mem_degSubspace t ht n⟩ = 1 := by
+  have h1 : (⟨(tAlg t ^ n) / (tAlg t ^ n),
+      div_tAlg_pow_mem_valSubring t ht (tAlg_pow_mem_degSubspace t ht n)⟩ :
+      valSubring t ht) = 1 :=
+    Subtype.ext (div_self (pow_ne_zero n (tAlg_ne_zero t ht)))
+  rw [resLinearMap_apply, h1, map_one]
+
+/-- Products of elements in `K_r` and `K_s` lie in `K_{r + s}`. -/
+theorem mul_mem_degSubspace (t : ℝ) (ht : Transcendental ℚ t) {r s : ℕ}
+    {x y : algSubfield t} (hx : x ∈ degSubspace t ht r) (hy : y ∈ degSubspace t ht s) :
+    x * y ∈ degSubspace t ht (r + s) := by
+  rw [mem_degSubspace_iff] at hx hy ⊢
+  rw [degMap_mul]
+  exact (add_le_add hx hy).trans_eq (by norm_cast)
+
+/-- **Lemma 4.8 (3)**: Multiplicativity `ℓ_{r + s}(xy) = ℓ_r(x) ℓ_s(y)` for `x ∈ K_r`, `y ∈ K_s`. -/
+theorem resLinearMap_mul (t : ℝ) (ht : Transcendental ℚ t) {r s : ℕ}
+    (x : degSubspace t ht r) (y : degSubspace t ht s) :
+    resLinearMap t ht (r + s) ⟨x.1 * y.1, mul_mem_degSubspace t ht x.2 y.2⟩ =
+      resLinearMap t ht r x * resLinearMap t ht s y := by
+  have hmul : (⟨(x.1 * y.1) / tAlg t ^ (r + s),
+      div_tAlg_pow_mem_valSubring t ht (mul_mem_degSubspace t ht x.2 y.2)⟩ :
+      valSubring t ht) =
+      ⟨x.1 / tAlg t ^ r, div_tAlg_pow_mem_valSubring t ht x.2⟩ *
+      ⟨y.1 / tAlg t ^ s, div_tAlg_pow_mem_valSubring t ht y.2⟩ := by
+    ext
+    simp [pow_add, div_mul_div_comm]
+  rw [resLinearMap_apply, hmul, map_mul, resLinearMap_apply, resLinearMap_apply]
+
+end FiltrationAndResidue
+
+end Papers.arxiv_2610_37155

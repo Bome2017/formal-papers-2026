@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.02052"
+  description: "Lean 4 formalization of \"A series of real networks invariants\" (arXiv:2601.02052v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A series of real networks invariants"
+    authors:
+      - "Mikhail Tuzhilin"
+    id: "https://arxiv.org/abs/2601.02052"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.02052"
+    source_category: "arxiv"
+    arxiv: "2601.02052"
+    arxiv_version: "v2"
+    submitted_date: "2026-05-07"
+    updated_date: "2026-05-08"
+    venue: "arXiv cs.SI (2026)"
+    note: "source_tarball_sha256=f9774bd93cbc634e5e1762c086d395cc391f6a16b70b5529a99970f7786a7b97"
+
+classification:
+  arxiv:
+    - "cs.SI"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Full formalization of Sections 1-2 of arXiv:2601.02052v2: discrete chain-complex and Laplace-Beltrami foundations, j-neighborhood centralities (Definition 1 and isolated-vertex convention), layer-adapted orientations and worked examples j = 0, 1 (Figures 1-2), Theorems 1-3 (cut-ratio identity, Cheeger isoperimetric lower bound, maximal Laplacian eigenvalue upper bound), and the Section 2.2 sequential matrix algorithm (exact 3-term update, necessary-and-sufficient xor characterizations, bipartite sufficiency, and counterexamples on K_3 and K_2)."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2601_02052.neighborhoodCentrality_eq_card_outEdgeFinset_div"
+      file: "Papers/arxiv_2601_02052/MainTheorems.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_02052.edgeIsoperimetric_le_neighborhoodCentrality"
+      file: "Papers/arxiv_2601_02052/MainTheorems.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_02052.IsIsolated.edgeIsoperimetric_le_neighborhoodCentrality"
+      file: "Papers/arxiv_2601_02052/MainTheorems.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_02052.neighborhoodCentrality_le_maxLapEigenvalue"
+      file: "Papers/arxiv_2601_02052/MainTheorems.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_02052.neighborhoodCentrality_le_ascLapEigenvalue_last"
+      file: "Papers/arxiv_2601_02052/MainTheorems.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_02052.neighborhoodCharMatrix_succ_succ"
+      file: "Papers/arxiv_2601_02052/MatrixAlgorithm.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_02052.boolXor_adjMatrix_mul_eq_neighborhoodCharMatrix_iff"
+      file: "Papers/arxiv_2601_02052/MatrixAlgorithm.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "In Section 2.2 Step 2 (main.tex, line 166), the paper's sequential matrix update chi^j = xor(A * chi^{j-1}, chi^{j-2}) omits the condition chi^{j-1}_{i,k} = 0 and fails when N^{j-1}(i) has an internal edge (e.g. K_3 at j = 2) or when N^{j-1}(i) = empty while N^{j-2}(i) != empty (e.g. K_2 at j = 3). We formalize the exact 3-term recurrence, necessary-and-sufficient column-wise and full-matrix xor conditions, bipartite layer independence, and explicit K_3 and K_2 counterexamples (see README.md#formalization-notes)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

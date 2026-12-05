@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.21122"
+  description: "Lean 4 formalization of \"LABS: Extending the scope of binary segmentation via a look-ahead device\" (arXiv:2608.21122)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "LABS: Extending the scope of binary segmentation via a look-ahead device"
+    authors:
+      - "Piotr Fryzlewicz"
+    id: "https://arxiv.org/abs/2608.21122"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.21122"
+    source_category: "arxiv"
+    arxiv: "2608.21122"
+    arxiv_version: "v1"
+    submitted_date: "2026-08-21"
+    updated_date: "2026-08-24"
+    venue: "arXiv stat.ME (2026)"
+
+classification:
+  arxiv:
+    - "stat.ME"
+    - "math.ST"
+    - "stat.CO"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

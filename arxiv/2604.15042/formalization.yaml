@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.15042"
+  description: "Lean 4 formalization of \"On the number of prime factors of consecutive integers\" (arXiv:2604.15042)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the number of prime factors of consecutive integers"
+    authors:
+      - "Cheuk Fung (Joshua) Lau"
+    id: "https://arxiv.org/abs/2604.15042"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.15042"
+    source_category: "arxiv"
+    arxiv: "2604.15042"
+    arxiv_version: "v3"
+    updated_date: "2026-10-14"
+    doi: "10.1112/jlms.70761"
+    note: "source_tarball_sha256=dace951adcba42671995ebf5a64d608931747b081a531579aa707422de576526"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

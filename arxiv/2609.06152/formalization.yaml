@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.06152"
+  description: "Lean 4 formalization of \"The Levin Method for the Summation of One-dimensional and Multidimensional Infinite Series\" (arXiv:2609.06152)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Levin Method for the Summation of One-dimensional and Multidimensional Infinite Series"
+    authors:
+      - "David Levin"
+    id: "https://arxiv.org/abs/2609.06152"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.06152"
+    source_category: "arxiv"
+    arxiv: "2609.06152"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-02"
+    updated_date: "2026-10-05"
+    note: "source_tarball_sha256=7a486f53903e00f5cfbcb3ed004da0f58b7566497d6385d7a353d02a960f5eb7"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

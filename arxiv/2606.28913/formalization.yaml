@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.28913"
+  description: "Lean 4 formalization of \"Distributed recursive binary identification under tampering and non-persistent excitation\" (arXiv:2606.28913)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Distributed recursive binary identification under tampering and non-persistent excitation"
+    authors:
+      - "Jian Guo"
+      - "Ji-Feng Zhang"
+    id: "https://arxiv.org/abs/2606.28913"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.28913"
+    source_category: "arxiv"
+    arxiv: "2606.28913"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-01"
+    updated_date: "2026-08-04"
+    note: "source_tarball_sha256=fd2ad51d951045d6b2834636af502a9ce6838437c7931d930972c756414287b8"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

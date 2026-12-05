@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.30276"
+  description: "Lean 4 formalization of \"Action on the Sphere: An Interfering Mean-Field Propagator for the Bose-Hubbard Dimer\" (arXiv:2606.30276)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Action on the Sphere: An Interfering Mean-Field Propagator for the Bose-Hubbard Dimer"
+    authors:
+      - "Elana F Todd-Miller"
+      - "Eva-Maria Graefe"
+    id: "https://arxiv.org/abs/2606.30276"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.30276"
+    source_category: "arxiv"
+    arxiv: "2606.30276"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-01"
+    updated_date: "2026-10-02"
+    doi: "10.1088/1751-8121/aea277"
+    venue: "J. Phys. A 59 (2026) 395302"
+    note: "source_tarball_sha256=e1f4205065aae3049ea6cb9cd3aa5e6ba85b9165778ac3717099ffc13d0c4411"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cond-mat.quant-gas"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

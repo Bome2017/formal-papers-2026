@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.09677"
+  description: "Lean 4 formalization of \"The finite basis problem for matrix semirings $\\mathbf{M}_n(S_7)$\" (arXiv:2607.09677)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The finite basis problem for matrix semirings $\\mathbf{M}_n(S_7)$"
+    authors:
+      - "Jun Jiao"
+      - "Miaomiao Ren"
+    id: "https://arxiv.org/abs/2607.09677"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.09677"
+    source_category: "arxiv"
+    arxiv: "2607.09677"
+    arxiv_version: "v2"
+    updated_date: "2026-08-18"
+    venue: "arXiv math.RA (2026)"
+    note: "source_tarball_sha256=c9477bb8b2a7fad891810938bcd1a2a11c2906af96bc8a859101f9e818f61f79"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

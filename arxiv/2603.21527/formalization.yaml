@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.21527"
+  description: "Lean 4 formalization of \"A linear-algebraic formulation of dimensional analysis with constraints\" (arXiv:2603.21527)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A linear-algebraic formulation of dimensional analysis with constraints"
+    authors:
+      - "Umpei Miyamoto"
+    id: "https://arxiv.org/abs/2603.21527"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.21527"
+    source_category: "arxiv"
+    arxiv: "2603.21527"
+    arxiv_version: "v2"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Section 3.1 (`arxiv_v2.tex:329`, Eq. 27) local rank-constancy domain clarification (`sqDiffScalePsi_*` in `Line260Counterexample.lean` and sharp ambient-neighborhood theorems in `ConstraintManifold.lean`); see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

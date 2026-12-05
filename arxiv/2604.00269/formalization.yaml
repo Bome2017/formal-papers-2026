@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.00269"
+  description: "Lean 4 formalization of \"Harmonic mappings, univalence criteria and a theorem of Lehtinen\" (arXiv:2604.00269)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Harmonic mappings, univalence criteria and a theorem of Lehtinen"
+    authors:
+      - "Iason Efraimidis"
+      - "Rodrigo Hernández"
+    id: "https://arxiv.org/abs/2604.00269"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.00269"
+    source_category: "arxiv"
+    arxiv: "2604.00269"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-21"
+    updated_date: "2026-07-22"
+    doi: "10.1007/s41478-026-01157-y"
+    note: "source_tarball_sha256=278b85fafa3cbc72d9a299b6799526a7b23fdd8524f6fa5a2890948ce8b5312b"
+
+classification:
+  arxiv:
+    - "math.CV"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

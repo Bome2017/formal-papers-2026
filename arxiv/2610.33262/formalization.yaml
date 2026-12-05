@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.33262"
+  description: "Lean 4 formalization of \"Not All Mislabels Are Equal: Efficient Task-Aware Auditing with Confidence Sequences\" (arXiv:2610.33262)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Not All Mislabels Are Equal: Efficient Task-Aware Auditing with Confidence Sequences"
+    authors:
+      - "Fangyuan Lin"
+      - "Noah Krever"
+      - "Jakub Černý"
+      - "Lily Xu"
+    id: "https://arxiv.org/abs/2610.33262"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.33262"
+    source_category: "arxiv"
+    arxiv: "2610.33262"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-17"
+    updated_date: "2026-11-18"
+    venue: "arXiv stat.ME (2026)"
+    note: "source_tarball_sha256=25cc3593a71f862f9418fa4fa1ecfcce78b61fe3b83c142f31c42a1930cb51c0"
+
+classification:
+  arxiv:
+    - "stat.ME"
+    - "cs.LG"
+    - "math.ST"
+    - "stat.AP"
+    - "stat.ML"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

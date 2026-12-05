@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Constructions of Secure Convertible Codes (arXiv:2610.34863)"
+  description: "Lean 4 formalization of Manasa Suresh B P, Vinayak Ramkumar, and Myna Vajha, \"Constructions of Secure Convertible Codes\" (arXiv:2610.34863v1), including entropy/rank secrecy characterizations, the general precoded convertible-code framework for both λ^I ≥ λ^F and λ^I < λ^F, the MRD-based construction (with reusable vector MRD duality in PaperLib), and the GRS-based parallel-block-reconstructible construction with counterexamples and sharp repairs for Lemma 4 and Theorem 2.\n"
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Constructions of Secure Convertible Codes"
+    authors:
+      - "Manasa Suresh B P"
+      - "Vinayak Ramkumar"
+      - "Myna Vajha"
+    id: "arxiv:2610.34863v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.34863"
+    source_category: "arxiv"
+    arxiv: "2610.34863"
+    arxiv_version: "v1"
+    note: "arXiv:2610.34863v1 (submitted 2026-10-26, updated 2026-10-27; cs.IT, math.IT). Copyright (c) 2026 Manasa Suresh B P, Vinayak Ramkumar, Myna Vajha (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, legal code https://creativecommons.org/licenses/by/4.0/legalcode). Provided without warranties; AI-generated Lean 4 adaptation with no implied author endorsement.\n"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all compiled definitions, lemmas, corollaries, examples, remarks, and theorems in ITW_full_version.tex (arXiv:2610.34863v1), including concrete counterexamples and sharp repairs for Lemma 4 and Theorem 2.\n"
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2610_34863.lem_secrecycondition"
+      file: "Papers/arxiv-2610.34863/Secrecy.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2610_34863.cor_nestedcode"
+      file: "Papers/arxiv-2610.34863/Secrecy.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2610_34863.lem_Gjointsecrecycondition"
+      file: "Papers/arxiv-2610.34863/Framework.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2610_34863.lem_Gjointsecrecycondition_general"
+      file: "Papers/arxiv-2610.34863/Framework.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2610_34863.thm_MRD"
+      file: "Papers/arxiv-2610.34863/MRDConstruction.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2610_34863.thm_MRD_secureConvertible_merge"
+      file: "Papers/arxiv-2610.34863/MRDConstruction.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2610_34863.lem_nestedpropertygrs"
+      file: "Papers/arxiv-2610.34863/GRSConstruction.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2610_34863.thm_GRSsecureconv"
+      file: "Papers/arxiv-2610.34863/GRSConstruction.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2610_34863.thm_GRSsecureconv_split"
+      file: "Papers/arxiv-2610.34863/GRSConstruction.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See ## Formalization Notes in Papers/arxiv-2610.34863/README.md for the nonzero evaluation-point and unpunctured GRS compatibility refinements in Lemma 4 and Theorem 2 (with concrete counterexamples in GRSWitnesses.lean).\n"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

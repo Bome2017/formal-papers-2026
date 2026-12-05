@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.20776"
+  description: "Lean 4 formalization of \"Path integral formulation of finite-dimensional quantum mechanics in discrete phase space\" (arXiv:2604.20776)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Path integral formulation of finite-dimensional quantum mechanics in discrete phase space"
+    authors:
+      - "Leonardo A. Pachon"
+      - "Andres D. Gomez"
+    id: "https://arxiv.org/abs/2604.20776"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.20776"
+    source_category: "arxiv"
+    arxiv: "2604.20776"
+    arxiv_version: "v2"
+    submitted_date: "2026-06-28"
+    updated_date: "2026-06-30"
+    note: "source_tarball_sha256=45b3ce63ec533e79de13a179db4c6823034c9d8408cb44fe9cec97b64d89a4b9"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "No substantive mathematical divergences. The odd-prime dimension assumption d is generalized to any odd d >= 1 (where 2 is invertible in Z/dZ) throughout Sections 3-5. Section 6.3 of v2 (non-stabilizer qutrit H = hbar chi (x^2 + p^2)) is a numerical O(1/N) convergence benchmark and is not formalized as a theorem. See README.md for details."
+
+review:
+  status: "agent-reviewed"

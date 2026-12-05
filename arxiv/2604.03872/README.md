@@ -1,0 +1,73 @@
+# Strategies in Sabotage Games: Temporal and Epistemic Perspectives
+
+Lean 4 formalization of *Strategies in Sabotage Games: Temporal and Epistemic Perspectives* by Nina Gierasimczuk and Katrine B. P. Thoft (`arXiv:2604.03872`).
+
+## Source & Attribution
+
+- **Title**: *Strategies in Sabotage Games: Temporal and Epistemic Perspectives*
+- **Author(s)**: Nina Gierasimczuk, Katrine B. P. Thoft
+- **Copyright**: Copyright © 2026 Nina Gierasimczuk, Katrine B. P. Thoft (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2604.03872 (`arXiv:2604.03872`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+The formalization covers every compiled definition, proposition, and example in `main.tex` (`arXiv:2604.03872`), including Sabotage Modal Logic (`SML`) characterizations of reachability and liveness sabotage games (Section 2), turn-based and concurrent sabotage game structures and their play-space and transition-relation properties (Section 3 / Appendix), strategic equivalences with `ATL*` (Appendix Propositions 3.13, 3.15, and 3.16), and perfect- and imperfect-information `ATEL` results (Section 4, Examples 4.1 and 4.2). All theorems are proved without `sorry` under standard Lean axioms, with four subtle source discrepancies documented alongside compiling counterexample witnesses and sharp repairs in [Formalization Notes](#formalization-notes).
+
+### Upstream Carriers Reused
+
+- `Mathlib.Combinatorics.Digraph.Basic` (`Digraph V`): underlying simple directed graphs `G = (V, E)`.
+- `Cslib.Foundations.Semantics.LTS.Basic` (`Cslib.LTS`, `Cslib.LTS.Deterministic`): deterministic labeled transition system interpretation (`GameStructure.toLTS` and `GameStructure.toLTS_deterministic`) of turn-based, concurrent, and generalized concurrent sabotage game structures.
+- `Mathlib.Data.Set.Card` (`Set.ncard`), `Mathlib.Data.ENat.Basic` (`ℕ∞`), and `Mathlib.Logic.Relation` (`Relation.TransGen`): edge cardinalities, finite/infinite play lengths, and common-knowledge transitive closure.
+
+### Module Structure
+
+- `Papers/arxiv_2604_03872.lean`: Root umbrella module re-exporting all submodules below.
+- `Papers/arxiv_2604_03872/Defs.lean`: Sabotage game states, turn-based plays, RSG/LSG matches and winning strategies, and SML syntax, semantics, and winning-strategy formulas (`ρ` and `γ_b`).
+- `Papers/arxiv_2604_03872/SMLCharacterization.lean`: Propositions 2.4 and 2.5 (Appendix Proposition 2.5) and the Definition 2.3(2) counterexample witness.
+- `Papers/arxiv_2604_03872/GameStructures.lean`: Sabotage game structures `S^{tb}`, `S^{con}`, `S^{gen}`, deterministic `Cslib.LTS` interpretation, Proposition 3.5 (with sharp `|E| ≥ 2` repair and `|E| = 1` counterexample for `S^{con}`), and Proposition 3.7.
+- `Papers/arxiv_2604_03872/ATLStar.lean`: Positional and uniform strategies, `ATL*`/`ATEL` syntax, standard (`⊨`) and imperfect-information (`⊨_imp`) semantics, concrete models `M^{Rtb}`, `M^{Rcon}`, `M^{Ltb}`, and the turn-based demon-winning theorem referenced in Section 4.
+- `Papers/arxiv_2604_03872/StrategicEquivalence.lean`: Propositions 3.13, 3.15, and 3.16 (with sharp `2(b - 1)` repair, shifted `2b` characterization, and `b = 1` literal counterexample).
+- `Papers/arxiv_2604_03872/Epistemic.lean`: Section 4 perfect-information group/common knowledge, local symmetric imperfect information (Example 4.1), asymmetric imperfect information (Example 4.2, repaired `G ¬g` statement and literal `F g` witness), and the unconditional non-degenerate joint non-vacuity witness `nonvacuity_sabotage_games`.
+
+## Correspondence to Source Paper
+
+All declarations live in `namespace Papers.arxiv_2604_03872`.
+
+| Source item (`main.tex`) | Lean declaration(s) | Status |
+| :--- | :--- | :--- |
+| Definition 2.1 (`def:states`, L137–142) | `GameState`, `initState`, `GameState.moveTo`, `GameState.deleteEdge` | Faithful |
+| Definition 2.2 (`def:play`, L146–205) | `TBPlay`, `TBPlay.singleton`, `TBPlay.snocRunner`, `TBPlay.snocDemon` | Faithful |
+| Definition 2.3 (`def:match`, L208–215) | `IsRSGMatch`, `IsLSGMatch`, `IsLiteralLSGMatch`, `RunnerStrategy`, `HasWinningStrategyRSG`, `HasWinningStrategyLSG`, `literal_lsg_discrepancy_at_two` | Repaired (see Note 2) |
+| Section 2 SML (`L230–266`) | `SMLFormula`, `SabotageModel`, `SMLFormula.Sat`, `gameStateModel`, `livenessStateModel`, `rho`, `gamma` | Faithful |
+| Proposition 2.4 (`prop:reachabilityWin`, L268–270) | `prop_reachabilityWin` | Faithful |
+| Proposition 2.5 (`prop:livenessWin`, L274–279; Appendix L423–440) | `prop_livenessWin` | Faithful |
+| Section 3 / Appendix structures (`S^{tb}`, `S^{con}`, `S^{gen}`) | `GameStructure`, `GameStructure.toLTS`, `GameStructure.toLTS_deterministic`, `tbStruct`, `conStruct`, `genStruct`, `StateSeq`, `GameStructure.Plays` | Reconstructed from Section 4 & Appendix (see Note 1) |
+| Proposition 3.5 (Appendix, L442–462) | `prop_3_5_part1`, `prop_3_5_part2`, `prop_3_5_part3_con_has_infinite`, `prop_3_5_part3_gen`, `prop_3_5_part3_con_infinite_of_two_edges`, `prop_3_5_part3_con_finite_counterexample` | Repaired for `S^{con}` at `|E| = 1` (see Note 3) |
+| Proposition 3.7 (Appendix, L464–481) | `prop_3_7_part1`, `prop_3_7_part2` | Faithful |
+| Section 3 / Appendix ATL* models & demon winning (L332) | `AgentStrategy`, `CoalitionStrategy`, `IsUniformStrategy`, `GameModel`, `EpistemicGameModel`, `StateFormula`, `PathFormula`, `EpistemicGameModel.SatState`, `EpistemicGameModel.ImpSatState`, `tbReachModel`, `conReachModel`, `tbLiveModel`, `prop_tb_demon_winning` | Faithful |
+| Proposition 3.13 (Appendix, L483–507) | `prop_3_13` | Faithful |
+| Proposition 3.15 (Appendix, L510–520) | `prop_3_15` | Faithful |
+| Proposition 3.16 (Appendix, L523–527) | `tb_lsg_iff_untilAt`, `prop_3_16_repaired`, `prop_3_16_shifted`, `prop_3_16_literal_counterexample` | Repaired index `2(b - 1)` (see Note 4) |
+| Section 4 perfect information (L332) | `tbPerfectInfoModel`, `sec4_perfect_info_demon_winning`, `sec4_perfect_info_demon_winning_common` | Faithful |
+| Example 4.1 (`ex:local_symmetric`, L341–354) | `localSymEquiv`, `tbLocalSymModel`, `example_4_1_local_symmetric` | Faithful |
+| Example 4.2 (`ex:asymmetric`, L360–376) | `asymEquiv`, `tbAsymModel`, `diamondGraph`, `example_4_2_asymmetric_repaired`, `example_4_2_literal_fg_counterexample` | Repaired `G ¬g` vs literal `F g` (see Note 5) |
+| Joint non-vacuity witness | `liveTwoGraph`, `nonvacuity_sabotage_games` | Unconditional finite-graph witness |
+
+## Formalization Notes
+
+All counterexample witnesses and repaired theorems referenced below are proved without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+1. **Section 3 body omitted in staged `arXiv:2604.03872` source (`main.tex:322–324`)**: In the staged TeX source of `arXiv:2604.03872`, Section 3 (`\section{Temporal perspective on sabotage games}\label{sec:temporal}`) contains only the section header, and Figures `fig:concurrentGraph` / `fig:turnBasedGraph` (`main.tex:542–557`) have empty bodies. Every formal definition needed for Section 3 (`S^{tb}`, `S^{con}`, `S^{gen}`, `Act`, `Act^{skip}`, `act`, `δ`, maximal `Plays`, labeling `L`, `M^{Rtb}`, `M^{Rcon}`, `M^{Ltb}`, and `ATL*` semantics) is uniquely determined by the explicit equations and proofs in Section 4 (`main.tex:325–376`) and the Appendix (`main.tex:442–538`), and has been formalized accordingly.
+
+2. **Definition 2.3(2) (`def:match`, `main.tex:213`) vs. Proposition 2.5 (`prop:livenessWin`, `main.tex:274–279`, Appendix `main.tex:423–440`)**: The introduction (`main.tex:123`) and the proof of Proposition 2.5 (`main.tex:428–440`) define runner's liveness objective as making at least `b` *runner moves* (`runnerMoves n = (n + 1) / 2 ≥ b`), whereas Definition 2.3(2) (`main.tex:213`) writes the winning condition literally as `n ≥ b` on the total transition index `n` (counting both runner and demon turns). On the three-vertex, two-edge loopless directed path `0 → 1 → 2` (`pathTwoGraph`) with `b = 2`, the theorem `Papers.arxiv_2604_03872.literal_lsg_discrepancy_at_two` proves that runner wins under the literal condition `n ≥ 2` (`HasWinningStrategyLiteralLSG pathTwoGraph 0 2`), whereas `M((E, 0)), 0 ⊭ γ₂` and runner does not win under the runner-move reading (`¬ HasWinningStrategyLSG pathTwoGraph 0 2`). Formalizing `IsLSGMatch` with `runnerMoves p.len ≥ b` restores Proposition 2.5 (`prop_livenessWin`) verbatim.
+
+3. **Proposition 3.5(3) for `S^{con}(G)` (`main.tex:444`, proof `main.tex:454–458`)**: Proposition 3.5(3) states that `Plays(S^{con}(G))` and `Plays(S^{gen}(G))` are infinite sets containing plays of infinite length for every nonempty finite graph `G = (V, E)`. For `S^{gen}(G)` this holds for all `|E| ≥ 1` (`prop_3_5_part3_gen`), and `Plays(S^{con}(G))` always contains an infinite play for all `|E| ≥ 1` (`prop_3_5_part3_con_has_infinite`). However, when `|E| = 1`, `Plays(S^{con}(G))` is finite because demon can never pick an edge distinct from runner's unique outgoing edge, so every maximal play stays at its starting state forever (or deadlocks immediately at length 1). On the two-vertex, one-edge graph `0 → 1` (`singleEdgeGraph`), `Papers.arxiv_2604_03872.prop_3_5_part3_con_finite_counterexample` proves that `(conStruct singleEdgeGraph).Plays.Finite`. The sharp repair `Papers.arxiv_2604_03872.prop_3_5_part3_con_infinite_of_two_edges` proves that `(conStruct G).Plays.Infinite` holds whenever `G` contains at least two distinct edges (`|E| ≥ 2`). (We also note that the proof text of Proposition 3.5(1) at `main.tex:446` writes the length upper bound as `2|E| - 1`, whereas a play can reach `2|E|` transitions / `2|E| + 1` states when all `|E|` edges are traversed and deleted; the proposition statement itself — that `Plays(S^{tb}(G))` is a finite set of finite-length plays — holds unconditionally and is proved in `prop_3_5_part1`.)
+
+4. **Proposition 3.16 bounded-until index (`main.tex:523–527`)**: Proposition 3.16 states that runner has a winning strategy in the turn-based liveness sabotage game `(G, v₀, b)` iff `M^{Rtb}, ((E, v₀), r) ⊨ ⟨⟨{r}⟩⟩ (⊤ U_{2b} (X ⊤))`. Under 0-indexed plays (`λ[0] = ((E, v₀), r)`), runner makes moves at even indices `0, 2, …, 2(b - 1)`, so reaching state `λ[2b + 1]` (required by `⊤ U_{2b} (X ⊤)`) corresponds to `b + 1` runner moves rather than `b`. On `singleEdgeGraph` (`0 → 1`) with `b = 1`, `Papers.arxiv_2604_03872.prop_3_16_literal_counterexample` proves that runner wins `LSG(singleEdgeGraph, 0, 1)` while `M^{Rtb}, ((E, 0), r) ⊭ ⟨⟨{r}⟩⟩ (⊤ U_2 (X ⊤))`. The sharp repair `Papers.arxiv_2604_03872.prop_3_16_repaired` proves the equivalence for `b ≥ 1` with index `2(b - 1)` (alongside `tb_lsg_iff_untilAt` in `M^{Ltb}`), and `Papers.arxiv_2604_03872.prop_3_16_shifted` proves that index `2b` characterizes `b + 1` runner moves.
+
+5. **Example 4.2 (`ex:asymmetric`, `main.tex:360–376`, formula at `main.tex:375`)**: The prose of Example 4.2 explains that demon cannot apply his winning strategy on the diamond graph `v₀ → u → g`, `v₀ → w → g` (`diamondGraph`) under asymmetric imperfect information because demon must block either `(u, g)` or `(w, g)` without knowing whether runner moved to `u` or `w`, so runner can still reach `g`. The formula at `main.tex:375`, however, prints `F g` (runner's goal) instead of `G ¬g` (demon's winning condition, as in `main.tex:332`). For the literal formula `F g`, `Papers.arxiv_2604_03872.example_4_2_literal_fg_counterexample` proves that demon *does* have a uniform strategy forcing `F g` (`E^{Rtb}, ((E, v₀), r) ⊨_imp ⟨⟨{d}⟩⟩ F g`, by uniformly deleting `(v₀, u)` while leaving both `(u, g)` and `(w, g)` intact). With demon's intended winning condition `G ¬g`, `Papers.arxiv_2604_03872.example_4_2_asymmetric_repaired` proves both `E^{Rtb}, ((E, v₀), r) ⊭_imp ⟨⟨{d}⟩⟩ G ¬g` and `E^{Rtb}, ((E, v₀), r) ⊨ K_d ⟨⟨{d}⟩⟩ G ¬g`.
+
+6. **Proposition 3.15 strategy construction (`main.tex:513–520`)**: The proposition statement of Proposition 3.15 (`prop_3_15`) holds unconditionally and is proved as stated. In the proof, because `str_d` is evaluated in `S^{con}` at the state *before* runner's move whereas demon moves in `S^{tb}` *after* runner's move, `prop_3_15` indexes the canonical shortest winning concurrent play `λ` by its strictly decreasing edge sets `E_k` (`|E_k| = |E| - k`), enabling demon's positional turn-based strategy to recover the exact concurrent state `(E_k, v_k)` from `E_k` alone.

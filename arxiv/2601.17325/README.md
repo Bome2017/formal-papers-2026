@@ -1,0 +1,59 @@
+# Bounds on Linear Turán Number for Trees (`arXiv:2601.17325v4`)
+
+Lean 4 formalization of *Bounds on Linear Turán Number for Trees* by Rajat Adak and Pragya Verma (`arXiv:2601.17325v4`).
+
+## Source & Attribution
+
+- **Title**: *Bounds on Linear Turán Number for Trees*
+- **Author(s)**: Rajat Adak, Pragya Verma
+- **Copyright**: Copyright © 2026 Rajat Adak, Pragya Verma (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2601.17325 (`arXiv:2601.17325v4`); arXiv math.CO (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2601.17325v4`. Mathematical statements and proofs have been translated and formalized in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Conditional Hypotheses
+
+- **Explicit conjecture/preprint hypotheses (not kernel axioms):** `TauCeti.UniformHypergraph.LinearPathFourConjecture` (and pointwise `TauCeti.UniformHypergraph.LinearPathFourConjectureAt`) in `PaperLib.Combinatorics.Hypergraph.LinearTuran`, passed as explicit `(hConj : LinearPathFourConjecture)` hypotheses in `Papers/arxiv_2601_17325/PathFour.lean`.
+
+## Formalization Notes
+
+- **Star regularity non-sufficiency example (Section 3, Proof of Proposition 1, `arXiv:2601.17325v4`)**:
+  In the proof of Proposition 1, after showing that $r \mid n(k - 1)$ and $(k - 1)(r - 1) \le n - 1$ are necessary conditions for the existence of a $(k - 1)$-regular linear $r$-uniform hypergraph on $n$ vertices (`dvd_mul_sub_one_of_forall_degree_eq` and `mul_le_card_sub_one_of_isLinear_of_forall_degree_eq`), the paper states that *"These conditions are not sufficient. For example, when $(n, k, r) = (10, 4, 3)$, both the above conditions are satisfied, yet no such hypergraph exists."*
+  - **Counterexample at $(n, k, r) = (10, 4, 3)$**: `Papers.arxiv_2601_17325.exists_isLinear_forall_degree_eq_ten_four_three` in `TreesAndStars.lean` constructs an explicit $3$-regular linear $3$-uniform hypergraph on `Fin 10` (the Desargues $(10_3)$-configuration) satisfying both $3 \mid 10(4 - 1)$ and $(4 - 1)(3 - 1) \le 10 - 1$, yielding `linearExtremalNumber_starHypergraph_four_three_ten` ($ex_3^{\mathrm{lin}}(10, S_4^3) = 10$).
+  - **Corrected witness**: The underlying statement that the two necessary conditions are not sufficient holds and is proved via the general blocking-set criterion `Papers.arxiv_2601_17325.not_exists_isLinear_forall_degree_eq_of_mul_lt` (showing no $(k - 1)$-regular linear $r$-uniform hypergraph exists on $n > 0$ vertices whenever $r \ge 2$, $k \ge 2$, and $n(k - 1) < r(1 + r(k - 2))$) together with the concrete witness $(n, k, r) = (8, 3, 4)$ in `Papers.arxiv_2601_17325.not_exists_isLinear_forall_degree_eq_eight_three_four`, where $4 \mid 8(3 - 1)$ and $(3 - 1)(4 - 1) \le 8 - 1$ hold while no $2$-regular linear $4$-uniform hypergraph exists on `Fin 8`, so $4 \cdot ex_4^{\mathrm{lin}}(8, S_3^4) < 8(3 - 1)$ (`Papers.arxiv_2601_17325.mul_linearExtremalNumber_starHypergraph_three_four_eight_lt`).
+
+## Mathematical Scope
+
+All definitions, intermediate claims, lemmas, propositions, and theorems in Sections 1–6 of `arXiv:2601.17325v4` (together with the corrected witness for the Section 3 star-regularity example noted above) are formalized inside `namespace Papers.arxiv_2601_17325` on shared carriers (`TauCeti.UniformHypergraph`, `Finset.IsBIBD`, `SimpleGraph`, `SimpleGraph.turanGraph`, `SimpleGraph.starGraph`, and `SimpleGraph.pathGraph`) and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
+
+- **Shared background module**: `PaperLib/Combinatorics/Hypergraph/LinearTuran.lean` develops reusable theory for linear `r`-uniform hypergraphs (`TauCeti.UniformHypergraph.IsLinear`), Steiner `2`-design hypergraphs (`TauCeti.UniformHypergraph.ofBIBD`), linear Turán numbers (`TauCeti.UniformHypergraph.linearTuranNumber`, `TauCeti.UniformHypergraph.linearExtremalNumber`), acyclicity and loose-hypertree indecomposability of graph expansions, and the open conjecture predicate `TauCeti.UniformHypergraph.LinearPathFourConjecture`.
+- **Open conjecture disclosure**: The concluding conjecture (Conjecture 1) proposing $ex_r^{\mathrm{lin}}(n, P_4^r) \le (r + 1)n / r$ and characterizing equality via disjoint unions of Steiner systems $S(2, r, r^2)$ is formalized as the `Prop` definition `TauCeti.UniformHypergraph.LinearPathFourConjecture` (and pointwise `TauCeti.UniformHypergraph.LinearPathFourConjectureAt`). General consequences in `Papers/arxiv_2601_17325/PathFour.lean` take `(hConj : LinearPathFourConjecture)` as an explicit hypothesis, while the special cases $n = 0$ (`linearPathFourConjectureAt_zero`) and $n = r^2$ (`linearPathFourConjectureAt_sq`), as well as the sufficiency direction for disjoint unions of $S(2, r, r^2)$, are proved under standard Lean axioms without assuming `LinearPathFourConjecture`.
+- **Literature survey context**: Prior bounds cited in prose as historical context in Section 1.2 and the Conclusion (Ruzsa–Szemerédi on $C_3^3$, Zhou–Yuan on $P_k^r$, Zhang–Wang on $P_3^r$, Fletcher on $E_4^3$, and Erdős–Gallai) are not theorems proved by the source paper and are outside the scope of the paper's proved results (whereas Theorem 1, Turán's theorem, is stated as a numbered theorem in Section 1 and formalized in `Defs.lean`).
+
+## Module Map
+
+| Module | Contents |
+| :--- | :--- |
+| `Papers/arxiv_2601_17325.lean` | Top-level umbrella re-exporting all modules of the formalization. |
+| `Papers/arxiv_2601_17325/Defs.lean` | Section 1 Turán's theorem (Theorem 1), star and path expansions $S_k^r$ (`starHypergraph`) and $P_k^r$ (`pathHypergraph`), exact value $ex_r^{\mathrm{lin}}(n, P_2^r) = \lfloor n / r \rfloor$, Steiner `2`-design edge and degree identities (Lemma 1), and the affine plane $S(2, 3, 9)$ (`hesseHypergraph`). |
+| `Papers/arxiv_2601_17325/BFourConfig.lean` | Section 1.2 and Figure 1 (left): the 5-vertex, 4-edge tree $B_4$ (`bFourGraph`), its `r`-uniform expansion $B_4^r$ (`bFourHypergraph`), linearity, loose-hypertree proof, and embedding characterization (`embeds_bFourHypergraph_iff`). |
+| `Papers/arxiv_2601_17325/CrownConfig.lean` | Section 1.2 and Figure 1 (right): the `r`-uniform crown $E_4^r$ (`crownHypergraph`), linearity, base-preserving (`exists_isEmbed_crownHypergraph_with_base_iff`) and general (`embeds_crownHypergraph_iff`) embedding characterizations, and crown embedding in $S(2, 3, 9)$. |
+| `Papers/arxiv_2601_17325/TreesAndStars.lean` | Sections 2 and 3: linear star Turán upper bound, `(k - 1)`-regularity equality criteria (Proposition 1), `(10, 4, 3)` Desargues counterexample and `(8, 3, 4)` non-sufficiency witness, $S_4^r$ bound, vertex count $(r - 1)k + 1$ of `k`-edge loose `r`-trees, general linear hypertree lower bound from $S(2, r, (r - 1)(k - 1) + 1)$ (Theorem 2), star sharpness, and Fano $S(2, 3, 7)$ witness. |
+| `Papers/arxiv_2601_17325/B4Bound.lean` | Section 4.1 and Section 4.2 (If-part): minimal-counterexample claims ($\delta(H) \ge 2$, connectivity, $\Delta(H) \ge r + 2$), upper bound $ex_r^{\mathrm{lin}}(n, B_4^r) \le (r + 1)n / r$, edge/degree counts of $S(2, r, r^2)$, direct proof of Playfair parallel uniqueness (Lemma 2), and $B_4^r$-freeness of $S(2, r, r^2)$. |
+| `Papers/arxiv_2601_17325/B4Extremal.lean` | Section 4.2 (Only-if part) and Theorem 3: `(r + 1)`-regularity claim, closed-star neighborhood $X$ of size $r^2$ and connectedness claim $V(H) = X$, characterization of extremal $B_4^r$-free linear `r`-graphs as disjoint unions of Steiner systems $S(2, r, r^2)$, Turán-number equality criteria, and $S(2, 3, 9)$ witness. |
+| `Papers/arxiv_2601_17325/CrownTransfer.lean` | Section 5: crown embedding degree criterion with base `e` (Lemma 3), edge degree sums $s(e)$, large vertices $L(H)$, capped weights $s^*(e)$ and $T^*(H)$, large-vertex neighbor bound (Lemma 4), capping difference bound (Lemma 5), constructive degree transfer sequence (Lemma 6), and quadratic variation lower bound (Lemma 7). |
+| `Papers/arxiv_2601_17325/CrownBound.lean` | Section 5 (Lemma 8 and Theorem 4): lower bound $T^*(H) \ge n(2r - 1)^2 + l(4r - 1) + (r - 2)(3r - 1)\lvert L(H)\rvert$, crown linear Turán bound $ex_r^{\mathrm{lin}}(n, E_4^r) \le (2r - 1)n / r$, and Fano $S(2, 3, 7)$ crown-free witness. |
+| `Papers/arxiv_2601_17325/PathFour.lean` | Section 6 (Theorem 5) and Conclusion (Conjecture 1): $P_4^r$-freeness of $S(2, r, r^2)$, lower bound $ex_r^{\mathrm{lin}}(n, P_4^r) \ge (r + 1)n / r$ when $r^2 \mid n$ and $S(2, r, r^2)$ exists, exact value $r(r + 1)$ at $n = r^2$, $S(2, 3, 9)$ witness, conditional corollaries of `LinearPathFourConjecture`, and proved special cases $n = 0$ and $n = r^2$. |
+
+## Main Theorem Correspondence
+
+- **Theorem 1**: `turan_extremalNumber_eq`, `turan_extremalNumber_le`, `turan_card_edgeFinset_le`, `turan_card_edgeFinset_eq_iff`, `turan_free_card_edgeFinset_eq_iff` (`Defs.lean`)
+- **Section 1.2 ($P_2^r$ exact linear Turán number)**: `linearExtremalNumber_pathHypergraph_two`, `linearExtremalNumber_pathHypergraph_two_eq_floor` (`Defs.lean`)
+- **Lemma 1**: `steiner_card_edges_eq`, `steiner_card_edges_real_eq`, `steiner_degree_eq`, `steiner_degree_real_eq` (`Defs.lean`)
+- **Proposition 1**: `linearExtremalNumber_starHypergraph_le`, `linearExtremalNumber_starHypergraph_real_le`, `mul_card_edges_eq_iff_forall_degree_eq_of_isLinear`, `card_edges_real_eq_iff_forall_degree_eq_of_isLinear`, `linearExtremalNumber_starHypergraph_eq_iff_exists_regular`, `linearExtremalNumber_starHypergraph_real_eq_iff_exists_regular`, `exists_isLinear_forall_degree_eq_ten_four_three`, `linearExtremalNumber_starHypergraph_four_three_ten`, `not_exists_isLinear_forall_degree_eq_of_mul_lt`, `not_exists_isLinear_forall_degree_eq_eight_three_four`, `mul_linearExtremalNumber_starHypergraph_three_four_eight_lt` (`TreesAndStars.lean`)
+- **Theorem 2**: `le_linearExtremalNumber_of_isLooseHypertree`, `le_linearExtremalNumber_real_of_isLooseHypertree`, `le_linearExtremalNumber_expansionHypergraph_of_isTree`, `linearExtremalNumber_starHypergraph_eq_of_isBIBD` (`TreesAndStars.lean`)
+- **Theorem 3**: `linearExtremalNumber_bFourHypergraph_le`, `linearExtremalNumber_bFourHypergraph_real_le` (`B4Bound.lean`), `isLinear_not_embeds_bFour_and_mul_card_edges_eq_iff`, `isLinear_not_embeds_bFour_and_card_edges_real_eq_iff`, `linearExtremalNumber_bFourHypergraph_eq_iff_dvd_of_exists_isBIBD`, `linearExtremalNumber_bFourHypergraph_eq_iff` (`B4Extremal.lean`)
+- **Lemma 2**: `steiner_sq_existsUnique_disjoint_edge` (`B4Bound.lean`)
+- **Theorem 4 and Section 5 Lemmas (Lemmas 3–8)**: `exists_isEmbed_crownHypergraph_with_base_of_degrees`, `degree_lt_add_one_of_mem_crownLargeVerts`, `sum_crownEdgeDegSum_sub_crownCappedEdgeSum_le`, `exists_degreeTransferSequence`, `crownTransferVertDelta_ge` (`CrownTransfer.lean`), `crownCappedTotal_ge`, `crownCappedTotal_ge_of_minimal_counterexample`, `mul_card_edges_le_of_not_embeds_crownHypergraph`, `linearExtremalNumber_crownHypergraph_le`, `linearExtremalNumber_crownHypergraph_real_le` (`CrownBound.lean`)
+- **Theorem 5 and Conjecture 1**: `le_linearExtremalNumber_pathHypergraph_four`, `le_linearExtremalNumber_pathHypergraph_four_real`, `linearExtremalNumber_pathHypergraph_four_sq_eq`, `linearExtremalNumber_pathHypergraph_four_le_of_conjecture`, `isLinear_not_embeds_pathFour_and_mul_card_edges_eq_iff_of_conjecture`, `linearPathFourConjectureAt_zero`, `linearPathFourConjectureAt_sq` (`PathFour.lean`)

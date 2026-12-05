@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.09498"
+  description: "Lean 4 formalization of \"Dobrushin Coefficients of Private Mechanisms Beyond Local Differential Privacy\" (arXiv:2601.09498)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Dobrushin Coefficients of Private Mechanisms Beyond Local Differential Privacy"
+    authors:
+      - "Leonhard Grosse"
+      - "Sara Saeidian"
+      - "Tobias J. Oechtering"
+      - "Mikael Skoglund"
+    id: "https://arxiv.org/abs/2601.09498"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.09498"
+    source_category: "arxiv"
+    arxiv: "2601.09498"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-02"
+    updated_date: "2026-10-16"
+    doi: "10.1109/ISIT62367.2026.11653807"
+    venue: "2026 IEEE International Symposium on Information Theory (ISIT)"
+    note: "source_tarball_sha256=c85c86834963d8f303b792a3c8acc9c536cd94ff390c77bb9875946cdd19dfaa"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.CR"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

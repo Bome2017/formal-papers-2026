@@ -1,0 +1,83 @@
+# MUBs from Bent Functions
+
+## Formalization Notes
+
+Source inspected: `MUBs_from_bent_functions,.tex` (`arXiv:2605.17594v1`).
+
+### 1. Normalization $0 \in \Sigma$ in Proposition  (Section 3, lines 703–723)
+
+- **Compiled source text**:
+  > Every spread set $\Sigma$ of symmetric $n \times n$ matrices over $\mathbb{Z}_2$ produces a mubent set $\{B_{\hat R}, 0 \mid R \in \Sigma \setminus \{0\}\}$ of quadratic functions $\mathbb{Z}_2^n \to \mathbb{Z}_4$ and a complete set of MUBs in $\mathbb{C}^{2^n}$.
+- **Note**: In the preprint's definition of a spread set (Section 2, lines 561–564), a spread set over $\mathbb{Z}_2$ is a set of $2^n$ matrices of size $n \times n$ whose pairwise differences are nonsingular; it need not contain $0$. Line 713 of the proof of Proposition  immediately translates $\Sigma$ by choosing $B_\bullet \in \Sigma$ and replacing $\Sigma$ with $\{B - B_\bullet \mid B \in \Sigma\}$ so that $0 \in \Sigma$, after which $\{B_{\hat R}, 0 \mid R \in \Sigma \setminus \{0\}\}$ refers implicitly to the translated set rather than the original $\Sigma$. Evaluated literally on an unshifted symmetric spread set $\Sigma$ with $0 \notin \Sigma$, the expression $\{B_{\hat R}, 0 \mid R \in \Sigma \setminus \{0\}\}$ fails both conditions:
+  1. $|\Sigma \setminus \{0\}| = 2^n$, so adjoining $0$ gives $2^n + 1$ distinct functions instead of $2^n$; and
+  2. any singular matrix $R \in \Sigma$ yields a non-bent function $B_{\hat R}$ (so $B_{\hat R} - 0$ is not bent).
+- **Lean counterexample ([`QuadraticSpreadSet.lean`](Papers/arxiv_2605_17594/QuadraticSpreadSet.lean))**:
+  For $n = 2$, let
+  \[
+    \Sigma_1:= \left\{
+      \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix},\;
+      \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix},\;
+      \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix},\;
+      \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}
+    \right\} \subseteq M_2(\mathbb{Z}_2),
+  \]
+  obtained by translating the canonical symmetric spread set $\{0, I_2, \begin{psmallmatrix} 1 & 1 \\ 1 & 0 \end{psmallmatrix}, \begin{psmallmatrix} 0 & 1 \\ 1 & 1 \end{psmallmatrix}\}$ by $\begin{psmallmatrix} 1 & 1 \\ 1 & 1 \end{psmallmatrix}$. Under standard Lean axioms, `not_isCharTwoMubentSet_unshifted_counterexample` proves that $\Sigma_1$ (`charTwoCounterexampleSpreadSet`) is a symmetric spread set of size $4$ over $\mathbb{Z}_2$ with $0 \notin \Sigma_1$, yet $\{B_{\hat R}, 0 \mid R \in \Sigma_1 \setminus \{0\}\}$ has cardinality $5 \ne 4$, contains the non-bent function $B_{\widehat{\left(\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}\right)}}$, and is not a mubent set.
+- **Amended formalization ([`QuadraticSpreadSet.lean`](Papers/arxiv_2605_17594/QuadraticSpreadSet.lean))**:
+  Both faithful formulations are proved under the standing assumption $1 \le n$:
+  - `isCharTwoMubentSet_mubentOfSpreadSetZMod2`: assuming additionally $0 \in \Sigma$, the literal set $\{B_{\hat R}, 0 \mid R \in \Sigma \setminus \{0\}\}$ is a mubent set and yields a complete set of MUBs in $\mathbb{C}^{2^n}$; and
+  - `isCharTwoMubentSet_mubentOfSpreadSetZMod2_translate` and `exists_mubentSet_of_isSymmSpreadSetZMod2`: for any symmetric spread set $\Sigma$ (without assuming $0 \in \Sigma$) and any $B_\bullet \in \Sigma$, the translated spread set $\Sigma' = \{R - B_\bullet \mid R \in \Sigma\}$ contains $0$ and yields the mubent set $\{B_{\hat R}, 0 \mid R \in \Sigma' \setminus \{0\}\}$ and a complete set of MUBs in $\mathbb{C}^{2^n}$ (instantiated on $\Sigma_1$ in `charTwoCounterexampleSpreadSet_shifted_mubent`).
+
+## Source & Attribution
+
+- **Title**: *MUBs from bent functions*
+- **Author(s)**: William M. Kantor
+- **Copyright**: Copyright © 2026 William M. Kantor (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2605.17594 (`arXiv:2605.17594v1` / `arXiv:2605.17594`); arXiv math.CO (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+This directory contains a Lean 4 formalization of William M. Kantor's preprint *MUBs from bent functions* (`arXiv:2605.17594v1`). All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero open-conjecture or preprint hypotheses.
+
+Using the Hilbert-space theory of orthonormal basis sets (`QuantumInformation.IsOrthonormalBasisSet`), mutually unbiased bases (`QuantumInformation.AreMutuallyUnbiased`), and complete sets of mutually unbiased bases (`QuantumInformation.IsCompleteMUBSet`) on `EuclideanSpace ℂ _` in `PaperLib.LinearAlgebra.QuantumInformation.MutuallyUnbiasedBases`, the formalization covers all definitions, lemmas, propositions, theorems, and examples of the preprint:
+
+1. **Odd characteristic core (`OddChar.lean`)** — Section 2 (lines 479–548) for $V = (\mathrm{Fin}\,n \to \mathbb{Z}/p\mathbb{Z})$ ($p$ prime, $n \ge 1$):
+   - $\mathbb{Z}/p\mathbb{Z}$-valued bent functions (`IsBentModP`) and mubent sets (`IsMubentSetModP`), and
+   - Theorem  (`main_bent`), constructing a complete set of $p^n + 1$ MUBs in $\mathbb{C}^{p^n}$ from any mubent set via primitive $p$-th roots of unity.
+
+2. **Odd-characteristic trace example & spread sets (`OddSpreadSet.lean`)** — Section 2 (Example  and lines 557–566):
+   - the finite-field trace-quadratic mubent family $\beth = \{x \mapsto \mathrm{Tr}(ax^2) \mid a \in \mathbb{F}_{p^n}\}$ (`odd_trace_example`) and its intrinsic formulation on `EuclideanSpace ℂ F` via `Module.Basis.traceDual` (`isCompleteMUBSet_traceMUBCollection`), and
+   - the exact equivalence (`isBentModP_oddQuadFun_iff`, `isMubentSetModP_image_oddQuadFun_iff`) between mubent sets of quadratic forms $v \mapsto \frac{1}{2} v M v^{\mathsf{T}}$ for symmetric matrices $M$ and symmetric spread sets over $\mathbb{Z}/p\mathbb{Z}$, instantiated unconditionally via symplectic semifield spread sets (`exists_spreadSet_mubent_and_complete_mub`).
+
+3. **Real MUB upper bound & modulo-$2$ obstruction (`RealMUBBound.lean`)** — Section 2 (lines 568–571):
+   - the real MUB cardinality bound $2 |\mathcal{B}| \le |\alpha| + 2$ (`real_mub_two_mul_ncard_le`) on `EuclideanSpace ℝ α` ($|\alpha| \ge 2$), and
+   - the specialization to $\alpha = (\mathrm{Fin}\,n \to \mathbb{Z}/2\mathbb{Z})$ with $\zeta = -1$, producing $|S| + 1 \le 2^{n-1} + 1$ real MUBs (`pairwise_areRealMutuallyUnbiased_realMUBCollection`), $|S| \le 2^{n-1}$ (`ncard_le_two_pow_pred_of_pairwise_isBentModP_two`), and nonexistence of modulo-$2$ mubent sets for $n \ge 1$ (`not_isMubentSetModP_two`).
+
+4. **Characteristic-$2$ core (`CharTwo.lean`)** — Section 3 (lines 589–656) for $V = (\mathrm{Fin}\,n \to \mathbb{Z}/2\mathbb{Z})$ ($n \ge 1$):
+   - $\mathbb{Z}/4\mathbb{Z}$-valued bent functions (`bentDiffCount`, `IsCharTwoBent`) and mubent sets (`IsCharTwoMubentSet`), and
+   - Theorem  (`char_2_bent`), constructing a complete set of $2^n + 1$ MUBs in $\mathbb{C}^{2^n}$.
+
+5. **Quadratic $\mathbb{Z}_4$-bent forms & symmetric spread sets (`QuadraticSpreadSet.lean`)** — Section 3 (lines 666–723):
+   - canonical $\{0, 1\}$-lifts from $\mathbb{Z}/2\mathbb{Z}$ to $\mathbb{Z}/4\mathbb{Z}$, polarization (`quadBentZ4_add`), and the quadratic bent lemma (`isCharTwoBent_quadBentZ4`) for symmetric matrices $M \in M_n(\mathbb{Z}_4)$ nonsingular modulo $2$, and
+   - Proposition  in both its normalized $0 \in \Sigma$ form (`isCharTwoMubentSet_mubentOfSpreadSetZMod2`) and its general translated form (`isCharTwoMubentSet_mubentOfSpreadSetZMod2_translate`, `exists_mubentSet_of_isSymmSpreadSetZMod2`), together with the explicit $n = 2$ unshifted counterexample (`not_isCharTwoMubentSet_unshifted_counterexample`) documented in `## Formalization Notes`.
+
+6. **Characteristic-$2$ finite-field trace spread sets (`TraceSpreadSet.lean`)** — Section 3 (Example , lines 726–737):
+   - existence of trace-orthonormal $\mathbb{Z}_2$-bases of $\mathbb{F}_{2^n}$ (`exists_traceOrthonormalBasis_charTwo`), equivalence between matrix symmetry and trace-form self-adjointness (`toMatrix_isSymm_iff_isSelfAdjoint_traceForm`), and the field multiplication spread set $\{c I \mid c \in \mathbb{F}_{2^n}\}$ (`even_trace_example`, `exists_even_trace_mubent_and_completeMUBSet`).
+
+## Module Structure
+
+- [`Papers/arxiv_2605_17594.lean`](Papers/arxiv_2605_17594/) — Root umbrella module re-exporting all six formalization submodules.
+- [`OddChar.lean`](Papers/arxiv_2605_17594/OddChar.lean) — Section 2 core bent/mubent definitions and Theorem .
+- [`OddSpreadSet.lean`](Papers/arxiv_2605_17594/OddSpreadSet.lean) — Section 2 Example  and symmetric spread-set equivalence.
+- [`RealMUBBound.lean`](Papers/arxiv_2605_17594/RealMUBBound.lean) — Section 2 real MUB bound $2 |\mathcal{B}| \le N + 2$ and modulo-$2$ mubent nonexistence.
+- [`CharTwo.lean`](Papers/arxiv_2605_17594/CharTwo.lean) — Section 3 $\mathbb{Z}_4$-bent/mubent definitions and Theorem .
+- [`QuadraticSpreadSet.lean`](Papers/arxiv_2605_17594/QuadraticSpreadSet.lean) — Section 3 $\mathbb{Z}_4$ quadratic bent lemma, Proposition , and $n = 2$ unshifted counterexample.
+- [`TraceSpreadSet.lean`](Papers/arxiv_2605_17594/TraceSpreadSet.lean) — Section 3 Example  (trace-orthonormal bases and $\mathbb{F}_{2^n}$ multiplication spread sets) and $n = 2$ witnesses.
+- `## Formalization Notes` — Statement note on Proposition  with compiling Lean counterexample and amended theorems.
+
+## Scope Notes
+
+- Positive vector-space dimension $n \ge 1$ (equivalently $N = p^n \ge 2$) is assumed throughout the MUB completeness statements so that pairwise mutually unbiased bases are distinct and $|V|/p$ is an integer.
+- Section 4 (*Remarks*, lines 739–760) consists of qualitative literature remarks comparing known quadratic vs. planar non-quadratic mubent sets and asymptotic counts of inequivalent complete MUB sets, and contains no standalone theorems or proofs to formalize.

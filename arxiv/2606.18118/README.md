@@ -1,0 +1,80 @@
+# Programming with Chebfun. Case Study: Richards Equation (`arXiv:2606.18118v3`)
+
+Lean 4 formalization of the mathematical models, operator linearizations, convergence theory, exact infiltration solutions, accuracy-order estimators, and saturated–unsaturated regularity analysis in Nicolae Suciu's *"Programming with Chebfun. Case study: Richards equation"* (`arXiv:2606.18118v3`).
+
+## Formalization Notes
+
+Source: Nicolae Suciu, *"Programming with Chebfun. Case study: Richards equation"*, `arXiv:2606.18118v3` (`ProgammingChebfun_v3.tex`).
+
+### 1. Global Convergence Conditions for the Scalar Explicit $L$-Scheme
+
+- **Source location**: `ProgammingChebfun_v3.tex`, Section 2, Equation (12), `arXiv:2606.18118v3`.
+- **Statement in source**: For $f \in C^1(\mathbb{R})$ with a unique root $x^*$ and $L > 0$ satisfying $L > \sup_{x \in \mathbb{R}} f'(x)$, the explicit $L$-scheme
+  $$x_{k+1} = x_k - \mathrm{sign}(f'(x_k)) \frac{f(x_k)}{L} = F_L(x_k)$$
+  is stated to satisfy $\left\lvert 1 - \mathrm{sign}(f'(x_k)) \frac{f'(x_k)}{L} \right\rvert < 1$ for all $x \in \mathbb{R}$ regardless of whether $f'(x_k)$ is positive or negative, and hence to converge globally and linearly to $x^*$.
+- **Note**: Two additional conditions on $f'$ are needed for this contraction bound and for global convergence on $\mathbb{R}$:
+  1. When $f'(x) < 0$, $\mathrm{sign}(f'(x)) f'(x) = \lvert f'(x)\rvert > 0$, whereas the one-sided condition $L > \sup_{x \in \mathbb{R}} f'(x)$ bounds $f'(x)$ from above rather than $\lvert f'(x)\rvert$. For $f(x) = -3x \in C^\infty(\mathbb{R})$ (which has the unique root $x^* = 0$ and $\sup_{x \in \mathbb{R}} f'(x) = -3$), choosing $L = 1 > 0 > -3$ gives $F_1(x) = -2x$, $\lvert F_1'(0)\rvert = 2 > 1$, and diverging iterates $x_k = (-2)^k$ from $x_0 = 1$.
+  2. Even when $L > \sup_{x \in \mathbb{R}} \lvert f'(x)\rvert$, a function $f \in C^1(\mathbb{R})$ with a unique root $x^*$ may have a critical point $f'(x_0) = 0$ away from $x^*$, where $\mathrm{sign}(f'(x_0)) = 0$ makes $x_0$ a fixed point of $F_L$. For $f(x) = \arctan((x - 1)^3) + \arctan(1) \in C^\infty(\mathbb{R})$, $x^* = 0$ is the unique real root and $0 \le f'(x) \le 3$ for all $x \in \mathbb{R}$, so $L = 4$ satisfies both $L > \sup f'$ and $L > \sup \lvert f'\rvert$; however, $f'(1) = 0$ yields $F_4(1) = 1$, so the sequence starting at $x_0 = 1$ remains constant at $1$ and does not converge to $x^* = 0$.
+- **Formalized counterexamples and amended theorem (`Papers/arxiv_2606_18118/Linearization.lean`)**:
+  - Counterexamples: `Papers.arxiv_2606_18118.negLinearCounterexample_diverges` and `Papers.arxiv_2606_18118.criticalPointCounterexample_spurious_fixedPoint`.
+  - Sharp amended theorem: `Papers.arxiv_2606_18118.scalarExplicitLIter_global_convergence` (and the compact-ball counterpart `Papers.arxiv_2606_18118.scalarExplicitLIter_converges_on_closedBall`), establishing global Q-linear convergence to $x^*$ with contraction factor $\max(\lvert 1 - m / L\rvert, \lvert 1 - M / L\rvert) < 1$ whenever $0 < m \le \lvert f'(x)\rvert \le M < 2L$ for all $x \in \mathbb{R}$.
+
+### 2. Time-Step Factor $1/\tau$ in the Modified Picard Equation
+
+- **Source location**: `ProgammingChebfun_v3.tex`, Section 3.2, Equation (19), `arXiv:2606.18118v3`.
+- **Statement in source**: Substituting the truncated Taylor expansion $\theta^{j,k+1} = \theta^{j,k} + \left.\frac{\mathrm{d}\theta}{\mathrm{d}\psi}\right\rvert^{j-1,k}(\psi^{j,k+1} - \psi^{j,k})$ into the backward-Euler Picard equation $\frac{\theta^{j,k+1} - \theta^{j-1}}{\tau} - \frac{\partial}{\partial z}\left[K^{j,k}\frac{\partial}{\partial z}(\psi^{j,k+1} - z)\right] = 0$ is written in Equation (19) as
+  $$\left.\frac{\mathrm{d}\theta}{\mathrm{d}\psi}\right\rvert^{j-1,k}(\psi^{j,k+1} - \psi^{j,k}) + \frac{\theta^{j,k} - \theta^{j-1}}{\tau} - \frac{\partial}{\partial z}\left[K^{j,k}\frac{\partial}{\partial z}(\psi^{j,k+1} - z)\right] = 0.$$
+- **Note**: Dividing $\theta^{j,k+1} - \theta^{j-1}$ by $\tau$ divides both terms of the Taylor increment by $\tau$, giving the factor $\frac{1}{\tau}\frac{\mathrm{d}\theta}{\mathrm{d}\psi}(\psi^{j,k+1} - \psi^{j,k})$ on the first term (with derivative evaluated at iterate $(j, k)$; cf. Celia et al., 1990). Equation (19) omits the $1/\tau$ factor on the first term, so for $\tau \notin \{0, 1\}$ and linear water content $\theta(\psi) = \psi$ (where the first-order Taylor expansion is exact), Equation (19) differs from the backward-Euler Picard equation whenever $\psi^{j,k+1}(z) \neq \psi^{j,k}(z)$. Both expressions vanish identically at any converged iterate $\psi^{j,k+1} = \psi^{j,k}$, and the subsequent steady-state implicit $L$-scheme in Equation (20) absorbs the stabilization constant into $L > 0$.
+- **Formalized comparison and repaired derivation (`Papers/arxiv_2606_18118/SteadyRichardsGardner.lean`)**:
+  - Exact Taylor substitution: `Papers.arxiv_2606_18118.celiaModPicardResidual` and `Papers.arxiv_2606_18118.celiaModPicardResidual_eq_taylor_sub`.
+  - Non-equivalence witness for $\tau \neq 1$ and shared fixed-point equivalence: `Papers.arxiv_2606_18118.paperModPicardResidual_ne_picard_of_tau_ne_one` and `Papers.arxiv_2606_18118.modPicardResidual_fixedPoint_eq`.
+
+### 3. Sign of the Negative-Part Argument in the Saturated–Unsaturated Splitting Operator
+
+- **Source location**: `ProgammingChebfun_v3.tex`, Section 4.4, lines 655–681, Equation (37), `arXiv:2606.18118v3`.
+- **Statement in source**: With non-negative parts $\psi^- = \max(0, -\psi)$ and $\psi^+ = \max(0, \psi)$, Equation (37) writes the splitting operator as
+  $$\Phi(u, u^+, u^-) = \frac{1 - \mathrm{sign}(u)}{2} \Phi^-(u^-) + \frac{1 + \mathrm{sign}(u)}{2} \Phi^+(u^+),$$
+  whereas the accompanying MATLAB code `[Accuracy/Failure.m]` implements `(1-sign(u))/2.*phi_m(-um)+(1+sign(u))/2.*phi_p(up)`.
+- **Note**: In the strictly unsaturated regime $u(x) < 0$, one has $u^-(x) = -u(x) > 0$, so passing $u^-$ rather than $-u^- = \min(0, u)$ into the unsaturated Gardner operator $\Phi^-(w) = w'' + c w' (w' + 1)$ reverses the sign of $w'$. On the smooth unsaturated profile $u(x) = -1 - x < 0$ for $x \in [0, 1]$, $\Phi^-(u)(x) = 0$, whereas Equation (37) evaluates $\Phi^-(u^-)(x) = \Phi^-(1 + x)(x) = 2c \neq 0$ whenever $c \neq 0$. Evaluating $\Phi^-$ at $-u^-$ and $\Phi^+$ at $u^+$, as in `[Accuracy/Failure.m]`, agrees with $\Phi^-(u)$ on open unsaturated regions $\{u < 0\}$ and with $\Phi^+(u)$ on open saturated regions $\{u > 0\}$.
+- **Formalized counterexample and repaired operator (`Papers/arxiv_2606_18118/CouplingAndSplitting.lean`)**:
+  - Counterexample to Equation (37) on $u(x) = -1 - x$: `Papers.arxiv_2606_18118.paperSplittingOp_counterexample_unsaturated`.
+  - Consistency of the `[Accuracy/Failure.m]` operator: `Papers.arxiv_2606_18118.repairedSplittingOp`, `Papers.arxiv_2606_18118.repairedSplittingOp_eq_on_unsaturated`, `Papers.arxiv_2606_18118.repairedSplittingOp_eq_on_saturated`, and `Papers.arxiv_2606_18118.repairedSplittingOp_gardner_consistency`.
+
+### Minor Typographical Notes
+
+Several routine typographical slips in `ProgammingChebfun_v3.tex` do not affect the mathematical arguments and are formalized directly under their standard meaning (with auxiliary comparison lemmas where informative): in Equation (1), $Q_1 = C^{-1} < 1$ relies on the standing condition $C > 1$; in Equation (7), the right boundary residual is printed at $x = a$ instead of $x = b$ (and `|u_k\|` for `\|u_k\|`) with tacit guard $\|u_k\| \neq 0$; in Section 2, $x^* = f(x^*)$ is printed for the Newton fixed-point relation $x^* = F(x^*)$; in Section 3.3, the `chebop` listing writes `u*diff(u,2)` for `diff(u,2)` in Equation (21); in Equations (25)–(26), $n u^{(n-1)}$ denotes the algebraic power $n u^{n-1}$ and `(1 + u^n(0)q` omits a closing parenthesis; in the captions of Figures 12–14, the references to Equations (21)–(23) refer to the Basha system in Equations (25)–(27); and in Algorithms 1 and 2, `-x.*y.*(1-y)-0.5` has opposite quadratic-term sign to Equation (28), with both remaining strictly negative on $[0, 1] \times [0, 0.1]$.
+
+## Source & Attribution
+
+- **Title**: *Programming with Chebfun. Case study: Richards equation*
+- **Author(s)**: Nicolae Suciu
+- **Copyright**: Copyright © 2026 Nicolae Suciu (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2606.18118v3 (`arXiv:2606.18118v3`); arXiv math.NA (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All declarations in `Papers.arxiv_2606_18118` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero additional megatheorem or conjecture hypotheses.
+
+Because the source preprint combines mathematical numerical analysis with empirical MATLAB and Chebfun experiments, the formalization scope separates analytical content from floating-point runtime experiments as follows:
+
+- **Formalized under standard Lean axioms**:
+  - **Section 1**: Chebyshev series representations and uniqueness on $[-1, 1]$ for Lipschitz continuous functions, algebraic Clenshaw–Curtis interpolation error bounds $\mathcal{O}(n^{-\nu})$ under bounded-variation smoothness and Hölder regularity, direct and inverse Bernstein-ellipse theorems yielding the exact `"if and only if"` characterization between geometric Clenshaw–Curtis accuracy $\mathcal{O}(C^{-n})$ ($C > 1$) and bounded holomorphic extension to open Bernstein ellipses $\mathcal{E}_\rho$ ($\rho > 1$) specialized to the Runge function $f(x) = (1 + 25x^2)^{-1}$, recasting of algebraic mesh errors $\mathcal{O}(h^\alpha)$ under geometric mesh refinement $h_n = h_0 r^{-n}$ into geometric decay $\mathcal{O}(C^{-n})$ ($C = r^\alpha > 1$), the classical $C$-order characterization for geometric sequences (Eq. (1)), nonlinear two-point BVP Fréchet–Newton linearization and stopping criteria (Eqs. (2)–(8)), and directional derivatives of the Birkisson–Driscoll BVP (Code 1).
+  - **Section 2**: Scalar Newton linearization (Eq. (9)), local linear ($p = 1$, Eq. (10)) and higher-order ($p \ge 2$, Eq. (11)) fixed-point convergence with exact asymptotic $C$-order constant $\lvert F^{(p)}(x^*)\rvert / p!$, the scalar explicit $L$-scheme (Eq. (12)) together with counterexamples for one-sided or vanishing-derivative hypotheses and the repaired global contraction theorem under $0 < m \le \lvert f'(x)\rvert \le M < 2L$, quadratic Newton convergence ($p = 2$, $Q_2 = 1$) and linear $L$-scheme convergence ($L = 5$) for $f(x) = x + x^2 + 10x^3$ (Eq. (13)), and supremum-norm Banach-algebra formulations on $C([a, b], \mathbb{R})$ of the explicit $L$-scheme, implicit $L$-scheme, and Newton–Fréchet iteration for $\Phi(u) = u + u^2 + 10u^3$ (Eq. (14), Code 2), including unconditional global Q-linear convergence of the implicit $L$-scheme for every $L > 0$, global quadratic convergence of Newton–Fréchet, and exact reduction on constant functions.
+  - **Section 3**: One-dimensional Richards' equation (Eq. (15)), pressure-head to pressure-potential flux transformation (Eq. (16)), Celia's backward-Euler modified Picard linearization (Eq. (19)), steady-state implicit $L$-scheme (Eqs. (20) and (24)) with List–Radu variational $L^2$ contraction, exponential Gardner (Eq. (17)) and rational Basha (Eq. (18)) hydraulic conductivity closures, exact equivalence of steady-state Richards infiltration with the Gardner (Eqs. (21)–(23)) and Basha (Eqs. (25)–(27)) nonlinear BVPs, explicit directional Fréchet derivatives and Taylor remainders, closed-form Kirchhoff–Gardner analytical solutions and $C^2$ uniqueness for all benchmark parameters $c \in \{0.5, 1, 1.5, 2\}$, piecewise-constant root water uptake flux balances for both Gardner and Basha closures, and Basha separation-of-variables quadrature existence and uniqueness on $[0, 2]$ for $n \ge 1$ and $0 < q < 1/2$ covering all four benchmark pairs $(n, q) \in \{(3, 0.01), (3, 0.1), (7, 0.1), (7, 0.01)\}$.
+  - **Section 4**: Transient 1D and 2D Richards operators, explicit non-steady $L$-scheme update and backward-Euler fixed-point consistency (Eq. (35)), unsaturated constitutive laws (Eq. (29)) and 1D/2D manufactured solutions (Eq. (28)) with closed-form PDE verification, two-sided residual-to-error bounds, scaled discrete $L^2$ norm $\sqrt{h}\,\lVert \cdot \rVert_{\ell^2}$ on `EuclideanSpace ℝ (Fin m)` and dyadic observed order of accuracy (Eq. (36)) with exact and asymptotic order recovery, positive/negative part decompositions and saturated–unsaturated splitting operators (Eq. (37) and `[Accuracy/Failure.m]`), non-differentiability of $u^+ = \max(0, u)$ at a transverse water-table sign change $u(x_0) = 0, u'(x_0) \neq 0$, and unboundedness of $\sup_{x \in [a, b]} \lvert p_n''(x)\rvert$ for every sequence of $C^2$ approximations $p_n \to u^+$.
+- **Outside analytical formalization scope**: MATLAB/`chebop`/`chebfun2`/`chebfun3` software internals, laptop wall-clock runtimes, empirical floating-point iteration counts, and tabulated finite-difference numerical outputs (Code 1, Code 2, Algorithms 1–2, Tables 1–3, and Figures 1–22).
+
+## Section-to-Module Mapping
+
+| Paper Section | Lean Module | Principal Formalized Content |
+|:--- |:--- |:--- |
+| Umbrella | `Papers/arxiv_2606_18118.lean` | Public re-export of all paper modules (`namespace Papers.arxiv_2606_18118`). |
+| Section 1 (approximation & $C$-order) | `Papers/arxiv_2606_18118/ApproximationAndOrder.lean` | Chebyshev series uniqueness & Lipschitz convergence, algebraic Clenshaw–Curtis rates, direct & inverse Bernstein-ellipse `"if and only if"` geometric accuracy characterization, Runge benchmark (Figures 1–2), mesh-refinement recasting, classical $C$-order trichotomy (Eq. (1)). |
+| Section 1 (nonlinear BVPs) | `Papers/arxiv_2606_18118/NonlinearBVP.lean` | Nonlinear two-point BVP formulation, Fréchet–Newton linearization, one-step affine exactness, stopping criteria (Eqs. (2)–(8)), Birkisson–Driscoll benchmark & Gateaux derivatives (Code 1). |
+| Section 2 | `Papers/arxiv_2606_18118/Linearization.lean` | Scalar Newton map (Eq. (9)), order-$1$ and order-$p$ fixed-point convergence (Eqs. (10)–(11)), scalar explicit $L$-scheme (Eq. (12)) counterexamples & global contraction, cubic benchmark (Eq. (13)), Banach-algebra explicit/implicit $L$-schemes and Newton–Fréchet iteration on $C([a, b], \mathbb{R})$ (Eq. (14), Code 2). |
+| Sections 3.1–3.3 | `Papers/arxiv_2606_18118/SteadyRichardsGardner.lean` | Steady-state Richards equation (Eqs. (15)–(16)), modified Picard & steady implicit $L$-scheme (Eqs. (19)–(20)) with variational contraction, Gardner closure (Eq. (17)) & nonlinear BVP (Eqs. (21)–(23)), Fréchet derivatives, implicit $L$-scheme (Eq. (24)), Kirchhoff–Gardner exact solution, $C^2$ uniqueness, and root water uptake. |
+| Section 3.4 | `Papers/arxiv_2606_18118/SteadyRichardsBasha.lean` | Basha rational closure (Eq. (18)), Basha nonlinear BVP (Eqs. (25)–(27)), integrated Darcy-flux balances with piecewise-constant `rootWaterUptake`, Fréchet derivatives, implicit $L$-scheme, first-integral ODE reduction, and exact quadrature solution & uniqueness for $n \ge 1, 0 < q < 1/2$ across all four benchmark parameter pairs. |
+| Section 4 | `Papers/arxiv_2606_18118/CouplingAndSplitting.lean` | Transient 1D/2D Richards operators, explicit non-steady $L$-scheme (Eq. (35)), unsaturated constitutive laws & manufactured solutions (Eqs. (28)–(29)), discrete $L^2$ norm & observed order of accuracy (Eq. (36)), saturated–unsaturated splitting (Eq. (37)), and interface non-differentiability / second-derivative blowup (Figures 21–22). |

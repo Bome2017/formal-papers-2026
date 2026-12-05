@@ -1,0 +1,63 @@
+# State-Dependent Metric Projection Neural Network for Variational Inequalities (`arXiv:2607.14519`)
+
+Lean 4 formalization of Mohammed Alshahrani, *State-Dependent Metric Projection Neural Network for Variational Inequalities* (`arXiv:2607.14519v1`, submitted 2026-07-16).
+
+## Formalization Notes
+
+1. **Section 4.3, Lemma 9 (Local nonexpansiveness of $T$, `main.tex`, lines 757–831)**:
+   - **Compiled claim**: Under Uniform Metric Boundedness (Assumption 1, $L > 1$), Lipschitz continuity of $F$ with constant $K > 0$ (Assumption 4), and Lipschitz continuity of $\mathbb{M}$ with constant $K_M > 0$ (Assumption 5), if $\bar{x} \in \mathcal{S}$ solves $\mathrm{VI}(F, \mathcal{S})$ and $\alpha > 0$ satisfies $\alpha(L K + K_M \|F(\bar{x})\|) < 1$ (Eq. (11)), then there exists a neighborhood $U$ of $\bar{x}$ such that
+     $$\|T(x) - T(y)\| \le \|x - y\| \qquad \forall x, y \in U$$
+     in the Euclidean norm, where $T(x) := P_{\mathcal{S}, \mathbb{M}(x)^{-1}}(x - \alpha \mathbb{M}(x) F(x))$.
+   - **Note**: This Euclidean local nonexpansiveness conclusion does not hold in general under the stated assumptions (even when $F$ is additionally monotone as in Assumption 6 and $U \subset \mathcal{S}$). Two distinct obstructions arise:
+     1. *Metric-norm vs. Euclidean-norm discrepancy*: Even for a constant symmetric positive-definite metric $\mathbb{M}(x) \equiv M$ with condition number $\kappa(M) > 1$, the metric projection $P_{\mathcal{S}, M^{-1}}$ is nonexpansive in the weighted norm $\|\cdot\|_{M^{-1}}$, not in the Euclidean norm (its Euclidean Lipschitz constant can reach $\sqrt{\kappa(M)} \le L$, which corresponds to the $L^2$ prefactor in `main.tex:808–814` that cannot be removed by shrinking $\alpha$).
+     2. *First-order variation of the state-dependent metric at boundary equilibria*: When $F(\bar{x}) \ne 0$ and $\bar{x} \in \partial\mathcal{S}$, varying the state $x \mapsto \mathbb{M}(x)^{-1}$ changes the oblique projection direction at rate $O(\|x - y\|)$ rather than $o(\|x - y\|)$ (`main.tex:821`), causing $\|T(x) - T(y)\| > \|x - y\|$ on pairs arbitrarily close to $\bar{x}$.
+   - **Formalized counterexample**: `Papers.arxiv_2607_14519.counterexample_lem_T_nonexp_sufficient` in `Papers/arxiv_2607_14519/LyapunovStability.lean` constructs an explicit two-dimensional instance on the closed convex half-plane $\mathcal{S} = \{(x_1, x_2) \in \mathbb{R}^2 : x_1 \ge 0\}$ with constant monotone operator $F(x) = (1, 0)$ ($K = 1$), smooth state-dependent metric
+     $$\mathbb{M}(x) = \begin{pmatrix} 2 & -\sin x_2 \\ -\sin x_2 & 2 \end{pmatrix}$$
+     ($L = 4$, $K_M = 2$), equilibrium $\bar{x} = (0, 0) \in \mathcal{S}$, and step size $\alpha = \frac{1}{12}$ (satisfying $\alpha(L K + K_M \|F(\bar{x})\|) = \frac{1}{2} < 1$). In every neighborhood $U$ of $\bar{x}$ in $\mathcal{S}$, choosing $x = (s, s)$ and $y = (s, 0)$ for small $s > 0$ yields $T(y) = (0, 0)$ and $T(x) = (0, s + \frac{1}{2} s \sin s)$, so
+     $$\|T(x) - T(y)\| = s + \frac{1}{2} s \sin s > s = \|x - y\|.$$
+   - **Formalized repairs**:
+     - For constant symmetric positive-definite metrics $\mathbb{M}(x) \equiv Q$ and $(1/K)$-cocoercive operators $F$ with $0 < \alpha \le 2 / (L K)$, `sdMetricNorm_sdspnnStep_sub_le_const_metric` (`Papers/arxiv_2607_14519/LyapunovStability.lean`) proves global nonexpansiveness $\|T(x) - T(y)\|_{Q^{-1}} \le \|x - y\|_{Q^{-1}}$ in the weighted norm (and `isLocallyNonexpansiveOn_const_one` recovers Euclidean nonexpansiveness when $\mathbb{M}(x) \equiv I$ and $0 < \alpha \le 1/K$).
+     - For general state-dependent metrics, `exists_lipschitzOnWith_sdspnnStep_nhds` (`Papers/arxiv_2607_14519/LyapunovStability.lean`) establishes local Lipschitz continuity of $T$ around $\bar{x}$, and `exists_weighted_contraction_of_isStronglyMonotoneOperatorOn` (`Papers/arxiv_2607_14519/AsymptoticAndExponential.lean`, Lemma 12) establishes strict local contraction $\|T(x) - \bar{x}\|_{\mathbb{M}(\bar{x})^{-1}} \le \rho \|x - \bar{x}\|_{\mathbb{M}(\bar{x})^{-1}}$ ($\rho \in (0, 1)$) in the $\mathbb{M}(\bar{x})^{-1}$-weighted norm under $\mu$-strong monotonicity and $0 < \alpha < 2\mu / (L K^2)$, yielding local exponential stability (`exponential_stability_of_isStronglyMonotoneOperatorOn`, Theorem 13).
+
+2. **Section 5.3, Theorem 11 (Asymptotic stability)**:
+   - **Compiled claim**: Under Assumptions 1, 4, 5, and 6 and the step-size condition Eq. (11), the paper states that $\bar{x} \in \mathrm{SOL}(F, \mathcal{S})$ is an asymptotically stable equilibrium of Eq. (4) and that every trajectory starting sufficiently close to $\bar{x}$ converges to $\mathrm{SOL}(F, \mathcal{S})$.
+   - **Formalization adjustment**: Because Eq. (11) does not guarantee Euclidean local nonexpansiveness of $T$ (see Lemma 9 above), `Papers.arxiv_2607_14519.tendsto_infDist_sol_of_isLocallyNonexpansiveOn` (`Papers/arxiv_2607_14519/AsymptoticAndExponential.lean`) replaces Eq. (11) directly with the local nonexpansiveness hypothesis `IsLocallyNonexpansiveOn` (Assumption 3) around $\bar{x}$, assuming standing metric regularity, continuity of $F$, and a global forward trajectory on $[0, \infty)$. Moreover, since $\mathrm{SOL}(F, \mathcal{S})$ need not be a singleton under plain monotonicity (Assumption 6), trajectories starting near $\bar{x}$ need not be attracted to $\bar{x}$ individually; the formalization proves Lyapunov stability of $\bar{x}$ together with convergence to the solution set, $\lim_{t \to \infty} \mathrm{dist}(x(t), \mathrm{SOL}(F, \mathcal{S})) = 0$, rather than attractivity of $\bar{x}$ itself.
+
+3. **Section 6.2, Lemma 12 (Local contraction of $T$)**:
+   - **Compiled claim**: Under Assumptions 1, 4, 5, and 7 ($\mu$-strong monotonicity of $F$), the paper states local strict contraction of $T$ around the unique solution $\bar{x}$ in the Euclidean norm: $\|T(x) - \bar{x}\| \le \rho \|x - \bar{x}\|$ for some $\rho \in (0, 1)$ on a neighborhood $U \subset \mathcal{S}$ of $\bar{x}$.
+   - **Formalization adjustment**: Local strict contraction in the Euclidean norm fails in general when $\mathbb{M}(\bar{x})$ and the Jacobian of $F$ do not commute (as $P_{\mathcal{S}, \mathbb{M}(x)^{-1}}$ is nonexpansive in the $\mathbb{M}(x)^{-1}$-weighted norm rather than the Euclidean norm). `Papers.arxiv_2607_14519.exists_weighted_contraction_of_isStronglyMonotoneOperatorOn` (`Papers/arxiv_2607_14519/AsymptoticAndExponential.lean`) repairs this by proving local strict contraction in the $\mathbb{M}(\bar{x})^{-1}$-weighted norm,
+     $$\|T(x) - \bar{x}\|_{\mathbb{M}(\bar{x})^{-1}} \le \rho \|x - \bar{x}\|_{\mathbb{M}(\bar{x})^{-1}} \qquad (\rho \in (0, 1)),$$
+     under the explicit step-size condition $0 < \alpha < 2\mu / (L K^2)$.
+
+4. **Section 6.3, Theorem 13 (Local exponential stability)**:
+   - **Compiled claim**: Under Assumptions 1, 4, 5, and 7, the paper states local exponential decay in the Euclidean norm with prefactor $1$: $\|x(t) - \bar{x}\| \le \|x(0) - \bar{x}\| e^{-\gamma t}$ for all $t \ge 0$ whenever $\|x(0) - \bar{x}\| < \delta$.
+   - **Formalization adjustment**: Because the local contraction in Lemma 12 holds in the $\mathbb{M}(\bar{x})^{-1}$-weighted norm rather than the Euclidean norm, Euclidean exponential decay with prefactor $1$ does not hold in general when $\mathbb{M}(\bar{x})$ and the Jacobian of $F$ do not commute. Under $0 < \alpha < 2\mu / (L K^2)$, `Papers.arxiv_2607_14519.exponential_stability_of_isStronglyMonotoneOperatorOn` (`Papers/arxiv_2607_14519/AsymptoticAndExponential.lean`) establishes exponential decay with prefactor $1$ in the $\mathbb{M}(\bar{x})^{-1}$-weighted norm,
+     $$\|x(t) - \bar{x}\|_{\mathbb{M}(\bar{x})^{-1}} \le \|x(0) - \bar{x}\|_{\mathbb{M}(\bar{x})^{-1}} e^{-\gamma t},$$
+     and, via the uniform norm equivalence of Assumption 1, exponential decay with prefactor $L$ in the Euclidean norm:
+     $$\|x(t) - \bar{x}\| \le L \|x(0) - \bar{x}\| e^{-\gamma t}.$$
+
+## Source & Attribution
+
+- **Title**: *State-Dependent Metric Projection Neural Network for Variational Inequalities*
+- **Author(s)**: Mohammed Alshahrani
+- **Copyright**: Copyright © 2026 Mohammed Alshahrani (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2607.14519 (`arXiv:2607.14519v1`); arXiv math.OC (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All definitions, lemmas, propositions, theorems, and examples across Sections 2–7 and Appendix A of `main.tex` are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and zero custom axioms. All declarations live inside `namespace Papers.arxiv_2607_14519` and build directly on canonical `Mathlib` and `PaperLib` carriers (`EuclideanSpace ℝ (Fin n)`, `Matrix (Fin n) (Fin n) ℝ`, `MonotoneOperator.IsMetricOperator`, `MonotoneOperator.metricProj`, `GameTheory.IsVariationalInequalitySol`, `GameTheory.hilbertProjection`, `IsPicardLindelof`, and Grönwall's inequality).
+
+Numerical simulations, summary tables, and figure plots from Section 8 and Appendix A.4 are outside the scope of formal proof; all underlying mathematical operators, metric constructions, and variational formulations are formalized. See `## Formalization Notes` for a verified counterexample and weighted-norm repair for Lemma 9, as well as the corresponding adjustments in Theorem 11, Lemma 12, and Theorem 13.
+
+## Module Map
+
+- [`Papers/arxiv_2607_14519.lean`](Papers/arxiv_2607_14519/): top-level umbrella importing all six paper modules.
+- [`Papers/arxiv_2607_14519/MetricProjection.lean`](Papers/arxiv_2607_14519/MetricProjection.lean): matrix-weighted inner products and norms (`sdMetricInner`, `sdMetricNorm`), symmetric positive-definite matrix calculus, metric projections (`sdMetricProj`), variational characterization (`eq_sdMetricProj_iff`, Section 2, Lemma 1 / Eq. (3)), and joint Lipschitz continuity in the metric and point (`locallyLipschitzOn_uncurry_sdMetricProj`, Lemma 8).
+- [`Papers/arxiv_2607_14519/Operators.lean`](Papers/arxiv_2607_14519/Operators.lean): standing uniform metric boundedness and regularity assumptions (`IsStateMetricOn`, `IsUniformMetricBounded`, Assumptions 1–2), SD-SPNN operators and trajectories (`sdspnnForwardStep`, `sdspnnStep`, `sdspnnField`, `sdspnnRHS`, `sdspnnResidual`, `IsSDSPNNTrajectoryOn`), equilibrium–VI equivalence (Proposition 5), forward-step Lipschitz estimates (Lemma 7), and quadratic step dissipation inequalities.
+- [`Papers/arxiv_2607_14519/WellPosedness.lean`](Papers/arxiv_2607_14519/WellPosedness.lean): continuity of the vector field (Lemma 2), Peano and Picard–Lindelöf local existence of trajectories with convex-set invariance (Lemma 3), local uniqueness under Lipschitz continuity (Lemma 4), and equilibrium/residual characterizations.
+- [`Papers/arxiv_2607_14519/LyapunovStability.lean`](Papers/arxiv_2607_14519/LyapunovStability.lean): local nonexpansiveness assumption (Assumption 3), quadratic Lyapunov stability (Theorem 6), equivalent weighted Lyapunov functions, and a compiling 2D counterexample (`counterexample_lem_T_nonexp_sufficient`) plus adjusted formulations for Lemma 9.
+- [`Papers/arxiv_2607_14519/AsymptoticAndExponential.lean`](Papers/arxiv_2607_14519/AsymptoticAndExponential.lean): monotonicity assumption (Assumption 6), convexity of the VI solution set, characterization of zero Lyapunov derivative (Lemma 10), asymptotic convergence to the VI solution set (Theorem 11), strong monotonicity (Assumption 7), local weighted contraction (Lemma 12), and local exponential stability via Grönwall's inequality (Theorem 13).
+- [`Papers/arxiv_2607_14519/Examples.lean`](Papers/arxiv_2607_14519/Examples.lean): Section 7 hypercube-constrained strongly monotone affine VI with smoothly varying diagonal state-dependent metric, a concrete non-degenerate joint domain witness (`exists_nondegenerate_sdspnn_instance`), and Appendix A Tikhonov-regularized linear programs on polyhedra, proximal Euclidean projection formula, and planar rotation metrics.

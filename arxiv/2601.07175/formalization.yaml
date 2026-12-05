@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2601.07175"
+  description: "Lean 4 formalization of \"Optimal Equivariant Matchings on the 6-Cube with an Application to the King Wen Sequence\" (arxiv:2601.07175)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Optimal Equivariant Matchings on the 6-Cube with an Application to the King Wen Sequence"
+    authors:
+      - "Alejandro Radisic"
+    id: "arxiv:2601.07175"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.07175"
+    source_category: "arxiv"
+    arxiv: "2601.07175"
+    arxiv_version: "v3"
+    submitted_date: "2026-05-25"
+    updated_date: "2026-05-27"
+    note: "source_tarball_sha256=b01a141133b665f9bdbf943a1b9adbe0bd47a2be5d88e9d0de5c811e63f7ed2c"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

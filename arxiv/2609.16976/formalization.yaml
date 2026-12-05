@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact finite-sample inference for multi-mixed fractional Brownian motion with drift"
+  description: "Lean 4 formalization of exact finite-sample maximum likelihood inference, complete sufficiency, UMVUE optimality, Fisher information and Cramér–Rao bounds, exact Student-t and chi-square confidence intervals and UMPU tests, non-asymptotic variance bounds, strong consistency, Brownian time-change representation, and asymptotic normality for drifted multi-mixed fractional Brownian motion (arXiv:2609.16976)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact finite-sample inference for multi-mixed fractional Brownian motion with drift"
+    authors:
+      - "Afrah Al-Harby"
+      - "Ezzedine Mliki"
+    id: "arXiv:2609.16976v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.16976v1"
+    source_category: "arxiv"
+    arxiv: "2609.16976v1"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "math.PR"
+  msc2020:
+    - "62M09"
+    - "60G22"
+    - "60G15"
+    - "62F12"
+    - "62F25"
+    - "60H07"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+
+status:
+  scope: "Full formalization of Sections 1–4 of arXiv:2609.16976 under standard Lean axioms, including the Case-1 counterexample at N = 1 and sharp N ≥ 2 repair for Theorem 3.1."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

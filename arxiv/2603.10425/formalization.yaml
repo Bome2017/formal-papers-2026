@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.10425"
+  description: "Lean 4 formalization of \"A new lower bound for the kissing number in 19 dimensions\" (arXiv:2603.10425)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A new lower bound for the kissing number in 19 dimensions"
+    authors:
+      - "Boon Suan Ho"
+    id: "https://arxiv.org/abs/2603.10425"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.10425"
+    source_category: "arxiv"
+    arxiv: "2603.10425"
+    arxiv_version: "v3"
+    submitted_date: "2026-10-23"
+    updated_date: "2026-10-26"
+    note: "source_tarball_sha256=e9045249262ea0f33b7af2ab1fbb17c6530e351b4bcb281f8a7c6b94b3ffb66b"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

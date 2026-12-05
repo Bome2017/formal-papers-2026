@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.08280"
+  description: "Lean 4 formalization of \"Gordan-Rankin-Cohen operators on the spaces of weighted densities in superdimension 1|1\" (arXiv:2603.08280v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Gordan-Rankin-Cohen operators on the spaces of weighted densities in superdimension 1|1"
+    authors:
+      - "V. Bovdi"
+      - "D. Leites"
+    id: "https://arxiv.org/abs/2603.08280"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.08280"
+    source_category: "arxiv"
+    arxiv: "2603.08280"
+    arxiv_version: "v2"
+    updated_date: "2026-04-27"
+    venue: "arXiv math.RT (2026)"
+    note: "source_tarball_sha256=209540ee398dfb82fe8184d6df739c6b24944015c7dcedcb2fe60407279ba1b2"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

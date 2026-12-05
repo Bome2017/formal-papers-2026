@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2611.12499"
+  description: "Lean 4 formalization of \"Dynamic Topological Completeness for $\\mathbb R^2$\" (arXiv:2611.12499)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Dynamic Topological Completeness for $\\mathbb R^2$"
+    authors:
+      - "David Fernández-Duque"
+    id: "https://arxiv.org/abs/2611.12499"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.12499"
+    source_category: "arxiv"
+    arxiv: "2611.12499"
+    arxiv_version: "v1"
+    submitted_date: "2026-11-09"
+    updated_date: "2026-11-10"
+    note: "source_tarball_sha256=c758e73be7f8ced8cdf6555369c53d412332043dbd4a4331a7111244abd97ae0"
+
+classification:
+  arxiv:
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,612 @@
+module
+
+public import Papers.arxiv_2609_11576.ResponseTable
+
+import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Data.Set.Finite.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Logic.Function.Iterate
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Pawel Pawlowski, "Medvedev Logic is Not
+   Decidable. It is π01 -complete. Who Would Have Guessed?", arXiv:2609.11576 (v1),
+   https://arxiv.org/abs/2609.11576v1. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See
+   Papers/arxiv_2609_11576/README.md.
+-/
+
+/-!
+# From a Finite Realization to a Torus Tiling
+
+Formalizes Section 3 of Pawel Pawlowski, *Medvedev Logic is
+Not Decidable. It is $\Pi^0_1$-complete. Who Would Have Guessed?* (`arXiv:2609.11576v1`).
+
+## Main declarations
+
+- `Papers.arxiv_2609_11576.CoordCycle`, `Papers.arxiv_2609_11576.CoordCycles`,
+  `Papers.arxiv_2609_11576.WMRealization.coordCycles`: extraction of cyclic horizontal and
+  vertical position/separator chains of positive periods `m, n ≥ 1`.
+- `Papers.arxiv_2609_11576.CoordCycles.cell`, `Papers.arxiv_2609_11576.CoordCycles.tile`,
+  `Papers.arxiv_2609_11576.CoordCycles.cell_parts_col`,
+  `Papers.arxiv_2609_11576.CoordCycles.cell_parts_row`: intersection cell responses, tile
+  assignment `τ : ZMod m × ZMod n → T`, and part inclusions.
+- `Papers.arxiv_2609_11576.WMRealization.provider`: generator providers `F_G` and their single
+  key-role property.
+- `Papers.arxiv_2609_11576.CoordCycles.horiz_mem_of_cells`,
+  `Papers.arxiv_2609_11576.CoordCycles.vert_mem_of_cells`: horizontal and vertical matching
+  verification across all cyclic steps.
+- `Papers.arxiv_2609_11576.realization_isTorusTiling`,
+  `Papers.arxiv_2609_11576.realization_tilesTorus`,
+  `Papers.arxiv_2609_11576.tilesTorus_of_hasFiniteRealization`: any finite realization of `WM(D)`
+  yields a finite torus tiling.
+
+## Source correspondence
+
+- `The_one.tex`:
+  `CoordCycle`, `CoordCycles`, `CoordCycles.colSep_subset_union`,
+  `CoordCycles.col_succ_subset_union`, `CoordCycles.part_colSep_sameCol_subset`,
+  `CoordCycles.part_col_succ_nextCol_subset`, `CoordCycles.rowSep_subset_union`,
+  `CoordCycles.row_succ_subset_union`, `CoordCycles.part_rowSep_sameRow_subset`,
+  `CoordCycles.part_row_succ_nextRow_subset`.
+- `The_one.tex`:
+  `CoordCycles.cell`, `CoordCycles.tile`, `CoordCycles.role_cell`, `CoordCycles.cell_subset_union`,
+  `CoordCycles.cell_parts_col`, `CoordCycles.cell_parts_row`.
+- `The_one.tex`:
+  `WMRealization.provider`, `CoordCycles.horiz_mem_of_cells`, `CoordCycles.vert_mem_of_cells`,
+  `CoordCycles.isTorusTiling`, `realization_isTorusTiling`, `realization_tilesTorus`,
+  `tilesTorus_of_hasFiniteRealization`.
+-/
+
+public section
+
+namespace Papers.arxiv_2609_11576
+
+universe u v
+
+/-! ### Cycle Extraction and Coordinate Cycles (`fact:coordinate-cycles`) -/
+
+section CoordinateCycles
+
+private lemma exists_periodic_orbit {α : Type*} [Finite α] (f : α → α) (a₀ : α) :
+    ∃ (m : ℕ) (_ : 0 < m) (p : ZMod m → α), ∀ i : ZMod m, f (p i) = p (i + 1) := by
+  let : Fintype α := Fintype.ofFinite α
+  have hlt : Fintype.card α < Fintype.card (Fin (Fintype.card α + 1)) := by
+    simp
+  obtain ⟨u, v, huv, heq⟩ :=
+    Fintype.exists_ne_map_eq_of_card_lt (fun k : Fin (Fintype.card α + 1) ↦ f^[k.1] a₀) hlt
+  have hne : u.1 ≠ v.1 := fun h ↦ huv (Fin.ext h)
+  suffices hsub : ∀ i j : ℕ, i < j → f^[i] a₀ = f^[j] a₀ →
+      ∃ (m : ℕ) (_ : 0 < m) (p : ZMod m → α), ∀ k : ZMod m, f (p k) = p (k + 1) by
+    rcases lt_or_gt_of_ne hne with hlt' | hlt'
+    · exact hsub u.1 v.1 hlt' heq
+    · exact hsub v.1 u.1 hlt' heq.symm
+  intro i j hij hij_eq
+  let m : ℕ := j - i
+  have hm : 0 < m := Nat.sub_pos_of_lt hij
+  let b : α := f^[i] a₀
+  have hperiod : f^[m] b = b := by
+    change f^[j - i] (f^[i] a₀) = f^[i] a₀
+    rw [← Function.iterate_add_apply, Nat.sub_add_cancel hij.le, hij_eq]
+  have hmul : ∀ q : ℕ, f^[m * q] b = b := by
+    intro q
+    induction q with
+    | zero => simp
+    | succ q ih =>
+      rw [Nat.mul_succ, Function.iterate_add_apply, hperiod, ih]
+  have hmod : ∀ k : ℕ, f^[k] b = f^[k % m] b := by
+    intro k
+    conv_lhs => rw [← Nat.mod_add_div k m]
+    rw [Function.iterate_add_apply, hmul]
+  let : NeZero m := ⟨hm.ne'⟩
+  refine ⟨m, hm, fun k ↦ f^[k.val] b, fun k ↦ ?_⟩
+  have hval : (k + 1 : ZMod m).val = (k.val + 1) % m := by
+    have hk : k + 1 = ((k.val + 1 : ℕ) : ZMod m) := by
+      push_cast
+      rw [ZMod.natCast_zmod_val]
+    rw [hk, ZMod.val_natCast]
+  rw [← Function.iterate_succ_apply' f k.val b, hmod (k.val + 1), ← hval]
+
+/-- A finite cyclic coordinate chain of alternating position sets `pos i` (`posRole`) and
+separator sets `sep i` (`sepRole`) generated by two helper sets (`nextFlag`, `sameFlag`). -/
+structure CoordCycle {T : Type u} {D : WangSystem T} {K : Type v} [Finite K] [Nonempty K]
+    (R : WMRealization D K) (posRole sepRole nextFlag sameFlag : WMMid T)
+    (hd₁ : WMDemand D s(posRole, nextFlag))
+    (hd₂ : WMDemand D s(sepRole, sameFlag)) where
+  /-- Cycle period `m ≥ 1`. -/
+  period : ℕ
+  /-- Positivity of the cycle period. -/
+  period_pos : 0 < period
+  /-- Cyclic position sets `P_i` or `V_j`. -/
+  pos : ZMod period → {X : Set K // X.Nonempty}
+  /-- Cyclic separator sets `Q_i` or `W_j`. -/
+  sep : ZMod period → {X : Set K // X.Nonempty}
+  /-- Auxiliary mismatch helper `R^h` or `R^v`. -/
+  nextHelper : {X : Set K // X.Nonempty}
+  /-- Auxiliary mismatch helper `S^h` or `S^v`. -/
+  sameHelper : {X : Set K // X.Nonempty}
+  /-- Role of `nextHelper`. -/
+  nextHelper_role : R.role nextHelper = some (.mid nextFlag)
+  /-- Role of `sameHelper`. -/
+  sameHelper_role : R.role sameHelper = some (.mid sameFlag)
+  /-- Every position set carries `posRole`. -/
+  pos_role : ∀ i : ZMod period, R.role (pos i) = some (.mid posRole)
+  /-- Every separator set carries `sepRole`. -/
+  sep_role : ∀ i : ZMod period, R.role (sep i) = some (.mid sepRole)
+  /-- Each separator is the chosen response to the current position and `nextHelper`. -/
+  sep_eq : ∀ i : ZMod period, sep i = R.resp hd₁ (pos_role i) nextHelper_role
+  /-- The next position is the chosen response to the current separator and `sameHelper`. -/
+  pos_succ : ∀ i : ZMod period, pos (i + 1) = R.resp hd₂ (sep_role i) sameHelper_role
+
+private lemma nonempty_coordCycle {T : Type u} {D : WangSystem T} {K : Type v}
+    [Finite K] [Nonempty K] (R : WMRealization D K)
+    (posRole sepRole nextFlag sameFlag : WMMid T)
+    (hd₁ : WMDemand D s(posRole, nextFlag)) (hd₂ : WMDemand D s(sepRole, sameFlag))
+    (hm₁ : ∀ {X Y : {A : Set K // A.Nonempty}}
+      (hX : R.role X = some (.mid posRole)) (hY : R.role Y = some (.mid nextFlag)),
+      R.respRole hd₁ hX hY = .mid sepRole)
+    (hm₂ : ∀ {X Y : {A : Set K // A.Nonempty}}
+      (hX : R.role X = some (.mid sepRole)) (hY : R.role Y = some (.mid sameFlag)),
+      R.respRole hd₂ hX hY = .mid posRole) :
+    Nonempty (CoordCycle R posRole sepRole nextFlag sameFlag hd₁ hd₂) := by
+  obtain ⟨rH, hrH⟩ := R.exists_role (.mid nextFlag)
+  obtain ⟨sH, hsH⟩ := R.exists_role (.mid sameFlag)
+  obtain ⟨A₀, hA₀⟩ := R.exists_role (.mid posRole)
+  let PosSet := {A : {X : Set K // X.Nonempty} // R.role A = some (.mid posRole)}
+  let sepOf : PosSet → {X : Set K // X.Nonempty} := fun A ↦ R.resp hd₁ A.2 hrH
+  have hsepOf : ∀ A : PosSet, R.role (sepOf A) = some (.mid sepRole) := by
+    intro A
+    rw [R.resp_role_eq hd₁ A.2 hrH, hm₁ A.2 hrH]
+  let step : PosSet → PosSet := fun A ↦
+    ⟨R.resp hd₂ (hsepOf A) hsH, by rw [R.resp_role_eq hd₂ (hsepOf A) hsH, hm₂ (hsepOf A) hsH]⟩
+  obtain ⟨m, hm, p, hp⟩ := exists_periodic_orbit step ⟨A₀, hA₀⟩
+  refine ⟨⟨m, hm, fun i ↦ (p i).1, fun i ↦ sepOf (p i), rH, sH, hrH, hsH,
+    fun i ↦ (p i).2, fun i ↦ hsepOf (p i), fun _ ↦ rfl, fun i ↦ ?_⟩⟩
+  exact congrArg Subtype.val (hp i).symm
+
+/-- Pair of horizontal and vertical coordinate cycles extracted from a finite realization `R`. -/
+@[ext]
+structure CoordCycles {T : Type u} {D : WangSystem T} {K : Type v} [Finite K] [Nonempty K]
+    (R : WMRealization D K) where
+  /-- Horizontal cycle `(P_i, Q_i)` of period `m ≥ 1`. -/
+  horiz : CoordCycle R .col .colSep .notNextCol .notSameCol .d1_col .d1_colSep
+  /-- Vertical cycle `(V_j, W_j)` of period `n ≥ 1`. -/
+  vert : CoordCycle R .row .rowSep .notNextRow .notSameRow .d1_row .d1_rowSep
+
+/-- Extract horizontal and vertical coordinate cycles from any finite realization `R`
+(`fact:coordinate-cycles`). -/
+noncomputable def WMRealization.coordCycles {T : Type u} {D : WangSystem T} {K : Type v}
+    [Finite K] [Nonempty K] (R : WMRealization D K) : CoordCycles R where
+  horiz := Classical.choice <|
+    nonempty_coordCycle R .col .colSep .notNextCol .notSameCol .d1_col .d1_colSep
+      (fun hX hY ↦ R.respRole_M1_eq_colSep .d1_col hX hY)
+      (fun hX hY ↦ R.respRole_M2_eq_col .d1_colSep hX hY)
+  vert := Classical.choice <|
+    nonempty_coordCycle R .row .rowSep .notNextRow .notSameRow .d1_row .d1_rowSep
+      (fun hX hY ↦ R.respRole_M3_eq_rowSep .d1_row hX hY)
+      (fun hX hY ↦ R.respRole_M4_eq_row .d1_rowSep hX hY)
+
+section PartsHelpers
+
+variable {T : Type u} {D : WangSystem T} {K : Type v} [Finite K] [Nonempty K]
+
+private lemma part_resp_subset_left (R : WMRealization D K)
+    {lam gam : WMMid T} (hd : WMDemand D s(lam, gam))
+    {X Y : {A : Set K // A.Nonempty}}
+    (hX : R.role X = some (.mid lam)) (hY : R.role Y = some (.mid gam))
+    {x : WMMax T} (hx : ¬ gam.HasMax x) :
+    R.part (R.resp hd hX hY).1 x ⊆ R.part X.1 x :=
+  R.part_subset_left_of_empty (R.resp_subset_union hd hX hY)
+    (R.part_eq_empty_of_not_hasMax hY hx)
+
+private lemma part_resp_subset_right (R : WMRealization D K)
+    {lam gam : WMMid T} (hd : WMDemand D s(lam, gam))
+    {X Y : {A : Set K // A.Nonempty}}
+    (hX : R.role X = some (.mid lam)) (hY : R.role Y = some (.mid gam))
+    {x : WMMax T} (hx : ¬ lam.HasMax x) :
+    R.part (R.resp hd hX hY).1 x ⊆ R.part Y.1 x :=
+  R.part_subset_right_of_empty (R.resp_subset_union hd hX hY)
+    (R.part_eq_empty_of_not_hasMax hX hx)
+
+/-- Each separator set lies in the union of its preceding position set and `nextHelper`. -/
+lemma CoordCycle.sep_subset_union {R : WMRealization D K}
+    {posRole sepRole nextFlag sameFlag : WMMid T}
+    {hd₁ : WMDemand D s(posRole, nextFlag)} {hd₂ : WMDemand D s(sepRole, sameFlag)}
+    (c : CoordCycle R posRole sepRole nextFlag sameFlag hd₁ hd₂) (i : ZMod c.period) :
+    (c.sep i).1 ⊆ (c.pos i).1 ∪ c.nextHelper.1 := by
+  rw [c.sep_eq i]
+  exact R.resp_subset_union hd₁ (c.pos_role i) c.nextHelper_role
+
+/-- Each successor position set lies in the union of its separator set and `sameHelper`. -/
+lemma CoordCycle.pos_succ_subset_union {R : WMRealization D K}
+    {posRole sepRole nextFlag sameFlag : WMMid T}
+    {hd₁ : WMDemand D s(posRole, nextFlag)} {hd₂ : WMDemand D s(sepRole, sameFlag)}
+    (c : CoordCycle R posRole sepRole nextFlag sameFlag hd₁ hd₂) (i : ZMod c.period) :
+    (c.pos (i + 1)).1 ⊆ (c.sep i).1 ∪ c.sameHelper.1 := by
+  rw [c.pos_succ i]
+  exact R.resp_subset_union hd₂ (c.sep_role i) c.sameHelper_role
+
+/-- Any Max-part excluded by `nextFlag` passes from `sep i` back into `pos i`. -/
+lemma CoordCycle.part_sep_subset {R : WMRealization D K}
+    {posRole sepRole nextFlag sameFlag : WMMid T}
+    {hd₁ : WMDemand D s(posRole, nextFlag)} {hd₂ : WMDemand D s(sepRole, sameFlag)}
+    (c : CoordCycle R posRole sepRole nextFlag sameFlag hd₁ hd₂) (i : ZMod c.period)
+    {x : WMMax T} (hx : ¬ nextFlag.HasMax x) :
+    R.part (c.sep i).1 x ⊆ R.part (c.pos i).1 x := by
+  rw [c.sep_eq i]
+  exact part_resp_subset_left R hd₁ (c.pos_role i) c.nextHelper_role hx
+
+/-- Any Max-part excluded by `sameFlag` passes from `pos (i + 1)` back into `sep i`. -/
+lemma CoordCycle.part_pos_succ_subset {R : WMRealization D K}
+    {posRole sepRole nextFlag sameFlag : WMMid T}
+    {hd₁ : WMDemand D s(posRole, nextFlag)} {hd₂ : WMDemand D s(sepRole, sameFlag)}
+    (c : CoordCycle R posRole sepRole nextFlag sameFlag hd₁ hd₂) (i : ZMod c.period)
+    {x : WMMax T} (hx : ¬ sameFlag.HasMax x) :
+    R.part (c.pos (i + 1)).1 x ⊆ R.part (c.sep i).1 x := by
+  rw [c.pos_succ i]
+  exact part_resp_subset_left R hd₂ (c.sep_role i) c.sameHelper_role hx
+
+variable {R : WMRealization D K}
+
+/-- `Q_i ⊆ P_i ∪ R^h` (`fact:coordinate-cycles`(a)). -/
+theorem CoordCycles.colSep_subset_union (c : CoordCycles R) (i : ZMod c.horiz.period) :
+    (c.horiz.sep i).1 ⊆ (c.horiz.pos i).1 ∪ c.horiz.nextHelper.1 :=
+  c.horiz.sep_subset_union i
+
+/-- `P_{i+1} ⊆ Q_i ∪ S^h` (`fact:coordinate-cycles`(a)). -/
+theorem CoordCycles.col_succ_subset_union (c : CoordCycles R) (i : ZMod c.horiz.period) :
+    (c.horiz.pos (i + 1)).1 ⊆ (c.horiz.sep i).1 ∪ c.horiz.sameHelper.1 :=
+  c.horiz.pos_succ_subset_union i
+
+/-- `Q_i[sameCol] ⊆ P_i` (`fact:coordinate-cycles`(b)). -/
+theorem CoordCycles.part_colSep_sameCol_subset (c : CoordCycles R) (i : ZMod c.horiz.period) :
+    R.part (c.horiz.sep i).1 .sameCol ⊆ (c.horiz.pos i).1 :=
+  (c.horiz.part_sep_subset i (by simp)).trans (R.part_subset _ _)
+
+/-- `P_{i+1}[nextCol] ⊆ Q_i` (`fact:coordinate-cycles`(b)). -/
+theorem CoordCycles.part_col_succ_nextCol_subset (c : CoordCycles R) (i : ZMod c.horiz.period) :
+    R.part (c.horiz.pos (i + 1)).1 .nextCol ⊆ (c.horiz.sep i).1 :=
+  (c.horiz.part_pos_succ_subset i (by simp)).trans (R.part_subset _ _)
+
+/-- `W_j ⊆ V_j ∪ R^v` (`fact:coordinate-cycles`(c)). -/
+theorem CoordCycles.rowSep_subset_union (c : CoordCycles R) (j : ZMod c.vert.period) :
+    (c.vert.sep j).1 ⊆ (c.vert.pos j).1 ∪ c.vert.nextHelper.1 :=
+  c.vert.sep_subset_union j
+
+/-- `V_{j+1} ⊆ W_j ∪ S^v` (`fact:coordinate-cycles`(c)). -/
+theorem CoordCycles.row_succ_subset_union (c : CoordCycles R) (j : ZMod c.vert.period) :
+    (c.vert.pos (j + 1)).1 ⊆ (c.vert.sep j).1 ∪ c.vert.sameHelper.1 :=
+  c.vert.pos_succ_subset_union j
+
+/-- `W_j[sameRow] ⊆ V_j` (`fact:coordinate-cycles`(d)). -/
+theorem CoordCycles.part_rowSep_sameRow_subset (c : CoordCycles R) (j : ZMod c.vert.period) :
+    R.part (c.vert.sep j).1 .sameRow ⊆ (c.vert.pos j).1 :=
+  (c.vert.part_sep_subset j (by simp)).trans (R.part_subset _ _)
+
+/-- `V_{j+1}[nextRow] ⊆ W_j` (`fact:coordinate-cycles`(d)). -/
+theorem CoordCycles.part_row_succ_nextRow_subset (c : CoordCycles R) (j : ZMod c.vert.period) :
+    R.part (c.vert.pos (j + 1)).1 .nextRow ⊆ (c.vert.sep j).1 :=
+  (c.vert.part_pos_succ_subset j (by simp)).trans (R.part_subset _ _)
+
+end PartsHelpers
+
+end CoordinateCycles
+
+/-! ### Cell Sets, Cell Parts (`fact:cell-parts`), and Tile Assignment -/
+
+section Cells
+
+variable {T : Type u} {D : WangSystem T} {K : Type v} [Finite K] [Nonempty K]
+variable {R : WMRealization D K}
+
+/-- Intersection cell set `C_{ij} = Resp(P_i, V_j)` at torus coordinate `(i, j)`. -/
+noncomputable def CoordCycles.cell (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) : {X : Set K // X.Nonempty} :=
+  R.resp .d2 (c.horiz.pos_role i) (c.vert.pos_role j)
+
+/-- Definitional unfolding of `CoordCycles.cell`. -/
+lemma CoordCycles.cell_def (c : CoordCycles R) :
+    c.cell = fun i j ↦ R.resp .d2 (c.horiz.pos_role i) (c.vert.pos_role j) := by
+  rfl
+
+/-- Characterization of `CoordCycles.cell i j`. -/
+lemma CoordCycles.cell_apply (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    c.cell i j = R.resp .d2 (c.horiz.pos_role i) (c.vert.pos_role j) := by
+  rfl
+
+/-- Tile assignment `τ : ZMod m × ZMod n → T` induced by `role(C_{ij}) = cell (τ (i, j))`. -/
+noncomputable def CoordCycles.tile (c : CoordCycles R) :
+    ZMod c.horiz.period × ZMod c.vert.period → T :=
+  fun p ↦ (R.respRole_M5_exists_cell .d2 (c.horiz.pos_role p.1) (c.vert.pos_role p.2)).choose
+
+/-- Definitional unfolding of `CoordCycles.tile`. -/
+lemma CoordCycles.tile_def (c : CoordCycles R) :
+    c.tile = fun p ↦
+      (R.respRole_M5_exists_cell .d2 (c.horiz.pos_role p.1) (c.vert.pos_role p.2)).choose := by
+  rfl
+
+/-- Every cell set `C_{ij}` carries the cell role `.mid (.cell (c.tile (i, j)))`. -/
+theorem CoordCycles.role_cell (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    R.role (c.cell i j) = some (.mid (.cell (c.tile (i, j)))) := by
+  rw [c.cell_apply i j, R.resp_role_eq, c.tile_def,
+    (R.respRole_M5_exists_cell .d2 (c.horiz.pos_role i) (c.vert.pos_role j)).choose_spec]
+
+/-- Uniqueness of the tile label `τ (i, j)` assigned to `C_{ij}`. -/
+theorem CoordCycles.tile_eq_of_role_cell (c : CoordCycles R)
+    {i : ZMod c.horiz.period} {j : ZMod c.vert.period} {t : T}
+    (h : R.role (c.cell i j) = some (.mid (.cell t))) :
+    c.tile (i, j) = t := by
+  have hrole := R.role_unique (c.role_cell i j) h
+  cases hrole
+  rfl
+
+/-- `C_{ij} ⊆ P_i ∪ V_j` (`fact:cell-parts`). -/
+theorem CoordCycles.cell_subset_union (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    (c.cell i j).1 ⊆ (c.horiz.pos i).1 ∪ (c.vert.pos j).1 := by
+  rw [c.cell_apply i j]
+  exact R.resp_subset_union .d2 (c.horiz.pos_role i) (c.vert.pos_role j)
+
+/-- `C_{ij}[sameCol] ⊆ P_i[sameCol]` (`fact:cell-parts`(a)). -/
+lemma CoordCycles.part_cell_sameCol_subset_part (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    R.part (c.cell i j).1 .sameCol ⊆ R.part (c.horiz.pos i).1 .sameCol := by
+  rw [c.cell_apply i j]
+  exact part_resp_subset_left R .d2 (c.horiz.pos_role i) (c.vert.pos_role j) (by simp)
+
+/-- `C_{ij}[nextCol] ⊆ P_i[nextCol]` (`fact:cell-parts`(a)). -/
+lemma CoordCycles.part_cell_nextCol_subset_part (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    R.part (c.cell i j).1 .nextCol ⊆ R.part (c.horiz.pos i).1 .nextCol := by
+  rw [c.cell_apply i j]
+  exact part_resp_subset_left R .d2 (c.horiz.pos_role i) (c.vert.pos_role j) (by simp)
+
+/-- `C_{ij}[sameRow] ⊆ V_j[sameRow]` (`fact:cell-parts`(b)). -/
+lemma CoordCycles.part_cell_sameRow_subset_part (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    R.part (c.cell i j).1 .sameRow ⊆ R.part (c.vert.pos j).1 .sameRow := by
+  rw [c.cell_apply i j]
+  exact part_resp_subset_right R .d2 (c.horiz.pos_role i) (c.vert.pos_role j) (by simp)
+
+/-- `C_{ij}[nextRow] ⊆ V_j[nextRow]` (`fact:cell-parts`(b)). -/
+lemma CoordCycles.part_cell_nextRow_subset_part (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    R.part (c.cell i j).1 .nextRow ⊆ R.part (c.vert.pos j).1 .nextRow := by
+  rw [c.cell_apply i j]
+  exact part_resp_subset_right R .d2 (c.horiz.pos_role i) (c.vert.pos_role j) (by simp)
+
+/-- `C_{ij}[sameCol] ∪ C_{ij}[nextCol] ⊆ P_i` (`fact:cell-parts`(a)). -/
+theorem CoordCycles.cell_parts_col (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    R.part (c.cell i j).1 .sameCol ∪ R.part (c.cell i j).1 .nextCol ⊆ (c.horiz.pos i).1 :=
+  Set.union_subset ((c.part_cell_sameCol_subset_part i j).trans (R.part_subset _ _))
+    ((c.part_cell_nextCol_subset_part i j).trans (R.part_subset _ _))
+
+/-- `C_{ij}[sameRow] ∪ C_{ij}[nextRow] ⊆ V_j` (`fact:cell-parts`(b)). -/
+theorem CoordCycles.cell_parts_row (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    R.part (c.cell i j).1 .sameRow ∪ R.part (c.cell i j).1 .nextRow ⊆ (c.vert.pos j).1 :=
+  Set.union_subset ((c.part_cell_sameRow_subset_part i j).trans (R.part_subset _ _))
+    ((c.part_cell_nextRow_subset_part i j).trans (R.part_subset _ _))
+
+end Cells
+
+/-! ### Providers `F_G`, Matching Verification, and `thm:realization-torus` -/
+
+section ProvidersAndTorus
+
+variable {T : Type u} {D : WangSystem T} {K : Type v} [Finite K] [Nonempty K]
+
+/-- Chosen nonempty provider set `F_G ⊆ K` carrying role `.mid (.provider g)`. -/
+noncomputable def WMRealization.provider (R : WMRealization D K) (g : WMGen T) :
+    {X : Set K // X.Nonempty} :=
+  (R.exists_role (.mid (.provider g))).choose
+
+/-- Definitional unfolding of `WMRealization.provider`. -/
+lemma WMRealization.provider_def (R : WMRealization D K) :
+    R.provider = fun g ↦ (R.exists_role (.mid (.provider g))).choose := by
+  rfl
+
+/-- Every chosen provider `R.provider g` carries role `.mid (.provider g)`. -/
+theorem WMRealization.role_provider (R : WMRealization D K) (g : WMGen T) :
+    R.role (R.provider g) = some (.mid (.provider g)) :=
+  (R.exists_role (.mid (.provider g))).choose_spec
+
+/-- Every element of `F_G` has singleton role `.key g`, i.e., `F_G[.key g] = F_G`. -/
+theorem WMRealization.part_provider_key (R : WMRealization D K) (g : WMGen T) :
+    R.part (R.provider g).1 (.key g) = (R.provider g).1 :=
+  R.part_eq_self_of_hasMax_unique (R.role_provider g) fun y hy ↦
+    (WMMid.hasMax_provider g y).mp hy
+
+/-- All Max-parts of `F_G` other than `.key g` are empty. -/
+theorem WMRealization.part_provider_eq_empty (R : WMRealization D K) (g : WMGen T)
+    {x : WMMax T} (hx : x ≠ .key g) :
+    R.part (R.provider g).1 x = ∅ :=
+  R.part_eq_empty_of_not_hasMax (R.role_provider g) (by simpa using hx)
+
+/-- Pairing `A` with `F_G` keeps every Max-part `x ≠ .key g` inside `A[x]`. -/
+theorem WMRealization.part_resp_provider_subset (R : WMRealization D K)
+    {lam : WMMid T} {g : WMGen T} (hd : WMDemand D s(lam, .provider g))
+    {A : {X : Set K // X.Nonempty}} (hA : R.role A = some (.mid lam))
+    {x : WMMax T} (hx : x ≠ .key g) :
+    R.part (R.resp hd hA (R.role_provider g)).1 x ⊆ R.part A.1 x :=
+  part_resp_subset_left R hd hA (R.role_provider g) (by simpa using hx)
+
+private lemma subset_of_resp_singleton_support (R : WMRealization D K)
+    {lam gam m target : WMMid T} (hd : WMDemand D s(lam, gam))
+    {X Y W : {A : Set K // A.Nonempty}}
+    (hX : R.role X = some (.mid lam)) (hY : R.role Y = some (.mid gam))
+    (hZ : R.role (R.resp hd hX hY) = some (.mid m))
+    {x : WMMax T} (huniq : ∀ y : WMMax T, m.HasMax y → y = x)
+    (hpartX : R.part X.1 x ⊆ W.1) (hpartY : R.part Y.1 x ⊆ W.1)
+    (hW : R.role W = some (.mid target)) (hne : target ≠ m) :
+    False := by
+  have hsub : (R.resp hd hX hY).1 ⊆ W.1 := by
+    rw [← R.part_eq_self_of_hasMax_unique hZ huniq]
+    exact (R.part_subset_union (R.resp_subset_union hd hX hY)).trans
+      (Set.union_subset hpartX hpartY)
+  exact R.not_subset_of_mid_ne hW hZ hne hsub
+
+variable {R : WMRealization D K}
+
+/-- Horizontal compatibility at `(i, j)`: `(τ (i, j), τ (i + 1, j)) ∈ D.horiz`. -/
+theorem CoordCycles.horiz_mem_of_cells (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    (c.tile (i, j), c.tile (i + 1, j)) ∈ D.horiz := by
+  let t := c.tile (i, j)
+  let u := c.tile (i + 1, j)
+  let Lh := R.resp (.d3_hSource t) (c.role_cell i j) (R.role_provider (.hSource t))
+  have hLh : R.role Lh = some (.mid (.gen (.hSource t))) := by
+    change R.role (R.resp (.d3_hSource t) (c.role_cell i j) (R.role_provider (.hSource t))) = _
+    rw [R.resp_role_eq, R.respRole_M6_eq_gen]
+  have hLh_sameCol : R.part Lh.1 .sameCol ⊆ (c.horiz.pos i).1 :=
+    (R.part_resp_provider_subset (.d3_hSource t) (c.role_cell i j) (by simp)).trans
+      ((c.part_cell_sameCol_subset_part i j).trans (R.part_subset _ _))
+  have hLh_sameRow : R.part Lh.1 .sameRow ⊆ (c.vert.pos j).1 :=
+    (R.part_resp_provider_subset (.d3_hSource t) (c.role_cell i j) (by simp)).trans
+      ((c.part_cell_sameRow_subset_part i j).trans (R.part_subset _ _))
+  let Uh := R.resp .d4_col (c.horiz.sep_role i) (R.role_provider .colStep)
+  have hUh : R.role Uh = some (.mid (.gen .colStep)) := by
+    change R.role (R.resp .d4_col (c.horiz.sep_role i) (R.role_provider .colStep)) = _
+    rw [R.resp_role_eq, R.respRole_M7_eq_colStep]
+  have hUh_nextCol : R.part Uh.1 .nextCol ⊆ (c.horiz.sep i).1 :=
+    (R.part_resp_provider_subset .d4_col (c.horiz.sep_role i) (by simp)).trans
+      (R.part_subset _ _)
+  have hUh_sameCol : R.part Uh.1 .sameCol ⊆ (c.horiz.pos i).1 :=
+    (R.part_resp_provider_subset .d4_col (c.horiz.sep_role i) (by simp)).trans
+      (c.part_colSep_sameCol_subset i)
+  let Oh := R.resp (.d5_col t) hLh hUh
+  have hOh : R.role Oh = some (.mid (.hExpected t)) := by
+    rcases R.respRole_M9_or (.d5_col t) hLh hUh with hbad | hgood
+    · exfalso
+      have hbad' : R.role (R.resp (.d5_col t) hLh hUh) = some (.mid .notSameCol) := by
+        rw [R.resp_role_eq, hbad]
+      exact subset_of_resp_singleton_support R (.d5_col t) hLh hUh hbad'
+        (fun y hy ↦ (WMMid.hasMax_notSameCol y).mp hy) hLh_sameCol hUh_sameCol
+        (c.horiz.pos_role i) (by simp)
+    · change R.role (R.resp (.d5_col t) hLh hUh) = _
+      rw [R.resp_role_eq, hgood]
+  have hOh_nextCol : R.part Oh.1 .nextCol ⊆ (c.horiz.sep i).1 :=
+    (part_resp_subset_right R (.d5_col t) hLh hUh (by simp)).trans hUh_nextCol
+  have hOh_sameRow : R.part Oh.1 .sameRow ⊆ (c.vert.pos j).1 :=
+    (part_resp_subset_left R (.d5_col t) hLh hUh (by simp)).trans hLh_sameRow
+  let Bh := R.resp (.d3_hCandidate u) (c.role_cell (i + 1) j) (R.role_provider (.hCandidate u))
+  have hBh : R.role Bh = some (.mid (.gen (.hCandidate u))) := by
+    change R.role (R.resp (.d3_hCandidate u) (c.role_cell (i + 1) j)
+      (R.role_provider (.hCandidate u))) = _
+    rw [R.resp_role_eq, R.respRole_M6_eq_gen]
+  have hBh_nextCol : R.part Bh.1 .nextCol ⊆ (c.horiz.sep i).1 :=
+    (R.part_resp_provider_subset (.d3_hCandidate u) (c.role_cell (i + 1) j) (by simp)).trans
+      ((c.part_cell_nextCol_subset_part (i + 1) j).trans (c.part_col_succ_nextCol_subset i))
+  have hBh_sameRow : R.part Bh.1 .sameRow ⊆ (c.vert.pos j).1 :=
+    (R.part_resp_provider_subset (.d3_hCandidate u) (c.role_cell (i + 1) j) (by simp)).trans
+      ((c.part_cell_sameRow_subset_part (i + 1) j).trans (R.part_subset _ _))
+  by_contra hnot
+  rcases R.respRole_M11_or (.d6 hnot) hOh hBh with hbad | hbad
+  · have hZ : R.role (R.resp (.d6 hnot) hOh hBh) = some (.mid .notNextCol) := by
+      rw [R.resp_role_eq, hbad]
+    exact subset_of_resp_singleton_support R (.d6 hnot) hOh hBh hZ
+      (fun y hy ↦ (WMMid.hasMax_notNextCol y).mp hy) hOh_nextCol hBh_nextCol
+      (c.horiz.sep_role i) (by simp)
+  · have hZ : R.role (R.resp (.d6 hnot) hOh hBh) = some (.mid .notSameRow) := by
+      rw [R.resp_role_eq, hbad]
+    exact subset_of_resp_singleton_support R (.d6 hnot) hOh hBh hZ
+      (fun y hy ↦ (WMMid.hasMax_notSameRow y).mp hy) hOh_sameRow hBh_sameRow
+      (c.vert.pos_role j) (by simp)
+
+/-- Vertical compatibility at `(i, j)`: `(τ (i, j), τ (i, j + 1)) ∈ D.vert`. -/
+theorem CoordCycles.vert_mem_of_cells (c : CoordCycles R)
+    (i : ZMod c.horiz.period) (j : ZMod c.vert.period) :
+    (c.tile (i, j), c.tile (i, j + 1)) ∈ D.vert := by
+  let t := c.tile (i, j)
+  let u := c.tile (i, j + 1)
+  let Lv := R.resp (.d3_vSource t) (c.role_cell i j) (R.role_provider (.vSource t))
+  have hLv : R.role Lv = some (.mid (.gen (.vSource t))) := by
+    change R.role (R.resp (.d3_vSource t) (c.role_cell i j) (R.role_provider (.vSource t))) = _
+    rw [R.resp_role_eq, R.respRole_M6_eq_gen]
+  have hLv_sameRow : R.part Lv.1 .sameRow ⊆ (c.vert.pos j).1 :=
+    (R.part_resp_provider_subset (.d3_vSource t) (c.role_cell i j) (by simp)).trans
+      ((c.part_cell_sameRow_subset_part i j).trans (R.part_subset _ _))
+  have hLv_sameCol : R.part Lv.1 .sameCol ⊆ (c.horiz.pos i).1 :=
+    (R.part_resp_provider_subset (.d3_vSource t) (c.role_cell i j) (by simp)).trans
+      ((c.part_cell_sameCol_subset_part i j).trans (R.part_subset _ _))
+  let Uv := R.resp .d4_row (c.vert.sep_role j) (R.role_provider .rowStep)
+  have hUv : R.role Uv = some (.mid (.gen .rowStep)) := by
+    change R.role (R.resp .d4_row (c.vert.sep_role j) (R.role_provider .rowStep)) = _
+    rw [R.resp_role_eq, R.respRole_M8_eq_rowStep]
+  have hUv_nextRow : R.part Uv.1 .nextRow ⊆ (c.vert.sep j).1 :=
+    (R.part_resp_provider_subset .d4_row (c.vert.sep_role j) (by simp)).trans
+      (R.part_subset _ _)
+  have hUv_sameRow : R.part Uv.1 .sameRow ⊆ (c.vert.pos j).1 :=
+    (R.part_resp_provider_subset .d4_row (c.vert.sep_role j) (by simp)).trans
+      (c.part_rowSep_sameRow_subset j)
+  let Ov := R.resp (.d5_row t) hLv hUv
+  have hOv : R.role Ov = some (.mid (.vExpected t)) := by
+    rcases R.respRole_M10_or (.d5_row t) hLv hUv with hbad | hgood
+    · exfalso
+      have hbad' : R.role (R.resp (.d5_row t) hLv hUv) = some (.mid .notSameRow) := by
+        rw [R.resp_role_eq, hbad]
+      exact subset_of_resp_singleton_support R (.d5_row t) hLv hUv hbad'
+        (fun y hy ↦ (WMMid.hasMax_notSameRow y).mp hy) hLv_sameRow hUv_sameRow
+        (c.vert.pos_role j) (by simp)
+    · change R.role (R.resp (.d5_row t) hLv hUv) = _
+      rw [R.resp_role_eq, hgood]
+  have hOv_nextRow : R.part Ov.1 .nextRow ⊆ (c.vert.sep j).1 :=
+    (part_resp_subset_right R (.d5_row t) hLv hUv (by simp)).trans hUv_nextRow
+  have hOv_sameCol : R.part Ov.1 .sameCol ⊆ (c.horiz.pos i).1 :=
+    (part_resp_subset_left R (.d5_row t) hLv hUv (by simp)).trans hLv_sameCol
+  let Bv := R.resp (.d3_vCandidate u) (c.role_cell i (j + 1)) (R.role_provider (.vCandidate u))
+  have hBv : R.role Bv = some (.mid (.gen (.vCandidate u))) := by
+    change R.role (R.resp (.d3_vCandidate u) (c.role_cell i (j + 1))
+      (R.role_provider (.vCandidate u))) = _
+    rw [R.resp_role_eq, R.respRole_M6_eq_gen]
+  have hBv_nextRow : R.part Bv.1 .nextRow ⊆ (c.vert.sep j).1 :=
+    (R.part_resp_provider_subset (.d3_vCandidate u) (c.role_cell i (j + 1)) (by simp)).trans
+      ((c.part_cell_nextRow_subset_part i (j + 1)).trans (c.part_row_succ_nextRow_subset j))
+  have hBv_sameCol : R.part Bv.1 .sameCol ⊆ (c.horiz.pos i).1 :=
+    (R.part_resp_provider_subset (.d3_vCandidate u) (c.role_cell i (j + 1)) (by simp)).trans
+      ((c.part_cell_sameCol_subset_part i (j + 1)).trans (R.part_subset _ _))
+  by_contra hnot
+  rcases R.respRole_M12_or (.d7 hnot) hOv hBv with hbad | hbad
+  · have hZ : R.role (R.resp (.d7 hnot) hOv hBv) = some (.mid .notNextRow) := by
+      rw [R.resp_role_eq, hbad]
+    exact subset_of_resp_singleton_support R (.d7 hnot) hOv hBv hZ
+      (fun y hy ↦ (WMMid.hasMax_notNextRow y).mp hy) hOv_nextRow hBv_nextRow
+      (c.vert.sep_role j) (by simp)
+  · have hZ : R.role (R.resp (.d7 hnot) hOv hBv) = some (.mid .notSameCol) := by
+      rw [R.resp_role_eq, hbad]
+    exact subset_of_resp_singleton_support R (.d7 hnot) hOv hBv hZ
+      (fun y hy ↦ (WMMid.hasMax_notSameCol y).mp hy) hOv_sameCol hBv_sameCol
+      (c.horiz.pos_role i) (by simp)
+
+/-- The tile map `c.tile` extracted from coordinate cycles `c` is a finite torus tiling of `D`. -/
+theorem CoordCycles.isTorusTiling (c : CoordCycles R) : IsTorusTiling D c.tile :=
+  isTorusTiling_iff.mpr
+    ⟨c.horiz.period_pos, c.vert.period_pos,
+      fun i j ↦ ⟨c.horiz_mem_of_cells i j, c.vert_mem_of_cells i j⟩⟩
+
+/-- Any finite realization `R` of `WM(D)` yields a finite torus tiling `τ : ZMod m × ZMod n → T`
+(`thm:realization-torus`). -/
+theorem realization_isTorusTiling (R : WMRealization D K) :
+    ∃ (m n : ℕ) (τ : ZMod m × ZMod n → T), IsTorusTiling D τ :=
+  let c := R.coordCycles
+  ⟨c.horiz.period, c.vert.period, c.tile, c.isTorusTiling⟩
+
+/-- Any finite realization `R` of `WM(D)` implies `TilesTorus D` (`thm:realization-torus`). -/
+theorem realization_tilesTorus (R : WMRealization D K) : TilesTorus D :=
+  tilesTorus_iff.mpr (realization_isTorusTiling R)
+
+/-- If `WM(D)` has a finite realization, then `D` tiles a finite torus
+(`thm:realization-torus`). -/
+theorem tilesTorus_of_hasFiniteRealization {T : Type u} (D : WangSystem T)
+    (h : HasFiniteRealization D) : TilesTorus D := by
+  rw [hasFiniteRealization_def] at h
+  obtain ⟨K, _, _, ⟨R⟩⟩ := h
+  exact realization_tilesTorus R
+
+end ProvidersAndTorus
+
+end Papers.arxiv_2609_11576

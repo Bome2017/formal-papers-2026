@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2603.23378"
+  description: "Lean 4 formalization of \"Letters of a given type in Catalan words: A continued fraction approach\" (arxiv:2603.23378)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Letters of a given type in Catalan words: A continued fraction approach"
+    authors:
+      - "Helmut Prodinger"
+    id: "https://arxiv.org/abs/2603.23378"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.23378"
+    source_category: "arxiv"
+    arxiv: "2603.23378"
+    arxiv_version: "v2"
+    submitted_date: "2026-04-24"
+    updated_date: "2026-04-27"
+    language: "en"
+    note: "source_tarball_sha256=7c50b85ad8e068c4a3ff035da3390cb1387855238901fad2a8ae474739ab90bb"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

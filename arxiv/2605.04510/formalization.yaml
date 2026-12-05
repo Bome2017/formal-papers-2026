@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2605.04510"
+  description: "Lean 4 formalization of \"Predictive and Prescriptive AI toward Optimizing Wildfire Suppression\" (arxiv:2605.04510)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Predictive and Prescriptive AI toward Optimizing Wildfire Suppression"
+    authors:
+      - "Leonard Boussioux"
+      - "Alexandre Jacquillat"
+      - "Ryne Reger"
+      - "Jacob Wachspress"
+    id: "arxiv:2605.04510"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.04510"
+    source_category: "arxiv"
+    arxiv: "2605.04510"
+    arxiv_version: "v1"
+    submitted_date: "2026-05-07"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes): Section 5.1 Proposition 1 earlier-shift closure hypothesis (with fireDemand q t₁ < J), Appendix B.2 demand reconstruction sign, uniform 1-based indexing in Appendices A.2/A.3/B.3, Theorem 1 / Appendix B.3 gamma normalization in GUB robustness, and Algorithm 2/7 restricted master/GUB-pool instantiations."
+
+review:
+  status: "agent-reviewed"

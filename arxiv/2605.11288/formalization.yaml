@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.11288"
+  description: "Lean 4 formalization of \"On $2$-factors of Hamiltonian graphs\" (arXiv:2605.11288)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On $2$-factors of Hamiltonian graphs"
+    authors:
+      - "Alberto Espuny Díaz"
+      - "António Girão"
+      - "Bertille Granet"
+      - "Gal Kronenberg"
+    id: "https://arxiv.org/abs/2605.11288"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.11288"
+    source_category: "arxiv"
+    arxiv: "2605.11288"
+    venue: "arXiv math.CO (2026)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,541 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Darren Gerrity, Ivan Soprunov, "On the
+   discrete Heine-Shephard problem for four lattice polygons", arXiv:2602.16104,
+   https://arxiv.org/abs/2602.16104. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import PaperLib.AlgebraicGeometry.CalabiYau.ReflexivePolytope
+public import PaperLib.Combinatorics.LatticePolytope.Unimodular
+public import PaperLib.Geometry.Convex.MixedVolume.Basic
+public import PaperLib.Geometry.Polygon.Pick
+public import TauCeti.Analysis.Matrix.EuclideanLin
+
+import PaperLib.Geometry.Convex.Zonotope
+
+/-!
+# Planar Lattice Polygons, Mixed Area, Lattice Width, and Discrete Diagrams
+
+Core definitions and definitional API lemmas for planar lattice polygons, segments, affine
+unimodular maps, normalized area and mixed area, directional lattice width, and continuous and
+discrete diagrams formalizing Sections 1, 2, and 4 of `arXiv:2602.16104`
+(`HS-problem-four-polygons-2-9-26.tex`).
+
+## Main declarations
+
+- `IsLatticePolygon`, `toConvexBody`, `latticeSeg`, `IsLatticeSeg`, `latticeSegLength`,
+  `stdSimplex2`, `unitSquare2`: nonempty planar lattice polygons, segments, and standard shapes.
+- `unimodularCLE`, `unimodularLinear`, `unimodularAffine`, `IsUnimodularEquiv`,
+  `IsLatticeTranslate`, `IsUnimodularTriangle`: affine unimodular transformations
+  $\mathrm{AGL}_2(\mathbb{Z})$ on $\mathbb{R}^2$.
+- `normVol2`, `normMixedArea`, `supportVal`, `dirWidth`, `dirLatticeWidth`: normalized volume,
+  normalized mixed area, support function, and directional lattice width.
+- `continuousDiagram`, `discreteDiagram`, `diagramSection`: continuous and discrete diagrams
+  $\Phi$ and sections $\Phi_{w_1, w_2}$.
+
+## Source correspondence (`HS-problem-four-polygons-2-9-26.tex`)
+
+- Section 1 & Section 2 (`e:volume-poly-dim2`, `e:polarization-2`): `IsLatticePolygon`,
+  `normVol2`, `normMixedArea`, `latticeSeg`, `latticeSegLength`, `stdSimplex2`, `unimodularAffine`,
+  `supportVal`, `dirLatticeWidth`.
+- Section 4: `continuousDiagram`, `discreteDiagram`, `diagramSection`.
+
+## Formalization Notes
+
+None in this module (see `README.md#formalization-notes` for Sections 4 and 6).
+-/
+
+public section
+
+open AlgebraicGeometry MeasureTheory Metric Set
+open scoped Matrix Pointwise RealInnerProductSpace
+
+namespace Papers.arxiv_2602_16104
+
+/-! ### Planar lattice polygons, segments, and standard shapes -/
+
+/-- A nonempty planar lattice polygon $P \in \mathcal{P}(\mathbb{Z}^2)$ in
+`EuclideanSpace ℝ (Fin 2)`. -/
+def IsLatticePolygon (P : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  AlgebraicGeometry.IsLatticePolytope P ∧ P.Nonempty
+
+/-- Definitional unfolding of `IsLatticePolygon`. -/
+theorem isLatticePolygon_def (P : Set (EuclideanSpace ℝ (Fin 2))) :
+    IsLatticePolygon P = (AlgebraicGeometry.IsLatticePolytope P ∧ P.Nonempty) := (rfl)
+
+@[simp]
+theorem isLatticePolygon_iff {P : Set (EuclideanSpace ℝ (Fin 2))} :
+    IsLatticePolygon P ↔ AlgebraicGeometry.IsLatticePolytope P ∧ P.Nonempty := Iff.rfl
+
+/-- Every nonempty lattice polygon is a lattice polytope. -/
+theorem IsLatticePolygon.isLatticePolytope {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) : AlgebraicGeometry.IsLatticePolytope P := hP.1
+
+/-- Every nonempty lattice polygon is nonempty. -/
+theorem IsLatticePolygon.nonempty {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) : P.Nonempty := hP.2
+
+/-- Every nonempty lattice polygon is convex. -/
+theorem IsLatticePolygon.convex {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) : Convex ℝ P := hP.1.convex
+
+/-- Every nonempty lattice polygon is compact. -/
+theorem IsLatticePolygon.isCompact {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) : IsCompact P := hP.1.isCompact
+
+/-- Every nonempty lattice polygon is closed. -/
+theorem IsLatticePolygon.isClosed {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) : IsClosed P := hP.1.isClosed
+
+/-- Every nonempty lattice polygon is bounded. -/
+theorem IsLatticePolygon.isBounded {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) : Bornology.IsBounded P := hP.1.isBounded
+
+/-- Every nonempty lattice polygon is a convex polytope. -/
+theorem IsLatticePolygon.isPolytope {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) : Convex.IsPolytope P := by
+  classical
+  obtain ⟨S, rfl⟩ := hP.1
+  refine ⟨S.image (AlgebraicGeometry.intToEuclidean 2), ?_⟩
+  rw [Finset.coe_image, AlgebraicGeometry.latticePolytope_def]
+
+/-- The lattice polytope generated by a nonempty finite set of integer vectors is a nonempty
+lattice polygon. -/
+theorem isLatticePolygon_latticePolytope {S : Finset (Fin 2 → ℤ)} (hS : S.Nonempty) :
+    IsLatticePolygon (AlgebraicGeometry.latticePolytope S) := by
+  refine ⟨AlgebraicGeometry.isLatticePolytope_latticePolytope S, ?_⟩
+  obtain ⟨v, hv⟩ := hS
+  exact ⟨AlgebraicGeometry.intToEuclidean 2 v,
+    AlgebraicGeometry.intToEuclidean_mem_latticePolytope hv⟩
+
+/-- Bundle a nonempty lattice polygon as a `ConvexBody (EuclideanSpace ℝ (Fin 2))`. -/
+def IsLatticePolygon.toConvexBody {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) : ConvexBody (EuclideanSpace ℝ (Fin 2)) where
+  carrier := P
+  convex' := hP.convex
+  isCompact' := hP.isCompact
+  nonempty' := hP.nonempty
+
+@[simp]
+theorem IsLatticePolygon.coe_toConvexBody {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) :
+    (hP.toConvexBody : Set (EuclideanSpace ℝ (Fin 2))) = P := (rfl)
+
+/-- The closed lattice segment connecting lattice points `a` and `b` in `ℝ²`. -/
+noncomputable def latticeSeg (a b : Fin 2 → ℤ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+  segment ℝ (AlgebraicGeometry.intToEuclidean 2 a) (AlgebraicGeometry.intToEuclidean 2 b)
+
+/-- Definitional unfolding of `latticeSeg`. -/
+theorem latticeSeg_def (a b : Fin 2 → ℤ) :
+    latticeSeg a b =
+      segment ℝ (AlgebraicGeometry.intToEuclidean 2 a) (AlgebraicGeometry.intToEuclidean 2 b) :=
+  (rfl)
+
+/-- Symmetry of the endpoints of a lattice segment. -/
+theorem latticeSeg_comm (a b : Fin 2 → ℤ) : latticeSeg a b = latticeSeg b a :=
+  segment_symm ℝ (AlgebraicGeometry.intToEuclidean 2 a) (AlgebraicGeometry.intToEuclidean 2 b)
+
+/-- A lattice segment coincides with the lattice polytope spanned by `{a, b}`. -/
+theorem latticeSeg_eq_latticePolytope (a b : Fin 2 → ℤ) :
+    latticeSeg a b = AlgebraicGeometry.latticePolytope ({a, b} : Finset (Fin 2 → ℤ)) := by
+  classical
+  rw [latticeSeg_def, AlgebraicGeometry.latticePolytope_def, Finset.coe_insert,
+    Finset.coe_singleton, Set.image_insert_eq, Set.image_singleton, convexHull_pair]
+
+/-- Every lattice segment is a nonempty lattice polygon. -/
+theorem isLatticePolygon_latticeSeg (a b : Fin 2 → ℤ) : IsLatticePolygon (latticeSeg a b) := by
+  rw [latticeSeg_eq_latticePolytope]
+  exact isLatticePolygon_latticePolytope ⟨a, Finset.mem_insert_self a {b}⟩
+
+/-- Predicate stating that `I` is a (possibly degenerate) lattice segment. -/
+def IsLatticeSeg (I : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  ∃ a b : Fin 2 → ℤ, I = latticeSeg a b
+
+/-- Definitional unfolding of `IsLatticeSeg`. -/
+theorem isLatticeSeg_def (I : Set (EuclideanSpace ℝ (Fin 2))) :
+    IsLatticeSeg I = ∃ a b : Fin 2 → ℤ, I = latticeSeg a b := (rfl)
+
+@[simp]
+theorem isLatticeSeg_iff {I : Set (EuclideanSpace ℝ (Fin 2))} :
+    IsLatticeSeg I ↔ ∃ a b : Fin 2 → ℤ, I = latticeSeg a b := Iff.rfl
+
+/-- Every lattice segment satisfies `IsLatticeSeg`. -/
+theorem isLatticeSeg_latticeSeg (a b : Fin 2 → ℤ) : IsLatticeSeg (latticeSeg a b) :=
+  ⟨a, b, rfl⟩
+
+/-- Every lattice segment is a nonempty lattice polygon. -/
+theorem IsLatticeSeg.isLatticePolygon {I : Set (EuclideanSpace ℝ (Fin 2))} (hI : IsLatticeSeg I) :
+    IsLatticePolygon I := by
+  rcases hI with ⟨a, b, rfl⟩
+  exact isLatticePolygon_latticeSeg a b
+
+/-- The lattice length $\mathrm{Vol}_1(I) = |I \cap \mathbb{Z}^2| - 1$ of a lattice segment. -/
+noncomputable def latticeSegLength (I : Set (EuclideanSpace ℝ (Fin 2))) : ℕ :=
+  Set.ncard (Polygon.latticePoints I) - 1
+
+/-- Definitional unfolding of `latticeSegLength`. -/
+theorem latticeSegLength_def (I : Set (EuclideanSpace ℝ (Fin 2))) :
+    latticeSegLength I = Set.ncard (Polygon.latticePoints I) - 1 := (rfl)
+
+/-- The lattice length of `latticeSeg a b` equals $\gcd(b_0 - a_0, b_1 - a_1)$. -/
+@[simp]
+theorem latticeSegLength_latticeSeg (a b : Fin 2 → ℤ) :
+    latticeSegLength (latticeSeg a b) = Int.gcd (b 0 - a 0) (b 1 - a 1) := by
+  rw [latticeSegLength_def, latticeSeg_def, Polygon.ncard_latticePoints_segment]
+  omega
+
+/-- The standard 2-simplex $\Delta_2 = \mathrm{conv}\{(0,0), e_1, e_2\}$. -/
+noncomputable def stdSimplex2 : Set (EuclideanSpace ℝ (Fin 2)) :=
+  AlgebraicGeometry.latticePolytope ({![0, 0], ![1, 0], ![0, 1]} : Finset (Fin 2 → ℤ))
+
+/-- Definitional unfolding of `stdSimplex2`. -/
+theorem stdSimplex2_def :
+    stdSimplex2 =
+      AlgebraicGeometry.latticePolytope
+        ({![0, 0], ![1, 0], ![0, 1]} : Finset (Fin 2 → ℤ)) :=
+  (rfl)
+
+/-- `stdSimplex2` is a nonempty lattice polygon. -/
+theorem isLatticePolygon_stdSimplex2 : IsLatticePolygon stdSimplex2 :=
+  isLatticePolygon_latticePolytope ⟨![0, 0], Finset.mem_insert_self _ _⟩
+
+/-- The standard unit square $\mathrm{conv}\{(0,0), (1,0), (0,1), (1,1)\}$. -/
+noncomputable def unitSquare2 : Set (EuclideanSpace ℝ (Fin 2)) :=
+  AlgebraicGeometry.latticePolytope
+    ({![0, 0], ![1, 0], ![0, 1], ![1, 1]} : Finset (Fin 2 → ℤ))
+
+/-- Definitional unfolding of `unitSquare2`. -/
+theorem unitSquare2_def :
+    unitSquare2 =
+      AlgebraicGeometry.latticePolytope
+        ({![0, 0], ![1, 0], ![0, 1], ![1, 1]} : Finset (Fin 2 → ℤ)) :=
+  (rfl)
+
+/-- `unitSquare2` is a nonempty lattice polygon. -/
+theorem isLatticePolygon_unitSquare2 : IsLatticePolygon unitSquare2 :=
+  isLatticePolygon_latticePolytope ⟨![0, 0], Finset.mem_insert_self _ _⟩
+
+/-! ### Affine unimodular transformations -/
+
+/-- Unimodular continuous linear equivalence on `EuclideanSpace ℝ (Fin 2)` induced by
+`A : Matrix.GeneralLinearGroup (Fin 2) ℤ`. -/
+noncomputable def unimodularCLE (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) :
+    EuclideanSpace ℝ (Fin 2) ≃L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+  Matrix.GeneralLinearGroup.ofEuclideanCLE.symm
+    (Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) A)
+
+/-- Definitional unfolding of `unimodularCLE`. -/
+theorem unimodularCLE_def (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) :
+    unimodularCLE A =
+      Matrix.GeneralLinearGroup.ofEuclideanCLE.symm
+        (Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) A) :=
+  (rfl)
+
+/-- Unimodular linear equivalence on `EuclideanSpace ℝ (Fin 2)` induced by
+`A : Matrix.GeneralLinearGroup (Fin 2) ℤ`. -/
+noncomputable def unimodularLinear (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) :
+    EuclideanSpace ℝ (Fin 2) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+  (unimodularCLE A).toLinearEquiv
+
+/-- Definitional unfolding of `unimodularLinear`. -/
+theorem unimodularLinear_toLinearMap (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) :
+    (unimodularLinear A : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) =
+      Matrix.toEuclideanLin ((A : Matrix (Fin 2) (Fin 2) ℤ).map Int.cast) := by
+  change ((unimodularCLE A : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] EuclideanSpace ℝ (Fin 2)) :
+      EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) = _
+  rw [unimodularCLE_def, Matrix.GeneralLinearGroup.ofEuclideanCLE_symm_apply]
+  ext x i
+  simp [Matrix.toEuclideanCLE_apply]
+
+theorem unimodularLinear_apply (A : Matrix.GeneralLinearGroup (Fin 2) ℤ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    unimodularLinear A x =
+      Matrix.toEuclideanLin ((A : Matrix (Fin 2) (Fin 2) ℤ).map Int.cast) x := by
+  simpa using LinearMap.congr_fun (unimodularLinear_toLinearMap A) x
+
+theorem unimodularLinear_symm_apply (A : Matrix.GeneralLinearGroup (Fin 2) ℤ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    (unimodularLinear A).symm x =
+      Matrix.toEuclideanLin (((A⁻¹ : Matrix.GeneralLinearGroup (Fin 2) ℤ) :
+        Matrix (Fin 2) (Fin 2) ℤ).map Int.cast) x := by
+  change (unimodularCLE A).symm x = _
+  rw [unimodularCLE_def, Matrix.GeneralLinearGroup.ofEuclideanCLE_symm_apply,
+    Matrix.toEuclideanCLE_symm_apply]
+  congr 2
+  have hmul :
+      ((Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) A :
+        Matrix.GeneralLinearGroup (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) *
+      ((Matrix.GeneralLinearGroup.map (Int.castRingHom ℝ) A⁻¹ :
+        Matrix.GeneralLinearGroup (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) = 1 := by
+    rw [← Units.val_mul, ← map_mul, mul_inv_cancel, map_one, Units.val_one]
+  exact Matrix.inv_eq_right_inv hmul
+
+/-- Coordinatewise evaluation of `unimodularLinear A` on an embedded integer vector. -/
+@[simp]
+theorem unimodularLinear_intToEuclidean (A : Matrix.GeneralLinearGroup (Fin 2) ℤ)
+    (z : Fin 2 → ℤ) :
+    unimodularLinear A (AlgebraicGeometry.intToEuclidean 2 z) =
+      AlgebraicGeometry.intToEuclidean 2 ((A : Matrix (Fin 2) (Fin 2) ℤ) *ᵥ z) := by
+  ext i
+  rw [unimodularLinear_apply, ← Matrix.toEuclideanCLM_apply]
+  simp [Matrix.mulVec, dotProduct]
+
+/-- Applying `unimodularLinear 1` acts as the identity. -/
+@[simp]
+theorem unimodularLinear_one (x : EuclideanSpace ℝ (Fin 2)) :
+    unimodularLinear (1 : Matrix.GeneralLinearGroup (Fin 2) ℤ) x = x := by
+  ext i
+  rw [unimodularLinear_apply, ← Matrix.toEuclideanCLM_apply]
+  simp
+
+/-- Determinant of `unimodularLinear A` has absolute value `1`. -/
+theorem abs_det_unimodularLinear (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) :
+    |LinearMap.det (unimodularLinear A :
+      EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2))| = 1 := by
+  rw [unimodularLinear_toLinearMap, ← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]
+  have hdet : LinearMap.det (Matrix.toEuclideanCLM (𝕜 := ℝ)
+      ((A : Matrix (Fin 2) (Fin 2) ℤ).map Int.cast) :
+      EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) =
+      (((A : Matrix (Fin 2) (Fin 2) ℤ).det : ℤ) : ℝ) := by
+    change (Matrix.toEuclideanCLM (𝕜 := ℝ)
+      ((A : Matrix (Fin 2) (Fin 2) ℤ).map Int.cast)).det = _
+    rw [Matrix.det_toEuclideanCLM]
+    exact (RingHom.map_det (Int.castRingHom ℝ) (A : Matrix (Fin 2) (Fin 2) ℤ)).symm
+  rw [hdet]
+  have hunit : IsUnit (A : Matrix (Fin 2) (Fin 2) ℤ).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp A.isUnit
+  rcases Int.isUnit_iff.mp hunit with h | h <;> simp [h]
+
+/-- Affine unimodular equivalence $x \mapsto A x + b$ in $\mathrm{AGL}_2(\mathbb{Z})$. -/
+noncomputable def unimodularAffine (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) (b : Fin 2 → ℤ) :
+    EuclideanSpace ℝ (Fin 2) ≃ᵃ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+  (unimodularLinear A).toAffineEquiv.trans
+    (AffineEquiv.constVAdd ℝ (EuclideanSpace ℝ (Fin 2)) (AlgebraicGeometry.intToEuclidean 2 b))
+
+/-- Definitional unfolding of `unimodularAffine`. -/
+theorem unimodularAffine_def (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) (b : Fin 2 → ℤ) :
+    unimodularAffine A b =
+      (unimodularLinear A).toAffineEquiv.trans
+        (AffineEquiv.constVAdd ℝ (EuclideanSpace ℝ (Fin 2))
+          (AlgebraicGeometry.intToEuclidean 2 b)) :=
+  (rfl)
+
+@[simp]
+theorem unimodularAffine_apply (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) (b : Fin 2 → ℤ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    unimodularAffine A b x = unimodularLinear A x + AlgebraicGeometry.intToEuclidean 2 b := by
+  rw [unimodularAffine_def]
+  simp [vadd_eq_add, add_comm]
+
+theorem unimodularAffine_intToEuclidean (A : Matrix.GeneralLinearGroup (Fin 2) ℤ)
+    (b z : Fin 2 → ℤ) :
+    unimodularAffine A b (AlgebraicGeometry.intToEuclidean 2 z) =
+      AlgebraicGeometry.intToEuclidean 2 ((A : Matrix (Fin 2) (Fin 2) ℤ) *ᵥ z + b) := by
+  rw [unimodularAffine_apply, unimodularLinear_intToEuclidean, map_add]
+
+/-- Image of a nonempty lattice polygon under an affine unimodular map is again a nonempty
+lattice polygon. -/
+theorem IsLatticePolygon.image_unimodularAffine {P : Set (EuclideanSpace ℝ (Fin 2))}
+    (hP : IsLatticePolygon P) (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) (b : Fin 2 → ℤ) :
+    IsLatticePolygon (unimodularAffine A b '' P) := by
+  classical
+  obtain ⟨⟨S, rfl⟩, hne⟩ := hP
+  refine ⟨⟨S.image (fun z ↦ (A : Matrix (Fin 2) (Fin 2) ℤ) *ᵥ z + b), ?_⟩, hne.image _⟩
+  rw [AlgebraicGeometry.latticePolytope_def, AlgebraicGeometry.latticePolytope_def]
+  change (unimodularAffine A b : EuclideanSpace ℝ (Fin 2) →ᵃ[ℝ]
+      EuclideanSpace ℝ (Fin 2)) '' _ = _
+  rw [AffineMap.image_convexHull]
+  congr 1
+  ext y
+  simp only [Set.mem_image, Finset.mem_coe, Finset.mem_image]
+  constructor
+  · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
+    exact ⟨(A : Matrix (Fin 2) (Fin 2) ℤ) *ᵥ z + b, ⟨z, hz, rfl⟩,
+      (unimodularAffine_intToEuclidean A b z).symm⟩
+  · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
+    exact ⟨AlgebraicGeometry.intToEuclidean 2 z, ⟨z, hz, rfl⟩,
+      unimodularAffine_intToEuclidean A b z⟩
+
+/-- Unimodular affine equivalence between two subsets of `ℝ²`. -/
+def IsUnimodularEquiv (P Q : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  ∃ (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) (b : Fin 2 → ℤ),
+    Q = unimodularAffine A b '' P
+
+/-- Definitional unfolding of `IsUnimodularEquiv`. -/
+theorem isUnimodularEquiv_def (P Q : Set (EuclideanSpace ℝ (Fin 2))) :
+    IsUnimodularEquiv P Q =
+      ∃ (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) (b : Fin 2 → ℤ),
+        Q = unimodularAffine A b '' P :=
+  (rfl)
+
+@[simp]
+theorem isUnimodularEquiv_iff {P Q : Set (EuclideanSpace ℝ (Fin 2))} :
+    IsUnimodularEquiv P Q ↔
+      ∃ (A : Matrix.GeneralLinearGroup (Fin 2) ℤ) (b : Fin 2 → ℤ),
+        Q = unimodularAffine A b '' P :=
+  Iff.rfl
+
+/-- Translation equivalence by an integer vector between two subsets of `ℝ²`. -/
+def IsLatticeTranslate (P Q : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  ∃ b : Fin 2 → ℤ, Q = AlgebraicGeometry.intToEuclidean 2 b +ᵥ P
+
+/-- Definitional unfolding of `IsLatticeTranslate`. -/
+theorem isLatticeTranslate_def (P Q : Set (EuclideanSpace ℝ (Fin 2))) :
+    IsLatticeTranslate P Q =
+      ∃ b : Fin 2 → ℤ, Q = AlgebraicGeometry.intToEuclidean 2 b +ᵥ P :=
+  (rfl)
+
+@[simp]
+theorem isLatticeTranslate_iff {P Q : Set (EuclideanSpace ℝ (Fin 2))} :
+    IsLatticeTranslate P Q ↔
+      ∃ b : Fin 2 → ℤ, Q = AlgebraicGeometry.intToEuclidean 2 b +ᵥ P :=
+  Iff.rfl
+
+/-- Every lattice translate is unimodularly equivalent. -/
+theorem IsLatticeTranslate.isUnimodularEquiv {P Q : Set (EuclideanSpace ℝ (Fin 2))}
+    (h : IsLatticeTranslate P Q) : IsUnimodularEquiv P Q := by
+  rcases h with ⟨b, rfl⟩
+  refine ⟨1, b, ?_⟩
+  ext x
+  simp only [Set.mem_image, unimodularAffine_apply, unimodularLinear_one, Set.mem_vadd_set,
+    vadd_eq_add]
+  exact ⟨fun ⟨y, hy, hxy⟩ ↦ ⟨y, hy, by simpa [add_comm] using hxy⟩,
+    fun ⟨y, hy, hxy⟩ ↦ ⟨y, hy, by simpa [add_comm] using hxy⟩⟩
+
+/-- A unimodular triangle is a lattice polygon $\mathrm{AGL}_2(\mathbb{Z})$-equivalent to
+`stdSimplex2`. -/
+def IsUnimodularTriangle (T : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  IsUnimodularEquiv stdSimplex2 T
+
+/-- Definitional unfolding of `IsUnimodularTriangle`. -/
+theorem isUnimodularTriangle_def (T : Set (EuclideanSpace ℝ (Fin 2))) :
+    IsUnimodularTriangle T = IsUnimodularEquiv stdSimplex2 T := (rfl)
+
+@[simp]
+theorem isUnimodularTriangle_iff {T : Set (EuclideanSpace ℝ (Fin 2))} :
+    IsUnimodularTriangle T ↔ IsUnimodularEquiv stdSimplex2 T := Iff.rfl
+
+/-! ### Normalized area, normalized mixed area, support function, and lattice width -/
+
+/-- The normalized planar area $\mathrm{Vol}_2(P) = 2 \mathrm{vol}_2(P)$. -/
+noncomputable def normVol2 (P : Set (EuclideanSpace ℝ (Fin 2))) : ℝ :=
+  2 * MeasureTheory.volume.real P
+
+/-- Definitional unfolding of `normVol2`. -/
+theorem normVol2_def (P : Set (EuclideanSpace ℝ (Fin 2))) :
+    normVol2 P = 2 * MeasureTheory.volume.real P := (rfl)
+
+/-- The normalized mixed area $\mathrm{V}(P, Q) = 2 \mathrm{v}(P, Q)$. -/
+noncomputable def normMixedArea (P Q : Set (EuclideanSpace ℝ (Fin 2))) : ℝ :=
+  2 * Convex.mixedVolume ![P, Q]
+
+/-- Definitional unfolding of `normMixedArea`. -/
+theorem normMixedArea_def (P Q : Set (EuclideanSpace ℝ (Fin 2))) :
+    normMixedArea P Q = 2 * Convex.mixedVolume ![P, Q] := (rfl)
+
+/-- The support function $h_P(u) = \sup \{\langle x, u \rangle : x \in P\}$ of `P` in direction
+`u`. -/
+noncomputable def supportVal (P : Set (EuclideanSpace ℝ (Fin 2)))
+    (u : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+  sSup ((fun x : EuclideanSpace ℝ (Fin 2) ↦ inner ℝ x u) '' P)
+
+/-- Definitional unfolding of `supportVal`. -/
+theorem supportVal_def (P : Set (EuclideanSpace ℝ (Fin 2))) (u : EuclideanSpace ℝ (Fin 2)) :
+    supportVal P u = sSup ((fun x : EuclideanSpace ℝ (Fin 2) ↦ inner ℝ x u) '' P) := (rfl)
+
+/-- Agreement between `supportVal` and `ConvexBody.innerSupportFun`. -/
+@[simp]
+theorem supportVal_coe_convexBody (K : ConvexBody (EuclideanSpace ℝ (Fin 2)))
+    (u : EuclideanSpace ℝ (Fin 2)) :
+    supportVal (K : Set (EuclideanSpace ℝ (Fin 2))) u = K.innerSupportFun u :=
+  (ConvexBody.innerSupportFun_def K u).symm
+
+/-- Directional width $w_u(P) = h_P(u) + h_P(-u)$ of `P` along `u`. -/
+noncomputable def dirWidth (u : EuclideanSpace ℝ (Fin 2))
+    (P : Set (EuclideanSpace ℝ (Fin 2))) : ℝ :=
+  supportVal P u + supportVal P (-u)
+
+/-- Definitional unfolding of `dirWidth`. -/
+theorem dirWidth_def (u : EuclideanSpace ℝ (Fin 2)) (P : Set (EuclideanSpace ℝ (Fin 2))) :
+    dirWidth u P = supportVal P u + supportVal P (-u) := (rfl)
+
+/-- Directional lattice width $w_u(P)$ along an integer vector `u : Fin 2 → ℤ`. -/
+noncomputable def dirLatticeWidth (u : Fin 2 → ℤ) (P : Set (EuclideanSpace ℝ (Fin 2))) : ℝ :=
+  dirWidth (AlgebraicGeometry.intToEuclidean 2 u) P
+
+/-- Definitional unfolding of `dirLatticeWidth`. -/
+theorem dirLatticeWidth_def (u : Fin 2 → ℤ) (P : Set (EuclideanSpace ℝ (Fin 2))) :
+    dirLatticeWidth u P = dirWidth (AlgebraicGeometry.intToEuclidean 2 u) P := (rfl)
+
+/-! ### Continuous and discrete diagrams -/
+
+/-- The continuous diagram of directional widths and normalized mixed area of two planar convex
+bodies along `u`. -/
+def continuousDiagram (u : EuclideanSpace ℝ (Fin 2)) : Set (ℝ × ℝ × ℝ) :=
+  {t | ∃ K L : ConvexBody (EuclideanSpace ℝ (Fin 2)),
+    t = (dirWidth u (K : Set _), normMixedArea (K : Set _) (L : Set _), dirWidth u (L : Set _))}
+
+/-- Definitional unfolding of `continuousDiagram`. -/
+theorem continuousDiagram_def (u : EuclideanSpace ℝ (Fin 2)) :
+    continuousDiagram u =
+      {t | ∃ K L : ConvexBody (EuclideanSpace ℝ (Fin 2)),
+        t = (dirWidth u (K : Set _), normMixedArea (K : Set _) (L : Set _),
+          dirWidth u (L : Set _))} :=
+  (rfl)
+
+@[simp]
+theorem mem_continuousDiagram_iff {u : EuclideanSpace ℝ (Fin 2)} {t : ℝ × ℝ × ℝ} :
+    t ∈ continuousDiagram u ↔
+      ∃ K L : ConvexBody (EuclideanSpace ℝ (Fin 2)),
+        t = (dirWidth u (K : Set _), normMixedArea (K : Set _) (L : Set _),
+          dirWidth u (L : Set _)) :=
+  Iff.rfl
+
+/-- The discrete diagram $\Phi = \mathrm{Im}\,\varphi$ in direction `u`, collecting triples
+$(w_u(P), \mathrm{V}(P, Q), w_u(Q)) \in \mathbb{N}^3$ for $P, Q \in \mathcal{P}(\mathbb{Z}^2)$. -/
+def discreteDiagram (u : Fin 2 → ℤ) : Set (ℕ × ℕ × ℕ) :=
+  {t | ∃ P Q : Set (EuclideanSpace ℝ (Fin 2)),
+    IsLatticePolygon P ∧ IsLatticePolygon Q ∧
+      (t.1 : ℝ) = dirLatticeWidth u P ∧
+      (t.2.1 : ℝ) = normMixedArea P Q ∧
+      (t.2.2 : ℝ) = dirLatticeWidth u Q}
+
+/-- Definitional unfolding of `discreteDiagram`. -/
+theorem discreteDiagram_def (u : Fin 2 → ℤ) :
+    discreteDiagram u =
+      {t | ∃ P Q : Set (EuclideanSpace ℝ (Fin 2)),
+        IsLatticePolygon P ∧ IsLatticePolygon Q ∧
+          (t.1 : ℝ) = dirLatticeWidth u P ∧
+          (t.2.1 : ℝ) = normMixedArea P Q ∧
+          (t.2.2 : ℝ) = dirLatticeWidth u Q} :=
+  (rfl)
+
+@[simp]
+theorem mem_discreteDiagram_iff {u : Fin 2 → ℤ} {t : ℕ × ℕ × ℕ} :
+    t ∈ discreteDiagram u ↔
+      ∃ P Q : Set (EuclideanSpace ℝ (Fin 2)),
+        IsLatticePolygon P ∧ IsLatticePolygon Q ∧
+          (t.1 : ℝ) = dirLatticeWidth u P ∧
+          (t.2.1 : ℝ) = normMixedArea P Q ∧
+          (t.2.2 : ℝ) = dirLatticeWidth u Q :=
+  Iff.rfl
+
+/-- The section $\Phi_{w_1, w_2} = \{v \in \mathbb{N} : (w_1, v, w_2) \in \Phi\}$ of the discrete
+diagram. -/
+def diagramSection (u : Fin 2 → ℤ) (w₁ w₂ : ℕ) : Set ℕ :=
+  {v | (w₁, v, w₂) ∈ discreteDiagram u}
+
+/-- Definitional unfolding of `diagramSection`. -/
+theorem diagramSection_def (u : Fin 2 → ℤ) (w₁ w₂ : ℕ) :
+    diagramSection u w₁ w₂ = {v | (w₁, v, w₂) ∈ discreteDiagram u} := (rfl)
+
+@[simp]
+theorem mem_diagramSection_iff {u : Fin 2 → ℤ} {w₁ w₂ v : ℕ} :
+    v ∈ diagramSection u w₁ w₂ ↔ (w₁, v, w₂) ∈ discreteDiagram u := Iff.rfl
+
+end Papers.arxiv_2602_16104

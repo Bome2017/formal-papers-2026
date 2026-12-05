@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.35920"
+  description: "Lean 4 formalization of \"Geometric priors for single-patch neural Calabi--Yau metrics on the quintic: a conservative fixed-$ψ$ Ablation study\" (arXiv:2610.35920)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Geometric priors for single-patch neural Calabi--Yau metrics on the quintic: a conservative fixed-$ψ$ Ablation study"
+    authors:
+      - "D Yang Eng"
+    id: "https://arxiv.org/abs/2610.35920"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.35920"
+    source_category: "arxiv"
+    arxiv: "2610.35920"
+    arxiv_version: "v1"
+    submitted_date: "2026-10-11"
+    updated_date: "2026-10-28"
+    doi: "10.1088/2632-2153/ae7494"
+    venue: "2026 Mach. Learn.: Sci. Technol. 7 035049"
+
+classification:
+  arxiv:
+    - "math.AG"
+    - "cs.LG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

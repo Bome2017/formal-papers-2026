@@ -1,0 +1,102 @@
+# Critical Sets of Latin Squares Based on Autoparatopisms (`arXiv:2609.21532v1`)
+
+Lean 4 formalization of *Critical sets of Latin squares based on autoparatopisms* by Manuel González-Regadera, Raúl M. Falcón, and María Dolores Frau, built over `Mathlib`, `TauCeti`, and `PaperLib`.
+
+## Source & Attribution
+
+- **Title**: *Critical sets of Latin squares based on autoparatopisms*
+- **Author(s)**: Manuel González-Regadera, Raúl M. Falcón, María Dolores Frau
+- **Copyright**: Copyright © 2026 Manuel González-Regadera, Raúl M. Falcón, María Dolores Frau (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2609.21532 (`arXiv:2609.21532v1`); DOI: https://doi.org/10.1007/s10623-026-01959-y; Des. Codes Cryptogr. 94, 227 (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Mathematical scope**:
+  - Formalizes the group-theoretic model of paratopisms on $S_3 \wr S_\alpha$, actions on partial and total Latin squares, autoparatopism subgroups (`apar`, `atop`, `apar_{(12)}`), fixed-square loci $\mathcal{L}(\Theta)$, $\Theta$-completability, $\Theta$-critical sets $\mathrm{CS}_\Theta(L)$, extremal sizes $\mathrm{scs}_\Theta(L)$, $\mathrm{lcs}_\Theta(L)$, $\mathrm{scs}_\Theta(n)$, $\mathrm{lcs}_\Theta(n)$, and $\Theta$-orbits of entries $\mathrm{Orb}_\Theta(L)$ (`Defs.lean`).
+  - Formalizes all Section 1–4 definitions, lemmas, propositions, theorems, corollaries, algorithmic soundness theorems (`alg1Sizes` for Algorithm 1 and `alg2StepSpectrum` for Algorithm 2), and worked examples (Examples 2.8, 2.10, 2.13, 4.1, and 4.2), together with self-contained proofs of the Cavenagh–Falcón orbit-replacement trade construction (cited in Theorem 2.9) and the Mendis–Wanless normal-form conjugation reduction (cited in Theorem 3.4).
+  - **Proposition 2.5**: All per-square inequalities `scsTheta Θ L ≤ scsTheta (Θ ^ k) L` and the minimum over $0 \le k < o(\Theta)$ are proved unconditionally for $L \in \mathcal{L}(\Theta)$. At the order level, the source proof's deduction from Lemma 2.4 directly yields `scsThetaOrder n Θ ≤ sInf ((scsTheta (Θ ^ k)) '' fixedLatinSquares Θ)` (`scsThetaOrder_le_sInf_pow_image`), because $\mathcal{L}(\Theta^k)$ can properly contain $\mathcal{L}(\Theta)$. The full order-level inequality `scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k)` is proved whenever `fixedLatinSquares (Θ ^ k) = fixedLatinSquares Θ` (in particular whenever `Nat.Coprime k (orderOf Θ)`), whenever a minimizer for $\Theta^k$ lies in $\mathcal{L}(\Theta)$, and unconditionally for $n \le 2$; no counterexample is known (verified exhaustively for $n \le 4$ and across all tabulated conjugacy classes for $n \in \{5, 6\}$). See [Formalization Notes](#formalization-notes) for details.
+  - **Non-theorem source content**: Appendices A and B (Tables 2–10 and Figure 2 / `Time.pdf`) present GAP computational enumerations and timings rather than mathematical theorems; the representative squares (`L_3`, `L_{4.1}`, `L_{4.2}`, `L_{5.1}`, `L_{5.2}`, `L_{6.1}`) and the critical-set witnesses for classes `c_{3.10}` and `c_{4.2.12}` are formalized directly. The Section 4 remark comparing $|\mathcal{L}(10)| < 2^{128} < |\mathcal{L}(11)|$ for brute-force resistance is heuristic commentary, while all formal key-recovery, indispensability, and orbit-substitute properties of the secret sharing scheme are proved.
+  - **Source discrepancies**: The Proposition 2.5 order-level qualification and six discrepancies in `arXiv:2609.21532v1` are documented with compiling formal counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
+
+## Canonical Carriers & Shared Modules
+
+- `PaperLib.Combinatorics.LatinSquare.Basic`: `LatinSquare α`, `IsPartialLatinSquare`, `PartialRefines`, `PartialExtends`, `LatinSquare.tripleSet`, `LatinSquare.IsOrthogonalArray3`, `LatinSquare.Isotopism`, `LatinSquare.parastrophy`.
+- `PaperLib.Combinatorics.LatinSquare.CriticalSet`: `LatinSquare.filledCells`, `LatinSquare.filledCellCount`, `LatinSquare.eraseCell`, `LatinSquare.IsDefiningSet`, `LatinSquare.IsCriticalSet`, `LatinSquare.scs`, `LatinSquare.scsOrder`.
+- `PaperLib.Combinatorics.LatinSquare.CriticalSetBounds` (added for shared Latin square critical-set theory): `LatinSquare.lcs`, `LatinSquare.lcsOrder`, `LatinSquare.backCirculant`, `LatinSquare.scsOrder_two_mul_le` (Curran–van Rees even-order bound), `LatinSquare.NelderCriticalSetConjecture`, `LatinSquare.EvenNelderCriticalSetConjecture`, and `LatinSquare.scsOrder_eq_sq_div_four_of_le_three`.
+- `PaperLib.Combinatorics.LatinSquare.Order5`: `LatinSquare.order5Rep` (`0` and `1` used in Examples 4.1 and 4.2).
+- `TauCeti.GroupTheory.Perm.WreathProduct.Basic`: `TauCeti.WreathProduct (Equiv.Perm α) (Fin 3)` realizing $S_3 \wr S_\alpha$ with its canonical triple action.
+
+## Module Map
+
+All paper declarations live inside `namespace Papers.arxiv_2609_21532`:
+
+- [`Papers/arxiv_2609_21532.lean`](Papers/arxiv_2609_21532/) — root export importing all eight submodules.
+- [`Defs.lean`](Papers/arxiv_2609_21532/Defs.lean) — paratopism group `Paratopism α`, $(\pi; f)$ presentation `Paratopism.ofPair`, partial/total actions `actPartial` and `actLatinSquare`, autoparatopism subgroups, fixed loci `fixedLatinSquares`, $\Theta$-completability, $\Theta$-critical sets `thetaCriticalSets`, `scsTheta`, `lcsTheta`, `scsThetaOrder`, `lcsThetaOrder`, `entryOrbit`, `entryOrbits`, and coordinate stabilizers.
+- [`Conjugacy.lean`](Papers/arxiv_2609_21532/Conjugacy.lean) — Lemma 3.1, Propositions 3.2 and 3.3, self-contained Mendis–Wanless normal-form conjugation (`exists_conj_inNormalForm`, Theorem 3.4), and soundness of Algorithm 2 (`alg2StepSpectrum_eq_conjClassSizeSpectrum`).
+- [`PowersAndOrbits.lean`](Papers/arxiv_2609_21532/PowersAndOrbits.lean) — Section 1 trivial-paratopism `lcsTheta` bridges, Curran–van Rees and Nelder links, Lemma 2.2, Proposition 2.3, Lemma 2.4, Proposition 2.5 (per-square bounds, `n ≤ 2` exact values, and qualified order-level bounds), Lemma 2.7 (equation (4)), and soundness/completeness of Algorithm 1 (`alg1Sizes`).
+- [`OrderFourBounds.lean`](Papers/arxiv_2609_21532/OrderFourBounds.lean) — representative squares `latinSquare3`, `latinSquare4_1`, `latinSquare4_2`, `latinSquare4_1.scs = 5` and Line 151 counterexample `not_forall_scsTheta_le_scsOrder_four`, complete 12-square classification on `Fin 3`, and classes `c_{3.10}` and `c_{4.2.12}` (witnesses and repairs).
+- [`PowerOrbitExamples.lean`](Papers/arxiv_2609_21532/PowerOrbitExamples.lean) — Example 2.8: `ex28Theta` of order `6`, fixed-square characterizations across $k = 0 \dots 5$, orbit partition, singleton and remaining-orbit characterizations across $k \in \{1, 5\}$ and $k = 3$, and exact $\mathrm{scs}_{\Theta^k}$ / $\mathrm{lcs}_{\Theta^k}$ evaluations (plus $l = 0$ counterexample for $P_2$).
+- [`Bitrades.lean`](Papers/arxiv_2609_21532/Bitrades.lean) — stabilizer bitrade conditions `(C1)`–`(C3)` / `(C1')`–`(C2')`, Cavenagh–Falcón orbit-replacement trade `orbitTradeSquare`, Theorem 2.9, Example 2.10 with `ex210Theta ^ 3` bitrade repair, bitrade count `tauTheta`, Corollaries 2.11 and 2.12, and non-conjugacy separation in Example 2.13.
+- [`OrderSixBitrades.lean`](Papers/arxiv_2609_21532/OrderSixBitrades.lean) — Example 2.13 entry-orbit partitions (`ncard_entryOrbits = 9`), exhibited $\Theta_1$- and $\Theta_2$-critical sets (`ex213Critical1`, `ex213Critical2`), and exact critical-set spectra $\mathrm{scs}_{\Theta_1}(L_{6.1}) = \mathrm{lcs}_{\Theta_1}(L_{6.1}) = 4$ and $\mathrm{scs}_{\Theta_2}(L_{6.1}) = \mathrm{lcs}_{\Theta_2}(L_{6.1}) = 5$.
+- [`SecretSharing.lean`](Papers/arxiv_2609_21532/SecretSharing.lean) — Section 4 $\Theta$-orbit secret sharing model (`coalitionPartial`, `CanRecoverKey`, `IsIndispensableIn`), orbit-propagation and substitute-replacement theorems, and complete verification of Examples 4.1 and 4.2.
+
+## Formalization Notes
+
+This note documents the Proposition 2.5 order-level qualification and six statement discrepancies identified during the formalization of Manuel González-Regadera, Raúl M. Falcón, and María Dolores Frau, *Critical sets of Latin squares based on autoparatopisms* (`arXiv:2609.21532v1`, `main_arxiv.tex`), together with verified Lean 4 counterexamples and sharp repairs inside `namespace Papers.arxiv_2609_21532`.
+
+### Proposition 2.5: Order-level inequality qualification
+
+- **Source location**: Section 2, Proposition 2.5 (immediately following Lemma 2.4 in `arXiv:2609.21532v1`).
+- **Source statement**: For $L \in \mathcal{L}(\Theta)$, asserts both $\mathrm{scs}_\Theta(L) \le \min_{0 \le k < o(\Theta)} \mathrm{scs}_{\Theta^k}(L)$ and $\mathrm{scs}_\Theta(n) \le \min_{0 \le k < o(\Theta)} \mathrm{scs}_{\Theta^k}(n)$ as immediate consequences of Lemma 2.4.
+- **Qualification**: The per-square inequality is proved unconditionally in [`PowersAndOrbits.lean`](Papers/arxiv_2609_21532/PowersAndOrbits.lean) (`scsTheta_le_scsTheta_pow`, `scsTheta_le_inf'_pow`, `scsTheta_le_sInf_pow`). At the order level, however, taking infima over $L \in \mathcal{L}(\Theta)$ directly yields only the restricted infimum bound `scsThetaOrder n Θ ≤ sInf ((scsTheta (Θ ^ k)) '' fixedLatinSquares Θ)` (`scsThetaOrder_le_sInf_pow_image`), because $\mathcal{L}(\Theta) \subseteq \mathcal{L}(\Theta^k)$ can be a proper inclusion (e.g., at $n = 4, k = 0$, class $c_{4.1.6}$ has $\min_{L \in \mathcal{L}(\Theta)} \mathrm{scs}_1(L) = 5 > 4 = \mathrm{scs}_1(4)$). Accordingly, [`PowersAndOrbits.lean`](Papers/arxiv_2609_21532/PowersAndOrbits.lean) proves the full order-level inequality `scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k)` under explicit side conditions: when `fixedLatinSquares (Θ ^ k) = fixedLatinSquares Θ` (`scsThetaOrder_le_scsThetaOrder_pow_of_fixed_eq`), in particular when `Nat.Coprime k (orderOf Θ)` (`scsThetaOrder_le_scsThetaOrder_pow_of_coprime`), whenever a minimizer for $\Theta^k$ lies in $\mathcal{L}(\Theta)$ (`scsThetaOrder_le_scsThetaOrder_pow_of_minimizer`), and unconditionally for $n \le 2$ (`scsThetaOrder_le_scsThetaOrder_pow_of_le_two`).
+
+### 1. Line 151: Table 1 (`scs(n)`) as an upper bound for `scs_Θ(L)`
+
+- **Source location**: Section 2, line 151 (paragraph immediately following Lemma 2.4 in `arXiv:2609.21532v1`).
+- **Source statement**: States that as an immediate consequence of Lemma 2.4, the values $\mathrm{scs}(n)$ in Table 1 are upper bounds of $\mathrm{scs}_\Theta(L)$.
+- **Discrepancy**: Table 1 records $\mathrm{scs}(n) = \min_{L \in \mathcal{L}(n)} \mathrm{scs}(L)$ (e.g., $\mathrm{scs}(4) \le 4$), whereas Lemma 2.4 yields the per-square bound $\mathrm{scs}_\Theta(L) \le \mathrm{scs}(L)$ for each $L \in \mathcal{L}(\Theta)$. For $n = 4$ and $\Theta = 1$, the Klein-four Latin square $L_{4.1} = \mathbb{Z}_2 \times \mathbb{Z}_2 \in \mathcal{L}(1)$ has $\mathrm{scs}_1(L_{4.1}) = \mathrm{scs}(L_{4.1}) = 5 > 4 \ge \mathrm{scs}(4)$.
+- **Counterexample**: [`OrderFourBounds.lean`](Papers/arxiv_2609_21532/OrderFourBounds.lean) proves `latinSquare4_1_scs_eq_five` (`latinSquare4_1.scs = 5`) and `not_forall_scsTheta_le_scsOrder_four` (`¬ (∀ L : LatinSquare (Fin 4), scsTheta 1 L ≤ LatinSquare.scsOrder 4)`).
+- **Repair**: [`PowersAndOrbits.lean`](Papers/arxiv_2609_21532/PowersAndOrbits.lean) proves the valid per-square bound `scsTheta_le_scs` (`scsTheta Θ L ≤ L.scs` for every `L ∈ fixedLatinSquares Θ`).
+
+### 2. Algorithm 1 (line 188): Loop starting at `k = 1` omits size `0`
+
+- **Source location**: Section 2, Algorithm 1 (`Sizes`, lines 188–198 of `arXiv:2609.21532v1`).
+- **Source statement**: Both `for` loops iterate over $k \gets 1, |\mathrm{Orb}_\Theta(L)|$.
+- **Discrepancy**: When $\mathcal{L}(\Theta) = \{L\}$ (including every order-$1$ pair and class $c_{3.10}$ in Table 10 at line 1383), the empty partial Latin square $\emptyset$ is already uniquely $\Theta$-completable to $L$ and hence is a $\Theta$-critical set of size $0$. Starting the scan at $k = 1$ omits $0$ from the output set $K$.
+- **Counterexample**: [`OrderFourBounds.lean`](Papers/arxiv_2609_21532/OrderFourBounds.lean) proves `isThetaCriticalSet_none_theta3_10`, `thetaCriticalSets_theta3_10`, `scsTheta_theta3_10`, `lcsTheta_theta3_10`, and `alg1PosSizes_ne_alg1Sizes_theta3_10` (`alg1PosSizes theta3_10 latinSquare3 E ≠ alg1Sizes theta3_10 latinSquare3 E` for any orbit transversal `E`).
+- **Repair**: [`PowersAndOrbits.lean`](Papers/arxiv_2609_21532/PowersAndOrbits.lean) defines `alg1Sizes` over all subsets `S ⊆ E` (starting at `k = 0`) and proves `coe_alg1Sizes_eq_criticalSetSizeSpectrum` (`(alg1Sizes Θ L E : Set ℕ) = criticalSetSizeSpectrum Θ L`), as well as `alg1PosSizes_eq_alg1Sizes_of_not_empty` showing agreement with the `k ≥ 1` loop whenever the empty partial array is not $\Theta$-critical.
+
+### 3. Example 2.8 (line 251): `P₂ ∉ CS_{Θ^0}(L)`
+
+- **Source location**: Section 2, Example 2.8, line 251 of `arXiv:2609.21532v1`.
+- **Source statement**: For $\Theta = ((12); (\mathrm{Id}_3, (123), (12)))$, $L = \text{ex28Square}$, $P_2 = \{(1, 1, 1), (1, 2, 3)\}$, and $l \in \{0, 2, 4\}$, asserts $P_2 \in \mathrm{CS}_{\Theta^l}(L) \setminus \mathrm{CS}_{\Theta^k}(L)$.
+- **Discrepancy**: For $l = 0$, $\Theta^0 = 1$, and $P_2$ is not uniquely completable in $\mathcal{L}(1) = \mathcal{L}(3)$: the distinct order-$3$ Latin square `fin3Square 3` (`![![0, 2, 1], ![2, 1, 0], ![1, 0, 2]]`) also extends $P_2$. Thus $P_2 \notin \mathrm{CS}_{\Theta^0}(L)$.
+- **Counterexample**: [`PowerOrbitExamples.lean`](Papers/arxiv_2609_21532/PowerOrbitExamples.lean) proves `ex28P2_not_mem_thetaCriticalSets_zero` (`ex28P2 ∉ thetaCriticalSets (ex28Theta ^ 0) ex28Square`).
+- **Repair**: [`PowerOrbitExamples.lean`](Papers/arxiv_2609_21532/PowerOrbitExamples.lean) restricts the claim to $l \in \{2, 4\}$ (`ex28P2_mem_thetaCriticalSets`), matching the case analysis at line 264.
+
+### 4. Example 2.10 (lines 317 and 330): Bitrade conditions on `(1, 2, 3)` and `τ_Θ(L)`
+
+- **Source location**: Section 2, Example 2.10, lines 317 and 330 of `arXiv:2609.21532v1`.
+- **Source statement**: For $\Theta = ((12); (\mathrm{Id}_4, (1234), (12)(34)))$ and $L = \text{ex210Square}$, line 317 states that $\Theta$ and $\Theta^7$ satisfy both `(C1')` and `(C2')` (together with `(C3)`) for both `(1, 1, 1)` and `(1, 2, 3)` (0-indexed `![0, 0, 0]` and `![0, 1, 2]`), and line 330 states that this example attains $\tau_\Theta(L) = \mathrm{scs}_\Theta(L)$.
+- **Discrepancy**: For `![0, 1, 2]`, $\Theta \bullet ![0, 1, 2] = ![2, 0, 3]$ moves both the row and column coordinates, so $\Theta \notin \mathrm{Fix}_{\mathrm{col}} \cup \mathrm{Fix}_{\mathrm{row}}$ and no exponent $k_0$ satisfies `SatisfiesBitradeCond Θ ![0, 1, 2]`. Hence only the orbit of `![0, 0, 0]` satisfies the bitrade conditions under $\Theta$, giving $\tau_\Theta(L) = 1 < 2 = \mathrm{scs}_\Theta(L)$.
+- **Counterexample**: [`Bitrades.lean`](Papers/arxiv_2609_21532/Bitrades.lean) proves `not_satisfiesBitradeCond_ex210_012` (`¬ SatisfiesBitradeCond ex210Theta ![0, 1, 2]`) and `tauTheta_ex210` (`tauTheta ex210Theta ex210Square = 1`).
+- **Repair**: [`Bitrades.lean`](Papers/arxiv_2609_21532/Bitrades.lean) applies the bitrade theorem on the second orbit to the coprime generator `ex210Theta ^ 3` (`Nat.Coprime 3 8`), which generates the same cyclic subgroup and therefore shares the same fixed Latin squares, entry orbits, and $\Theta$-critical sets: `satisfiesBitradeCondB_ex210_pow3_012` establishes `(C1')`, `(C2')`, and `(C3)` at $k_0 = 7$, yielding the intended conclusions `scsTheta_ex210 : scsTheta ex210Theta ex210Square = 2`, `lcsTheta_ex210 : lcsTheta ex210Theta ex210Square = 2`, and `scsTheta_ex210_eq_ncard_entryOrbits`.
+
+### 5. Table 7 (line 1162): Printed autoparatopism for `c_{4.2.12}`
+
+- **Source location**: Appendix B, Table 7, line 1162 of `arXiv:2609.21532v1`.
+- **Source statement**: For class $c_{4.2.12}$ of $L_{4.2}$, prints the Type I paratopism $((23); ((13)(24), (34), (14)(23)))$.
+- **Discrepancy**: Under the action in equation (1), $((23); ((13)(24), (34), (14)(23)))$ does not fix $L_{4.2}$ (mapping 1-indexed $(3, 1, 3)$ to $(1, 2, 1)$, whereas $L_{4.2}(1, 2) = 2$).
+- **Counterexample**: [`OrderFourBounds.lean`](Papers/arxiv_2609_21532/OrderFourBounds.lean) proves `theta4_2_12_printed_not_mem` (`theta4_2_12_printed ∉ autoparatopismGroup latinSquare4_2`).
+- **Repair**: [`OrderFourBounds.lean`](Papers/arxiv_2609_21532/OrderFourBounds.lean) replaces `(13)(24)` with the $4$-cycle `(1324)` (0-indexed `(0 2 1 3)`, `cycle0213`), defining `theta4_2_12_repair`, and proves `theta4_2_12_repair_mem_fixedLatinSquares` (`latinSquare4_2 ∈ fixedLatinSquares theta4_2_12_repair`) and `criticalSet_theta4_2_12_repair` (`partialOfTripleSet {![0, 0, 0]} ∈ thetaCriticalSets theta4_2_12_repair latinSquare4_2`).
+
+### 6. Table 10 (line 1383): Coordinate `3`-cycle orientation for `c_{3.10}`
+
+- **Source location**: Appendix B, Table 10, line 1383 of `arXiv:2609.21532v1`.
+- **Source statement**: For class $c_{3.10}$ of $L_3$, prints the Type II paratopism $((123); ((23), \mathrm{Id}_3, \mathrm{Id}_3))$.
+- **Discrepancy**: Under the left-composition conventions in equations (1)–(3), $((123); ((23), \mathrm{Id}_3, \mathrm{Id}_3))$ does not belong to $\mathrm{Apar}(L_3)$ (mapping 1-indexed $(1, 2, 2)$ to $(2, 2, 1)$, whereas $L_3(2, 2) = 3$).
+- **Counterexample**: [`OrderFourBounds.lean`](Papers/arxiv_2609_21532/OrderFourBounds.lean) proves `theta3_10_printed_not_mem` (`theta3_10_printed ∉ autoparatopismGroup latinSquare3`).
+- **Repair**: [`OrderFourBounds.lean`](Papers/arxiv_2609_21532/OrderFourBounds.lean) replaces `(123)` with its inverse `(132)` (0-indexed `(0 2 1)`, `cycle012⁻¹`), defining `theta3_10`, and proves `fixedLatinSquares_theta3_10` (`fixedLatinSquares theta3_10 = {latinSquare3}`), `thetaCriticalSets_theta3_10` (`thetaCriticalSets theta3_10 latinSquare3 = {fun _ _ ↦ none}`), `scsTheta_theta3_10`, and `lcsTheta_theta3_10`.

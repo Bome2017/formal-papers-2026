@@ -1,0 +1,1303 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Matthew S. Scott, "Convexity from order: a
+   theory of faces and generalized separation", arXiv:2609.05775,
+   https://arxiv.org/abs/2609.05775. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Data.List.TFAE
+public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
+public import Papers.arxiv_2609_05775.Dehomogenization
+public import Papers.arxiv_2609_05775.GeneratedFacesCones
+public import Papers.arxiv_2609_05775.Preorders
+public import Papers.arxiv_2609_05775.Separation
+
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.TFAE
+
+/-!
+# Generated Faces of Convex Sets and the Joint Supporting Subspace
+
+This module formalizes the dehomogenization of generated cone faces and cross-linealities to
+convex sets in real vector spaces, developing the generated set face `F_C(D)` and the joint
+supporting subspace `T_a(C, D)`, following Sections 5.3 and 5.4 (together with the corresponding
+appendix proofs) of Matthew S. Scott's *Convexity from order: a theory of faces and generalized
+separation* (`arXiv:2609.05775`). All results are proved under standard Lean axioms.
+
+## Main declarations
+
+- **Generated set faces**: `generatedFaceSet`, `convex_generatedFaceSet`,
+  `isExtreme_generatedFaceSet`, `generatedFaceSet_eq_self`, `generatedFaceSet_eq_inter`,
+  `generatedFaceSet_mono`, `characterization_of_the_generated_face_of_a_convex_set`,
+  `generatedFaceSet_eq_inter_hull_sub_add`, `generatedFaceSet_eq_inter_lineal_hull_sub_add`,
+  `generatedFaceSet_singleton`.
+- **Dehomogenization lemmas**: `homogPointedCone_inter`,
+  `bijection_of_faces_containing_a_subset`, `differences_in_the_lifting`,
+  `minima_dehomogenize_to_the_induced_order`.
+- **Joint supporting subspace and symmetric differences**: `jointSupportingSubspace`,
+  `jointSupportingSubspace_comm`, `inter_subset_jointSupportingSubspace`,
+  `generatedFaceSet_eq_inter_jointSupportingSubspace`,
+  `pairs_forming_symmetric_differences`, `lineal_sup_neg_eq_bot_of_disjoint`,
+  `generated_faces_are_formed_by_symmetric_differences`, `affine_cross_lineality`,
+  `the_joint_supporting_subspace_is_the_generated_supporting_flat`,
+  `generated_face_spans_the_generated_supporting_flat`.
+- **Non-vacuity witness on `Fin 2 → ℝ`**: `shiftedLowerTriangle`, `shiftedLowerTriangle_convex`,
+  and `jointSupportingSubspace_witness`, exhibiting strict inclusions
+  `∅ ⊂ C ∩ D ⊂ F_C(D) ⊂ C` and `⊥ < T_a(C, D) < ⊤` on two intersecting triangles in `ℝ²`, as
+  well as the disjoint edge case `T_a(C, {(2, 0)}) = ⊥`.
+
+## Source correspondence
+
+- `\label{loc:body.lattice_minima.generated_faces_of_convex_sets}`:
+  - `\label{loc:characterization_of_the_generated_face_of_a_convex_set.statement}` & remarks:
+    `generatedFaceSet`, `characterization_of_the_generated_face_of_a_convex_set`,
+    `minSet_eq_inter_sub_and_lineal_add`, `generatedFaceSet_eq_inter_hull_sub_add`,
+    `generatedFaceSet_eq_inter_lineal_hull_sub_add`, `generatedFaceSet_singleton`.
+  - `\label{loc:bijection_of_faces_containing_a_subset.statement}`:
+    `bijection_of_faces_containing_a_subset`.
+  - `\label{loc:differences_in_the_lifting.statement}`: `differences_in_the_lifting`.
+  - `\label{loc:minima_dehomogenize_to_the_induced_order.statement}`:
+    `minima_dehomogenize_to_the_induced_order`.
+- `\label{loc:body.lattice_minima.the_joint_supporting_subspace}`:
+  - `\label{loc:affine_cross:lineality.statement}`:
+    `jointSupportingSubspace`, `affine_cross_lineality`.
+  - `\label{loc:pairs_forming_symmetric_differences.statement}`:
+    `pairs_forming_symmetric_differences`.
+  - `\label{loc:generated_faces_are_formed_by_symmetric_differences.statement}`:
+    `generated_faces_are_formed_by_symmetric_differences`.
+  - `\label{loc:the_joint_supporting_subspace_is_the_generated_supporting_flat.statement}`:
+    `the_joint_supporting_subspace_is_the_generated_supporting_flat`.
+  - `\label{loc:generated_face_spans_the_generated_supporting_flat.statement}`:
+    `generated_face_spans_the_generated_supporting_flat`.
+-/
+
+@[expose] public section
+
+namespace Papers.arxiv_2609_05775
+
+open scoped Pointwise
+
+universe u
+
+section GeneratedSetFaces
+
+variable {X : Type u} [AddCommGroup X] [Module ℝ X]
+
+private lemma isExtreme_empty (C : Set X) : IsExtreme ℝ C ∅ :=
+  ⟨Set.empty_subset _, fun _ _ _ _ _ hz => False.elim hz⟩
+
+/-- The face of a convex set `C` generated by a set `D`, defined as the intersection of all
+convex extreme subsets of `C` containing `C ∩ D`. -/
+def generatedFaceSet (C D : Set X) : Set X :=
+  ⋂₀ {F : Set X | Convex ℝ F ∧ IsExtreme ℝ C F ∧ C ∩ D ⊆ F}
+
+/-- Definitional unfolding of `generatedFaceSet`. -/
+theorem generatedFaceSet_def (C D : Set X) :
+    generatedFaceSet C D = ⋂₀ {F : Set X | Convex ℝ F ∧ IsExtreme ℝ C F ∧ C ∩ D ⊆ F} := rfl
+
+/-- `generatedFaceSet C D` is convex. -/
+theorem convex_generatedFaceSet (C D : Set X) : Convex ℝ (generatedFaceSet C D) :=
+  convex_sInter fun _ h => h.1
+
+/-- `generatedFaceSet C D` is an extreme subset of `C` whenever `C` is convex. -/
+theorem isExtreme_generatedFaceSet {C : Set X} (hC : Convex ℝ C) (D : Set X) :
+    IsExtreme ℝ C (generatedFaceSet C D) := by
+  have hCmem : C ∈ {F : Set X | Convex ℝ F ∧ IsExtreme ℝ C F ∧ C ∩ D ⊆ F} :=
+    ⟨hC, IsExtreme.refl ℝ C, Set.inter_subset_left⟩
+  refine ⟨Set.sInter_subset_of_mem hCmem, fun x₁ hx₁ x₂ hx₂ x hx hxseg => ?_⟩
+  rw [generatedFaceSet_def, Set.mem_sInter] at hx ⊢
+  intro F hF
+  exact hF.2.1.left_mem_of_mem_openSegment hx₁ hx₂ (hx F hF) hxseg
+
+/-- `generatedFaceSet C D` is contained in `C` whenever `C` is convex. -/
+theorem generatedFaceSet_subset {C : Set X} (hC : Convex ℝ C) (D : Set X) :
+    generatedFaceSet C D ⊆ C :=
+  (isExtreme_generatedFaceSet hC D).subset
+
+/-- `C ∩ D` is contained in `generatedFaceSet C D`. -/
+theorem inter_subset_generatedFaceSet (C D : Set X) : C ∩ D ⊆ generatedFaceSet C D := by
+  intro x hx
+  rw [generatedFaceSet_def, Set.mem_sInter]
+  intro F hF
+  exact hF.2.2 hx
+
+/-- `generatedFaceSet C D` is contained in every convex extreme subset of `C` containing `C ∩ D`. -/
+theorem generatedFaceSet_subset_of_isExtreme {C D F : Set X}
+    (hFconv : Convex ℝ F) (hFext : IsExtreme ℝ C F) (hCD : C ∩ D ⊆ F) :
+    generatedFaceSet C D ⊆ F :=
+  Set.sInter_subset_of_mem ⟨hFconv, hFext, hCD⟩
+
+/-- A convex extreme subset `F` of `C` satisfies `generatedFaceSet C D ⊆ F` iff `C ∩ D ⊆ F`. -/
+theorem generatedFaceSet_subset_iff_inter_subset {C D F : Set X}
+    (hFconv : Convex ℝ F) (hFext : IsExtreme ℝ C F) :
+    generatedFaceSet C D ⊆ F ↔ C ∩ D ⊆ F :=
+  ⟨fun h => (inter_subset_generatedFaceSet C D).trans h,
+    generatedFaceSet_subset_of_isExtreme hFconv hFext⟩
+
+/-- Every convex extreme subset `F` of `C` is fixed by `generatedFaceSet C`. -/
+theorem generatedFaceSet_eq_self {C F : Set X} (hFconv : Convex ℝ F) (hFext : IsExtreme ℝ C F) :
+    generatedFaceSet C F = F := by
+  apply Set.Subset.antisymm
+  · exact generatedFaceSet_subset_of_isExtreme hFconv hFext Set.inter_subset_right
+  · calc
+      F = C ∩ F := (Set.inter_eq_right.mpr hFext.subset).symm
+      _ ⊆ generatedFaceSet C F := inter_subset_generatedFaceSet C F
+
+/-- Replacing `D` by `C ∩ D` does not change `generatedFaceSet C D`. -/
+theorem generatedFaceSet_eq_inter (C D : Set X) :
+    generatedFaceSet C (C ∩ D) = generatedFaceSet C D := by
+  rw [generatedFaceSet_def, generatedFaceSet_def, ← Set.inter_assoc, Set.inter_self]
+
+/-- `generatedFaceSet C` is monotone in its second argument. -/
+theorem generatedFaceSet_mono {C D₁ D₂ : Set X} (hD : D₁ ⊆ D₂) :
+    generatedFaceSet C D₁ ⊆ generatedFaceSet C D₂ := by
+  apply Set.sInter_subset_sInter
+  rintro F ⟨hFconv, hFext, hCD₂⟩
+  exact ⟨hFconv, hFext, (Set.inter_subset_inter_right C hD).trans hCD₂⟩
+
+/-- When `C` and `D` are disjoint, `generatedFaceSet C D = ∅`. -/
+theorem generatedFaceSet_eq_empty_of_disjoint (C D : Set X) (hCD : C ∩ D = ∅) :
+    generatedFaceSet C D = ∅ :=
+  Set.eq_empty_of_subset_empty
+    (generatedFaceSet_subset_of_isExtreme convex_empty (isExtreme_empty C)
+      (hCD ▸ Set.Subset.rfl))
+
+end GeneratedSetFaces
+
+section JointSupportingSubspaceDef
+
+variable {X : Type u} [AddCommGroup X] [Module ℝ X]
+
+/-- The joint supporting subspace `T_a(C, D)` of two sets `C, D ⊆ X`, defined as the
+`γ₁`-dehomogenization of the cross-lineality of `homogPointedCone C` and `homogPointedCone D`. -/
+noncomputable def jointSupportingSubspace (C D : Set X) : AffineSubspace ℝ X :=
+  AffineSubspace.comap (gamma1 X)
+    ((homogPointedCone C ⊔ (-homogPointedCone D)).lineal).toAffineSubspace
+
+/-- Definitional unfolding of `jointSupportingSubspace`. -/
+theorem jointSupportingSubspace_def (C D : Set X) :
+    jointSupportingSubspace C D =
+      AffineSubspace.comap (gamma1 X)
+        ((homogPointedCone C ⊔ (-homogPointedCone D)).lineal).toAffineSubspace := rfl
+
+/-- Set-level coercion of `jointSupportingSubspace C D`. -/
+theorem coe_jointSupportingSubspace (C D : Set X) :
+    (jointSupportingSubspace C D : Set X) =
+      gamma1 X ⁻¹' ((homogPointedCone C ⊔ (-homogPointedCone D)).lineal : Set (X × ℝ)) := rfl
+
+/-- Membership characterization for `jointSupportingSubspace C D`. -/
+@[simp, grind =]
+theorem mem_jointSupportingSubspace_iff {C D : Set X} {x : X} :
+    x ∈ jointSupportingSubspace C D ↔
+      gamma1 X x ∈ (homogPointedCone C ⊔ (-homogPointedCone D)).lineal := Iff.rfl
+
+/-- Symmetry of the joint supporting subspace: `T_a(C, D) = T_a(D, C)`. -/
+theorem jointSupportingSubspace_comm (C D : Set X) :
+    jointSupportingSubspace C D = jointSupportingSubspace D C := by
+  apply SetLike.coe_injective
+  rw [coe_jointSupportingSubspace, coe_jointSupportingSubspace,
+    lineal_sup_neg_comm (homogPointedCone C) (homogPointedCone D)]
+
+/-- The intersection `C ∩ D` is contained in `jointSupportingSubspace C D`. -/
+theorem inter_subset_jointSupportingSubspace (C D : Set X) :
+    C ∩ D ⊆ (jointSupportingSubspace C D : Set X) := by
+  intro x hx
+  rw [SetLike.mem_coe, mem_jointSupportingSubspace_iff, PointedCone.mem_lineal]
+  refine ⟨le_sup_neg _ _ (gamma1_mem_homogPointedCone hx.1),
+    neg_le_sup_neg _ _ ?_⟩
+  simpa [Submodule.mem_neg] using gamma1_mem_homogPointedCone hx.2
+
+end JointSupportingSubspaceDef
+
+section DehomogenizationLemmas
+
+variable {X : Type u} [AddCommGroup X] [Module ℝ X]
+
+/-- The homogenization cone of an intersection of convex sets equals the infimum of their
+homogenization cones. -/
+theorem homogPointedCone_inter {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    homogPointedCone (C ∩ D) = homogPointedCone C ⊓ homogPointedCone D := by
+  have hinf : IsConvexHomogCone (homogPointedCone C ⊓ homogPointedCone D) :=
+    fun _ hz => isConvexHomogCone_homogPointedCone C hz.1
+  have hpre :
+      gamma1 X ⁻¹' ((homogPointedCone C ⊓ homogPointedCone D : PointedCone ℝ (X × ℝ)) :
+        Set (X × ℝ)) = C ∩ D := by
+    rw [Submodule.coe_inf, Set.preimage_inter,
+      preimage_gamma1_homogPointedCone hC, preimage_gamma1_homogPointedCone hD]
+  rw [← homogPointedCone_preimage_gamma1 hinf, hpre]
+
+/-- Restricting the dehomogenization face bijection (`dehomogenization_is_a_bijection_on_the_faces`)
+yields an order isomorphism between faces of `homogPointedCone C` containing `homogPointedCone S`
+and convex extreme subsets of `C` containing `S`. (This holds for arbitrary convex `S`, and in
+particular when `S ⊆ C`.) -/
+noncomputable def bijection_of_faces_containing_a_subset
+    {C S : Set X} (hC : Convex ℝ C) (hS : Convex ℝ S) :
+    {T : PointedCone.Face (homogPointedCone C) // homogPointedCone S ≤ T.toPointedCone} ≃o
+      {F : Set X // Convex ℝ F ∧ IsExtreme ℝ C F ∧ S ⊆ F} := by
+  let e := dehomogenization_is_a_bijection_on_the_faces hC
+  refine
+    { toFun := fun T => ⟨(e T.1).1, (e T.1).2.1, (e T.1).2.2, ?_⟩
+      invFun := fun F => ⟨e.symm ⟨F.1, F.2.1, F.2.2.1⟩, ?_⟩
+      left_inv := fun T => Subtype.ext (e.symm_apply_apply T.1)
+      right_inv := fun F =>
+        Subtype.ext (show (e (e.symm ⟨F.1, F.2.1, F.2.2.1⟩)).1 = F.1 from
+          congrArg Subtype.val (e.apply_symm_apply ⟨F.1, F.2.1, F.2.2.1⟩))
+      map_rel_iff' := fun {T₁ T₂} => e.map_rel_iff }
+  · have hpre := Set.preimage_mono (f := gamma1 X) T.2
+    rw [preimage_gamma1_homogPointedCone hS] at hpre
+    exact hpre
+  · exact homogPointedCone_mono F.2.2.2
+
+/-- Dehomogenization of the cone difference `homogPointedCone C ⊔ (-homogPointedCone D)` along
+the horizon embedding `gamma0` equals `PointedCone.hull ℝ (C - D)`. -/
+theorem differences_in_the_lifting {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    (homogPointedCone C ⊔ (-homogPointedCone D)).comap (gamma0 X) = PointedCone.hull ℝ (C - D) := by
+  apply le_antisymm
+  · intro x hx
+    rw [PointedCone.mem_comap, mem_sup_neg_iff] at hx
+    obtain ⟨k, hk, g, hg, hkg⟩ := hx
+    rw [← SetLike.mem_coe, ← homogConeOfSet_eq_homogPointedCone hC, mem_homogConeOfSet] at hk
+    rw [← SetLike.mem_coe, ← homogConeOfSet_eq_homogPointedCone hD, mem_homogConeOfSet] at hg
+    rcases hk with rfl | ⟨r₁, hr₁, c, hc, rfl⟩
+    · rcases hg with rfl | ⟨r₂, hr₂, d, hd, rfl⟩
+      · have hx0 : x = 0 := gamma0_injective (by simpa using hkg.symm)
+        rw [hx0]
+        exact (PointedCone.hull ℝ (C - D)).zero_mem
+      · have h0 : -r₂ = 0 := by simpa using congrArg Prod.snd hkg
+        linarith
+    · rcases hg with rfl | ⟨r₂, hr₂, d, hd, rfl⟩
+      · have h0 : r₁ = 0 := by simpa using congrArg Prod.snd hkg
+        linarith
+      · have hr : r₁ - r₂ = 0 := by simpa using congrArg Prod.snd hkg
+        have hr12 : r₁ = r₂ := sub_eq_zero.mp hr
+        subst hr12
+        have hfst : x = r₁ • (c - d) := by
+          have h1 : r₁ • c - r₁ • d = x := by simpa using congrArg Prod.fst hkg
+          rw [← h1, smul_sub]
+        rw [hfst]
+        exact smul_mem_pointedCone_hull hr₁.le ⟨c, hc, d, hd, rfl⟩
+  · rw [PointedCone.hull, Submodule.span_le]
+    rintro _ ⟨c, hc, d, hd, rfl⟩
+    rw [SetLike.mem_coe, PointedCone.mem_comap, ← gamma1_sub_gamma1 c d]
+    exact sub_mem_sup_neg (gamma1_mem_homogPointedCone hc) (gamma1_mem_homogPointedCone hd)
+
+/-- Set-level form of `differences_in_the_lifting`. -/
+theorem preimage_gamma0_sup_neg_homog {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    gamma0 X ⁻¹' ((homogPointedCone C ⊔ (-homogPointedCone D) :
+      PointedCone ℝ (X × ℝ)) : Set (X × ℝ)) = (PointedCone.hull ℝ (C - D) : Set X) :=
+  congrArg SetLike.coe (differences_in_the_lifting hC hD)
+
+/-- Dehomogenizing the cross-lineality along `gamma0` yields the lineality of
+`PointedCone.hull ℝ (C - D)`. -/
+theorem comap_gamma0_lineal_sup_neg {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    (homogPointedCone C ⊔ (-homogPointedCone D)).lineal.comap (gamma0 X) =
+      (PointedCone.hull ℝ (C - D)).lineal := by
+  ext x
+  simp only [Submodule.mem_comap, PointedCone.mem_lineal, ← map_neg]
+  rw [← PointedCone.mem_comap (f := gamma0 X), ← PointedCone.mem_comap (f := gamma0 X),
+    differences_in_the_lifting hC hD]
+
+/-- The `gamma1`-preimage of `minSet P K` is contained in `minSet (P.comap (gamma0 X)) (γ₁⁻¹ K)`. -/
+theorem preimage_gamma1_minSet_subset (K P : PointedCone ℝ (X × ℝ)) :
+    gamma1 X ⁻¹' minSet P (K : Set (X × ℝ)) ⊆
+      minSet (P.comap (gamma0 X)) (gamma1 X ⁻¹' (K : Set (X × ℝ))) := by
+  rintro c ⟨hcK, hcmin⟩
+  refine ⟨hcK, fun c' hc'K => ?_⟩
+  rw [PointedCone.mem_comap, ← gamma1_sub_gamma1 c' c]
+  exact hcmin (gamma1 X c') hc'K
+
+/-- When `gamma1 X ⁻¹' minSet P K` is nonempty, it equals
+`minSet (P.comap (gamma0 X)) (gamma1 X ⁻¹' K)`. -/
+theorem preimage_gamma1_minSet_eq {K P : PointedCone ℝ (X × ℝ)}
+    (hne : (gamma1 X ⁻¹' minSet P (K : Set (X × ℝ))).Nonempty) :
+    gamma1 X ⁻¹' minSet P (K : Set (X × ℝ)) =
+      minSet (P.comap (gamma0 X)) (gamma1 X ⁻¹' (K : Set (X × ℝ))) := by
+  apply Set.Subset.antisymm (preimage_gamma1_minSet_subset K P)
+  obtain ⟨x₀, hx₀K, hx₀min⟩ := hne
+  rintro c ⟨hcK, hcmin⟩
+  refine ⟨hcK, fun k hkK => ?_⟩
+  have hx₀c : gamma1 X x₀ - gamma1 X c ∈ P := by
+    rw [gamma1_sub_gamma1]
+    exact hcmin x₀ hx₀K
+  have hkx₀ : k - gamma1 X x₀ ∈ P := hx₀min k hkK
+  have hsum : k - gamma1 X c = (k - gamma1 X x₀) + (gamma1 X x₀ - gamma1 X c) := by abel
+  rw [hsum]
+  exact P.add_mem hkx₀ hx₀c
+
+/-- Minima of a cone `K ⊆ X × ℝ` under `P` dehomogenize into minima of the slice `γ₁⁻¹ K` under
+the induced preorder `γ₀⁻¹ P`, with equality whenever the slice of minima is nonempty. -/
+theorem minima_dehomogenize_to_the_induced_order (K P : PointedCone ℝ (X × ℝ)) :
+    (gamma1 X ⁻¹' minSet P (K : Set (X × ℝ)) ⊆
+      minSet (P.comap (gamma0 X)) (gamma1 X ⁻¹' (K : Set (X × ℝ)))) ∧
+    ((gamma1 X ⁻¹' minSet P (K : Set (X × ℝ))).Nonempty →
+      gamma1 X ⁻¹' minSet P (K : Set (X × ℝ)) =
+        minSet (P.comap (gamma0 X)) (gamma1 X ⁻¹' (K : Set (X × ℝ)))) :=
+  ⟨preimage_gamma1_minSet_subset K P, fun hne => preimage_gamma1_minSet_eq hne⟩
+
+end DehomogenizationLemmas
+
+section GeneratedSetFaceCharacterizations
+
+variable {X : Type u} [AddCommGroup X] [Module ℝ X]
+
+private lemma generatedFaceCone_homog_eq_bot_of_disjoint {C D : Set X}
+    (hC : Convex ℝ C) (hD : Convex ℝ D) (hCD : C ∩ D = ∅) :
+    generatedFaceCone (homogPointedCone C) (homogPointedCone D) = ⊥ := by
+  rw [eq_bot_iff]
+  intro z hz
+  rw [mem_generatedFaceCone_iff] at hz
+  obtain ⟨hzK, w, hwG, hwzK⟩ := hz
+  have hwK : w ∈ homogPointedCone C := by
+    have heq : w = z + (w - z) := by abel
+    exact heq ▸ (homogPointedCone C).add_mem hzK hwzK
+  have hinf : homogPointedCone C ⊓ homogPointedCone D = ⊥ := by
+    rw [← homogPointedCone_inter hC hD, hCD, homogPointedCone_def, Set.image_empty]
+    exact Submodule.span_empty
+  have hw0 : w = 0 := by
+    have hw_inf : w ∈ homogPointedCone C ⊓ homogPointedCone D := ⟨hwK, hwG⟩
+    rwa [hinf, Submodule.mem_bot] at hw_inf
+  rw [hw0, zero_sub] at hwzK
+  have hzlin : z ∈ (homogPointedCone C).lineal := PointedCone.mem_lineal.2 ⟨hzK, hwzK⟩
+  rwa [homogPointedCone_lineal_eq_bot C, Submodule.mem_bot] at hzlin
+
+/-- Characterization of the generated face `generatedFaceSet C D` of convex sets `C` and `D`:
+1. Minimality among convex extreme subsets of `C` containing `C ∩ D`.
+2. Dehomogenization `γ₁⁻¹ (generatedFaceCone (homogPointedCone C) (homogPointedCone D))`.
+3. `minSet (PointedCone.hull ℝ (C - D)) C` when `(C ∩ D).Nonempty`, else `∅`.
+4. `minSet (PointedCone.hull ℝ (C - (C ∩ D))) C` when `(C ∩ D).Nonempty`, else `∅`. -/
+theorem characterization_of_the_generated_face_of_a_convex_set
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    (Convex ℝ (generatedFaceSet C D) ∧
+      IsExtreme ℝ C (generatedFaceSet C D) ∧
+      C ∩ D ⊆ generatedFaceSet C D ∧
+      ∀ F : Set X, Convex ℝ F → IsExtreme ℝ C F → C ∩ D ⊆ F → generatedFaceSet C D ⊆ F) ∧
+    generatedFaceSet C D =
+      gamma1 X ⁻¹' (generatedFaceCone (homogPointedCone C) (homogPointedCone D) : Set (X × ℝ)) ∧
+    (((C ∩ D).Nonempty → generatedFaceSet C D = minSet (PointedCone.hull ℝ (C - D)) C) ∧
+      (C ∩ D = ∅ → generatedFaceSet C D = ∅)) ∧
+    (((C ∩ D).Nonempty →
+        generatedFaceSet C D = minSet (PointedCone.hull ℝ (C - (C ∩ D))) C) ∧
+      (C ∩ D = ∅ → generatedFaceSet C D = ∅)) := by
+  let K := homogPointedCone C
+  let G := homogPointedCone D
+  have h12 : generatedFaceSet C D = gamma1 X ⁻¹' (generatedFaceCone K G : Set (X × ℝ)) := by
+    let e := bijection_of_faces_containing_a_subset hC (hC.inter hD)
+    have hinf_eq : homogPointedCone (C ∩ D) = K ⊓ G := homogPointedCone_inter hC hD
+    let Tgen :
+        {T : PointedCone.Face K // homogPointedCone (C ∩ D) ≤ T.toPointedCone} :=
+      ⟨⟨generatedFaceCone K G, generatedFaceCone_isFaceOf K G⟩,
+        hinf_eq.symm ▸ inf_le_generatedFaceCone K G⟩
+    have hFgen_mem : (e Tgen).1 ∈ {F : Set X | Convex ℝ F ∧ IsExtreme ℝ C F ∧ C ∩ D ⊆ F} :=
+      (e Tgen).2
+    apply Set.Subset.antisymm
+    · exact Set.sInter_subset_of_mem hFgen_mem
+    · intro x hx
+      rw [generatedFaceSet_def, Set.mem_sInter]
+      intro F hF
+      have hTle : Tgen ≤ e.symm ⟨F, hF⟩ := by
+        change generatedFaceCone K G ≤ (e.symm ⟨F, hF⟩).1.toPointedCone
+        exact generatedFaceCone_le_of_isFaceOf (e.symm ⟨F, hF⟩).1.isFaceOf
+          (hinf_eq ▸ (e.symm ⟨F, hF⟩).2)
+      have hsub : e Tgen ≤ ⟨F, hF⟩ := by simpa using (e.map_rel_iff).2 hTle
+      exact hsub hx
+  have h23 :
+      ((C ∩ D).Nonempty →
+        gamma1 X ⁻¹' (generatedFaceCone K G : Set (X × ℝ)) =
+          minSet (PointedCone.hull ℝ (C - D)) C) ∧
+      (C ∩ D = ∅ →
+        gamma1 X ⁻¹' (generatedFaceCone K G : Set (X × ℝ)) = ∅) := by
+    constructor
+    · intro hCD
+      rw [coe_generatedFaceCone_eq_minSet]
+      obtain ⟨x₀, hx₀C, hx₀D⟩ := hCD
+      have hx₀_min : x₀ ∈ gamma1 X ⁻¹' minSet (K ⊔ (-G)) (K : Set (X × ℝ)) := by
+        rw [Set.mem_preimage, ← coe_generatedFaceCone_eq_minSet]
+        exact inf_le_generatedFaceCone K G
+          ⟨gamma1_mem_homogPointedCone hx₀C, gamma1_mem_homogPointedCone hx₀D⟩
+      rw [preimage_gamma1_minSet_eq ⟨x₀, hx₀_min⟩, differences_in_the_lifting hC hD,
+        preimage_gamma1_homogPointedCone hC]
+    · intro hCD
+      rw [generatedFaceCone_homog_eq_bot_of_disjoint hC hD hCD]
+      ext x
+      simp only [Set.mem_preimage, SetLike.mem_coe, Submodule.mem_bot,
+        Set.mem_empty_iff_false, iff_false]
+      intro h0
+      exact one_ne_zero (congrArg Prod.snd h0)
+  have h14 :
+      ((C ∩ D).Nonempty →
+        generatedFaceSet C D = minSet (PointedCone.hull ℝ (C - (C ∩ D))) C) ∧
+      (C ∩ D = ∅ → generatedFaceSet C D = ∅) := by
+    rw [← generatedFaceSet_eq_inter C D]
+    have hCD_eq : C ∩ (C ∩ D) = C ∩ D := by rw [← Set.inter_assoc, Set.inter_self]
+    constructor
+    · intro hCD
+      have hKinter : homogPointedCone (C ∩ D) = K ⊓ G := homogPointedCone_inter hC hD
+      have h12' :
+          generatedFaceSet C (C ∩ D) =
+            gamma1 X ⁻¹' (generatedFaceCone K (homogPointedCone (C ∩ D)) : Set (X × ℝ)) := by
+        have hcone : generatedFaceCone K G = generatedFaceCone K (homogPointedCone (C ∩ D)) := by
+          rw [hKinter, generatedFaceCone_eq_inf]
+        rw [generatedFaceSet_eq_inter, h12, hcone]
+      obtain ⟨x₀, hx₀C, hx₀D⟩ := hCD
+      have hx₀_min :
+          x₀ ∈ gamma1 X ⁻¹' minSet (K ⊔ (-homogPointedCone (C ∩ D))) (K : Set (X × ℝ)) := by
+        rw [Set.mem_preimage, ← coe_generatedFaceCone_eq_minSet, hKinter, generatedFaceCone_eq_inf]
+        exact inf_le_generatedFaceCone K G
+          ⟨gamma1_mem_homogPointedCone hx₀C, gamma1_mem_homogPointedCone hx₀D⟩
+      rw [h12', coe_generatedFaceCone_eq_minSet, preimage_gamma1_minSet_eq ⟨x₀, hx₀_min⟩,
+        differences_in_the_lifting hC (hC.inter hD), preimage_gamma1_homogPointedCone hC]
+    · intro hCD
+      exact generatedFaceSet_eq_empty_of_disjoint C (C ∩ D) (hCD_eq.trans hCD)
+  exact ⟨⟨convex_generatedFaceSet C D, isExtreme_generatedFaceSet hC D,
+      inter_subset_generatedFaceSet C D,
+      fun _ hFconv hFext hCD => generatedFaceSet_subset_of_isExtreme hFconv hFext hCD⟩,
+    h12, ⟨fun hne => h12.trans (h23.1 hne), fun hdis => h12.trans (h23.2 hdis)⟩, h14⟩
+
+/-- Set-level equality `generatedFaceSet C D = γ₁⁻¹ (generatedFaceCone K G)`. -/
+theorem generatedFaceSet_eq_preimage_generatedFaceCone
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    generatedFaceSet C D =
+      gamma1 X ⁻¹' (generatedFaceCone (homogPointedCone C) (homogPointedCone D) : Set (X × ℝ)) :=
+  (characterization_of_the_generated_face_of_a_convex_set hC hD).2.1
+
+/-- `generatedFaceSet C D` as `minSet (PointedCone.hull ℝ (C - D)) C` (or `∅` if disjoint). -/
+theorem generatedFaceSet_eq_minSet_hull_sub
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    ((C ∩ D).Nonempty → generatedFaceSet C D = minSet (PointedCone.hull ℝ (C - D)) C) ∧
+      (C ∩ D = ∅ → generatedFaceSet C D = ∅) :=
+  (characterization_of_the_generated_face_of_a_convex_set hC hD).2.2.1
+
+/-- When `(C ∩ D).Nonempty`, `generatedFaceSet C D = minSet (PointedCone.hull ℝ (C - D)) C`. -/
+theorem generatedFaceSet_eq_minSet_hull_sub_of_nonempty
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) (hCD : (C ∩ D).Nonempty) :
+    generatedFaceSet C D = minSet (PointedCone.hull ℝ (C - D)) C :=
+  (generatedFaceSet_eq_minSet_hull_sub hC hD).1 hCD
+
+/-- `generatedFaceSet C D` as `minSet (PointedCone.hull ℝ (C - (C ∩ D))) C`
+(or `∅` if disjoint). -/
+theorem generatedFaceSet_eq_minSet_hull_sub_inter
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    ((C ∩ D).Nonempty →
+        generatedFaceSet C D = minSet (PointedCone.hull ℝ (C - (C ∩ D))) C) ∧
+      (C ∩ D = ∅ → generatedFaceSet C D = ∅) :=
+  (characterization_of_the_generated_face_of_a_convex_set hC hD).2.2.2
+
+/-- When `(C ∩ D).Nonempty`,
+`generatedFaceSet C D = minSet (PointedCone.hull ℝ (C - (C ∩ D))) C`. -/
+theorem generatedFaceSet_eq_minSet_hull_sub_inter_of_nonempty
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) (hCD : (C ∩ D).Nonempty) :
+    generatedFaceSet C D = minSet (PointedCone.hull ℝ (C - (C ∩ D))) C :=
+  (generatedFaceSet_eq_minSet_hull_sub_inter hC hD).1 hCD
+
+/-- The generated face `generatedFaceSet C D` equals `C ∩ jointSupportingSubspace C D`. -/
+theorem generatedFaceSet_eq_inter_jointSupportingSubspace
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    generatedFaceSet C D = C ∩ (jointSupportingSubspace C D : Set X) := by
+  rw [generatedFaceSet_eq_preimage_generatedFaceCone hC hD, generatedFaceCone_eq_inf_lineal,
+    Submodule.coe_inf, PointedCone.coe_ofSubmodule, Set.preimage_inter,
+    preimage_gamma1_homogPointedCone hC, coe_jointSupportingSubspace]
+
+/-- General remark identity: if `(C ∩ D).Nonempty` and `C ∩ D ⊆ minSet P C`, then
+`minSet P C = C ∩ ((C ∩ D) - (P : Set X))` and `minSet P C = C ∩ ((P.lineal : Set X) + (C ∩ D))`. -/
+theorem minSet_eq_inter_sub_and_lineal_add {C D : Set X} (P : PointedCone ℝ X)
+    (hCD : (C ∩ D).Nonempty) (hsub : C ∩ D ⊆ minSet P C) :
+    minSet P C = C ∩ ((C ∩ D) - (P : Set X)) ∧
+      minSet P C = C ∩ ((P.lineal : Set X) + (C ∩ D)) := by
+  obtain ⟨x₀, hx₀⟩ := hCD
+  have h1 : minSet P C = C ∩ ((C ∩ D) - (P : Set X)) := by
+    ext x
+    rw [mem_minSet, Set.mem_inter_iff, Set.mem_sub]
+    constructor
+    · rintro ⟨hxC, hxmin⟩
+      exact ⟨hxC, x₀, hx₀, x₀ - x, hxmin x₀ hx₀.1, by abel⟩
+    · rintro ⟨hxC, y₀, hy₀, p, hp, hxy⟩
+      refine ⟨hxC, fun s' hs' => ?_⟩
+      have hy₀x : y₀ - x = p := by
+        have h1 : y₀ - p = x := hxy
+        calc
+          y₀ - x = y₀ - (y₀ - p) := by rw [h1]
+          _ = p := by abel
+      have hs'y₀ : s' - y₀ ∈ P := (hsub hy₀).2 s' hs'
+      have hsum : s' - x = (s' - y₀) + (y₀ - x) := by abel
+      rw [hsum, hy₀x]
+      exact P.add_mem hs'y₀ hp
+  have h2 : minSet P C = C ∩ ((P.lineal : Set X) + (C ∩ D)) := by
+    ext x
+    rw [mem_minSet, Set.mem_inter_iff, Set.mem_add]
+    constructor
+    · rintro ⟨hxC, hxmin⟩
+      refine ⟨hxC, x - x₀, ?_, x₀, hx₀, sub_add_cancel x x₀⟩
+      rw [SetLike.mem_coe, PointedCone.mem_lineal, neg_sub]
+      exact ⟨(hsub hx₀).2 x hxC, hxmin x₀ hx₀.1⟩
+    · rintro ⟨hxC, v, hv, y₀, hy₀, rfl⟩
+      rw [SetLike.mem_coe, PointedCone.mem_lineal] at hv
+      refine ⟨hxC, fun s' hs' => ?_⟩
+      have hsum : s' - (v + y₀) = (s' - y₀) + (-v) := by abel
+      rw [hsum]
+      exact P.add_mem ((hsub hy₀).2 s' hs') hv.2
+  exact ⟨h1, h2⟩
+
+private lemma neg_pointedCone_hull_sub_le (A B : Set X) :
+    PointedCone.hull ℝ (A - B) ≤ -(PointedCone.hull ℝ (B - A)) := by
+  rw [PointedCone.hull, Submodule.span_le]
+  rintro _ ⟨a, ha, b, hb, rfl⟩
+  rw [SetLike.mem_coe, Submodule.mem_neg, neg_sub]
+  exact PointedCone.subset_hull ⟨b, hb, a, ha, rfl⟩
+
+private lemma neg_pointedCone_hull_sub (A B : Set X) :
+    -(PointedCone.hull ℝ (A - B)) = PointedCone.hull ℝ (B - A) := by
+  apply le_antisymm
+  · intro x hx
+    rw [Submodule.mem_neg] at hx
+    have hx' := neg_pointedCone_hull_sub_le A B hx
+    rw [Submodule.mem_neg, neg_neg] at hx'
+    exact hx'
+  · exact neg_pointedCone_hull_sub_le B A
+
+/-- Remark identity: `generatedFaceSet C D = C ∩ (PointedCone.hull ℝ (D - C) + (C ∩ D))`. -/
+theorem generatedFaceSet_eq_inter_hull_sub_add
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    generatedFaceSet C D = C ∩ ((PointedCone.hull ℝ (D - C) : Set X) + (C ∩ D)) := by
+  rcases (C ∩ D).eq_empty_or_nonempty with hCD | hCD
+  · rw [generatedFaceSet_eq_empty_of_disjoint C D hCD, hCD, Set.add_empty, Set.inter_empty]
+  · have hmin := generatedFaceSet_eq_minSet_hull_sub_of_nonempty hC hD hCD
+    have hsub : C ∩ D ⊆ minSet (PointedCone.hull ℝ (C - D)) C :=
+      hmin ▸ inter_subset_generatedFaceSet C D
+    rw [hmin, (minSet_eq_inter_sub_and_lineal_add (PointedCone.hull ℝ (C - D)) hCD hsub).1]
+    congr 1
+    ext x
+    simp only [Set.mem_sub, Set.mem_add, SetLike.mem_coe]
+    constructor
+    · rintro ⟨y, hy, p, hp, rfl⟩
+      have hnp : -p ∈ PointedCone.hull ℝ (D - C) := by
+        rw [← neg_pointedCone_hull_sub C D, Submodule.mem_neg, neg_neg]
+        exact hp
+      exact ⟨-p, hnp, y, hy, (sub_eq_neg_add y p).symm⟩
+    · rintro ⟨p, hp, y, hy, rfl⟩
+      have hnp : -p ∈ PointedCone.hull ℝ (C - D) := by
+        rw [← neg_pointedCone_hull_sub D C, Submodule.mem_neg, neg_neg]
+        exact hp
+      exact ⟨y, hy, -p, hnp, by abel⟩
+
+/-- Remark identity:
+`generatedFaceSet C D = C ∩ ((PointedCone.hull ℝ (C - D)).lineal + (C ∩ D))`. -/
+theorem generatedFaceSet_eq_inter_lineal_hull_sub_add
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    generatedFaceSet C D =
+      C ∩ (((PointedCone.hull ℝ (C - D)).lineal : Set X) + (C ∩ D)) := by
+  rcases (C ∩ D).eq_empty_or_nonempty with hCD | hCD
+  · rw [generatedFaceSet_eq_empty_of_disjoint C D hCD, hCD, Set.add_empty, Set.inter_empty]
+  · have hmin := generatedFaceSet_eq_minSet_hull_sub_of_nonempty hC hD hCD
+    have hsub : C ∩ D ⊆ minSet (PointedCone.hull ℝ (C - D)) C :=
+      hmin ▸ inter_subset_generatedFaceSet C D
+    rw [hmin, (minSet_eq_inter_sub_and_lineal_add (PointedCone.hull ℝ (C - D)) hCD hsub).2]
+
+/-- Remark identity with `C ∩ D`:
+`generatedFaceSet C D = C ∩ (PointedCone.hull ℝ ((C ∩ D) - C) + (C ∩ D))`. -/
+theorem generatedFaceSet_eq_inter_hull_inter_sub_add
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    generatedFaceSet C D =
+      C ∩ ((PointedCone.hull ℝ ((C ∩ D) - C) : Set X) + (C ∩ D)) := by
+  have h1 := generatedFaceSet_eq_inter_hull_sub_add hC (hC.inter hD)
+  rwa [generatedFaceSet_eq_inter, ← Set.inter_assoc, Set.inter_self] at h1
+
+/-- Remark identity with `C ∩ D`:
+`generatedFaceSet C D = C ∩ ((PointedCone.hull ℝ (C - (C ∩ D))).lineal + (C ∩ D))`. -/
+theorem generatedFaceSet_eq_inter_lineal_hull_inter_sub_add
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    generatedFaceSet C D =
+      C ∩ (((PointedCone.hull ℝ (C - (C ∩ D))).lineal : Set X) + (C ∩ D)) := by
+  have h1 := generatedFaceSet_eq_inter_lineal_hull_sub_add hC (hC.inter hD)
+  rwa [generatedFaceSet_eq_inter, ← Set.inter_assoc, Set.inter_self] at h1
+
+/-- Singleton generated face formula: for `x ∈ C`,
+`generatedFaceSet C {x} = C ∩ ((PointedCone.hull ℝ (C - {x})).lineal + {x})` and
+`generatedFaceSet C {x} = minSet (PointedCone.hull ℝ (C - {x})) C`. -/
+theorem generatedFaceSet_singleton {C : Set X} (hC : Convex ℝ C) {x : X} (hx : x ∈ C) :
+    generatedFaceSet C {x} =
+        C ∩ (((PointedCone.hull ℝ (C - {x})).lineal : Set X) + {x}) ∧
+      generatedFaceSet C {x} = minSet (PointedCone.hull ℝ (C - {x})) C := by
+  have hinter : C ∩ {x} = {x} := Set.inter_eq_right.mpr (Set.singleton_subset_iff.mpr hx)
+  refine ⟨?_, ?_⟩
+  · have h := generatedFaceSet_eq_inter_lineal_hull_sub_add hC (convex_singleton x)
+    rwa [hinter] at h
+  · exact generatedFaceSet_eq_minSet_hull_sub_of_nonempty hC (convex_singleton x) ⟨x, hx, rfl⟩
+
+end GeneratedSetFaceCharacterizations
+
+section SymmetricDifferencesAndCrossLineality
+
+variable {X : Type u} [AddCommGroup X] [Module ℝ X]
+
+/-- For `c ∈ C` and `d ∈ D` in convex sets `C, D ⊆ X`, three equivalent characterizations of when
+`(c, d)` forms a symmetric difference (`List.TFAE`):
+1. `c - d = -r • (c' - d')` for some `r > 0`, `c' ∈ C`, `d' ∈ D`.
+2. `c - d ∈ (PointedCone.hull ℝ (C - D)).lineal`.
+3. `c ∈ jointSupportingSubspace C D ∧ d ∈ jointSupportingSubspace C D`. -/
+theorem pairs_forming_symmetric_differences
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D)
+    {c d : X} (hc : c ∈ C) (hd : d ∈ D) :
+    List.TFAE
+      [ ∃ r : ℝ, 0 < r ∧ ∃ c' ∈ C, ∃ d' ∈ D, c - d = -r • (c' - d'),
+        c - d ∈ (PointedCone.hull ℝ (C - D)).lineal,
+        c ∈ jointSupportingSubspace C D ∧ d ∈ jointSupportingSubspace C D ] := by
+  tfae_have 1 → 2 := by
+    rintro ⟨r, hr, c', hc', d', hd', hcd⟩
+    rw [PointedCone.mem_lineal]
+    refine ⟨PointedCone.subset_hull ⟨c, hc, d, hd, rfl⟩, ?_⟩
+    have hneg : -(c - d) = r • (c' - d') := by
+      rw [hcd, neg_smul, neg_neg]
+    rw [hneg]
+    exact smul_mem_pointedCone_hull hr.le ⟨c', hc', d', hd', rfl⟩
+  tfae_have 2 → 1 := by
+    intro hlin
+    rw [PointedCone.mem_lineal] at hlin
+    have hneg : -(c - d) ∈ PointedCone.hull ℝ (C - D) := hlin.2
+    rw [mem_pointedCone_hull_of_convex (hC.sub hD)] at hneg
+    rcases hneg with h0 | ⟨r, hr, w, ⟨c', hc', d', hd', rfl⟩, hweq⟩
+    · have hcd0 : c - d = 0 := neg_eq_zero.mp h0
+      refine ⟨1, zero_lt_one, c, hc, d, hd, ?_⟩
+      rw [hcd0, neg_smul, one_smul, neg_zero]
+    · refine ⟨r, hr, c', hc', d', hd', ?_⟩
+      rw [neg_smul, ← hweq, neg_neg]
+  tfae_have 2 → 3 := by
+    intro hlin
+    rw [← comap_gamma0_lineal_sup_neg hC hD, Submodule.mem_comap, ← gamma1_sub_gamma1 c d] at hlin
+    have hsep := (the_cross_lineality_is_the_minimum_separating_subspace
+      (homogPointedCone C) (homogPointedCone D)).1
+    have habsorb := ((isSeparatingSubspace_iff_absorb
+      (homogPointedCone C) (homogPointedCone D) _).1 hsep).2.2
+    exact habsorb (gamma1 X c) (gamma1_mem_homogPointedCone hc)
+      (gamma1 X d) (gamma1_mem_homogPointedCone hd) hlin
+  tfae_have 3 → 2 := by
+    rintro ⟨hcT, hdT⟩
+    rw [mem_jointSupportingSubspace_iff] at hcT hdT
+    rw [← comap_gamma0_lineal_sup_neg hC hD, Submodule.mem_comap, ← gamma1_sub_gamma1 c d]
+    exact (homogPointedCone C ⊔ (-homogPointedCone D)).lineal.sub_mem hcT hdT
+  tfae_finish
+
+/-- When convex sets `C` and `D` are disjoint, the cross-lineality of their homogenization cones
+is `⊥`. -/
+theorem lineal_sup_neg_eq_bot_of_disjoint
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) (hCD : C ∩ D = ∅) :
+    (homogPointedCone C ⊔ (-homogPointedCone D)).lineal = ⊥ := by
+  have hinf : homogPointedCone C ⊓ homogPointedCone D = ⊥ := by
+    rw [← homogPointedCone_inter hC hD, hCD, homogPointedCone_def, Set.image_empty]
+    exact Submodule.span_empty
+  have hnegbot : (-(⊥ : PointedCone ℝ (X × ℝ))) = ⊥ := by
+    ext z
+    simp
+  rw [cross_lineality_eq_sup_generatedSupportingSubspace,
+    the_generated_supporting_subspace_is_a_cross_lineality,
+    the_generated_supporting_subspace_is_a_cross_lineality,
+    inf_comm (homogPointedCone D), hinf, hnegbot, sup_bot_eq, sup_bot_eq,
+    homogPointedCone_lineal_eq_bot C, homogPointedCone_lineal_eq_bot D, sup_bot_eq]
+
+/-- When convex sets `C` and `D` are disjoint, `jointSupportingSubspace C D = ⊥`. -/
+theorem jointSupportingSubspace_eq_bot_of_disjoint
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) (hCD : C ∩ D = ∅) :
+    jointSupportingSubspace C D = ⊥ := by
+  apply SetLike.coe_injective
+  rw [coe_jointSupportingSubspace, lineal_sup_neg_eq_bot_of_disjoint hC hD hCD,
+    AffineSubspace.bot_coe]
+  ext x
+  simp only [Set.mem_preimage, SetLike.mem_coe, Submodule.mem_bot,
+    Set.mem_empty_iff_false, iff_false]
+  intro h0
+  exact one_ne_zero (congrArg Prod.snd h0)
+
+/-- Symmetric-difference characterization of the generated set face `generatedFaceSet C D`:
+`generatedFaceSet C D = {c ∈ C | ∃ c' ∈ C, ∃ d ∈ D, ∃ d' ∈ D, ∃ r > 0, c - d = -r • (c' - d')}`. -/
+theorem generated_faces_are_formed_by_symmetric_differences
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    generatedFaceSet C D =
+      {c ∈ C | ∃ c' ∈ C, ∃ d ∈ D, ∃ d' ∈ D, ∃ r : ℝ, 0 < r ∧ c - d = -r • (c' - d')} := by
+  rw [generatedFaceSet_eq_inter_jointSupportingSubspace hC hD]
+  ext c
+  simp only [Set.mem_inter_iff, SetLike.mem_coe, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨hcC, hcT⟩
+    have hCDne : (C ∩ D).Nonempty := by
+      by_contra hnot
+      have hCDempty : C ∩ D = ∅ := Set.not_nonempty_iff_eq_empty.mp hnot
+      have hcT' : c ∈ (jointSupportingSubspace C D : Set X) := hcT
+      rw [jointSupportingSubspace_eq_bot_of_disjoint hC hD hCDempty,
+        AffineSubspace.bot_coe] at hcT'
+      exact hcT'
+    obtain ⟨d₀, hd₀C, hd₀D⟩ := hCDne
+    have hd₀T : d₀ ∈ jointSupportingSubspace C D :=
+      inter_subset_jointSupportingSubspace C D (And.intro hd₀C hd₀D)
+    have h1 := ((pairs_forming_symmetric_differences hC hD hcC hd₀D).out 3 1).1
+      (And.intro hcT hd₀T)
+    obtain ⟨r, hr, c', hc', d', hd', hcd⟩ := h1
+    exact ⟨hcC, c', hc', d₀, hd₀D, d', hd', r, hr, hcd⟩
+  · rintro ⟨hcC, c', hc', d, hdD, d', hd', r, hr, hcd⟩
+    have h1w : ∃ s : ℝ, 0 < s ∧ ∃ a ∈ C, ∃ b ∈ D, c - d = -s • (a - b) :=
+      ⟨r, hr, c', hc', d', hd', hcd⟩
+    have h3 := ((pairs_forming_symmetric_differences hC hD hcC hdD).out 1 3).1 h1w
+    exact ⟨hcC, h3.1⟩
+
+/-- `jointSupportingSubspace C D` is the minimum separating flat of `C` and `D` (holding uniformly
+even when `C ∩ D = ∅`, in which case it equals `⊥`). -/
+theorem isSeparatingFlat_jointSupportingSubspace
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    IsSeparatingFlat C D (jointSupportingSubspace C D) ∧
+      ∀ L : AffineSubspace ℝ X, IsSeparatingFlat C D L → jointSupportingSubspace C D ≤ L := by
+  refine ⟨?_, ?_⟩
+  · exact (isSeparatingFlat_iff_exists_separatingSubspace hC hD _).2
+      ⟨(homogPointedCone C ⊔ (-homogPointedCone D)).lineal,
+        (the_cross_lineality_is_the_minimum_separating_subspace
+          (homogPointedCone C) (homogPointedCone D)).1,
+        coe_jointSupportingSubspace C D⟩
+  · intro L hL
+    obtain ⟨U, hUsep, hLU⟩ := (isSeparatingFlat_iff_exists_separatingSubspace hC hD L).1 hL
+    have hle : (homogPointedCone C ⊔ (-homogPointedCone D)).lineal ≤ U :=
+      (the_cross_lineality_is_the_minimum_separating_subspace
+        (homogPointedCone C) (homogPointedCone D)).2 U hUsep
+    rw [AffineSubspace.le_def, coe_jointSupportingSubspace, hLU]
+    exact Set.preimage_mono hle
+
+/-- Lattice-infimum formulation:
+`sInf {L | IsSeparatingFlat C D L} = jointSupportingSubspace C D`. -/
+theorem sInf_separatingFlats_eq_jointSupportingSubspace
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    sInf {L : AffineSubspace ℝ X | IsSeparatingFlat C D L} = jointSupportingSubspace C D :=
+  have hmin := isSeparatingFlat_jointSupportingSubspace hC hD
+  le_antisymm (sInf_le hmin.1) (le_sInf fun _ hL => hmin.2 _ hL)
+
+private lemma coe_mk'_eq_submodule_add_of_sub_mem
+    (M : Submodule ℝ X) {S : Set X} {x₀ : X} (hx₀ : x₀ ∈ S)
+    (hdiff : ∀ y ∈ S, y - x₀ ∈ M) :
+    ((M : Set X) + S) = (AffineSubspace.mk' x₀ M : Set X) := by
+  ext x
+  rw [Set.mem_add, SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub]
+  constructor
+  · rintro ⟨m, hm, y, hy, rfl⟩
+    have hsum : (m + y) - x₀ = m + (y - x₀) := by abel
+    rw [hsum]
+    exact M.add_mem hm (hdiff y hy)
+  · intro hxM
+    exact ⟨x - x₀, hxM, x₀, hx₀, sub_add_cancel x x₀⟩
+
+private lemma inter_sub_mem_lineal_hull_sub
+    (C D : Set X) {x₀ y : X} (hx₀ : x₀ ∈ C ∩ D) (hy : y ∈ C ∩ D) :
+    y - x₀ ∈ (PointedCone.hull ℝ (C - D)).lineal := by
+  rw [PointedCone.mem_lineal, neg_sub]
+  exact ⟨PointedCone.subset_hull ⟨y, hy.1, x₀, hx₀.2, rfl⟩,
+    PointedCone.subset_hull ⟨x₀, hx₀.1, y, hy.2, rfl⟩⟩
+
+private lemma coe_jointSupportingSubspace_eq_lineal_hull_sub_add
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    (jointSupportingSubspace C D : Set X) =
+      ((PointedCone.hull ℝ (C - D)).lineal : Set X) + (C ∩ D) := by
+  rcases (C ∩ D).eq_empty_or_nonempty with hCD | hCD
+  · rw [jointSupportingSubspace_eq_bot_of_disjoint hC hD hCD, AffineSubspace.bot_coe,
+      hCD, Set.add_empty]
+  · obtain ⟨x₀, hx₀⟩ := hCD
+    let P := PointedCone.hull ℝ (C - D)
+    let L₀ : AffineSubspace ℝ X := AffineSubspace.mk' x₀ P.lineal
+    have hL₀coe : (L₀ : Set X) = (P.lineal : Set X) + (C ∩ D) :=
+      (coe_mk'_eq_submodule_add_of_sub_mem P.lineal hx₀
+        (fun y hy => inter_sub_mem_lineal_hull_sub C D hx₀ hy)).symm
+    have hsep_L₀ : IsSeparatingFlat C D L₀ :=
+      (isSeparatingFlat_iff_exists_supportingSubspace_add hC hD ⟨x₀, hx₀⟩ L₀).2
+        ⟨P.lineal, lineal_isSupportingSubspace P, hL₀coe⟩
+    have hmin := isSeparatingFlat_jointSupportingSubspace hC hD
+    have hT_le_L₀ : (jointSupportingSubspace C D : Set X) ⊆ (L₀ : Set X) :=
+      (AffineSubspace.le_def (jointSupportingSubspace C D) L₀).1 (hmin.2 L₀ hsep_L₀)
+    obtain ⟨Ltilde, hLtilde_sup, hT_eq⟩ :=
+      (isSeparatingFlat_iff_exists_supportingSubspace_add hC hD ⟨x₀, hx₀⟩
+        (jointSupportingSubspace C D)).1 hmin.1
+    have hP_le_Ltilde : P.lineal ≤ Ltilde := lineal_le_of_isSupportingSubspace hLtilde_sup
+    have hL₀_le_T : (L₀ : Set X) ⊆ (jointSupportingSubspace C D : Set X) := by
+      rw [hL₀coe, hT_eq]
+      exact Set.add_subset_add_right hP_le_Ltilde
+    exact (Set.Subset.antisymm hT_le_L₀ hL₀_le_T).trans hL₀coe
+
+private lemma span_homog_convexHull_generatedFaces
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    Submodule.span ℝ (homogPointedCone
+        (convexHull ℝ (generatedFaceSet C D ∪ generatedFaceSet D C)) : Set (X × ℝ)) =
+      (homogPointedCone C ⊔ (-homogPointedCone D)).lineal := by
+  let K := homogPointedCone C
+  let G := homogPointedCone D
+  let S := convexHull ℝ (generatedFaceSet C D ∪ generatedFaceSet D C)
+  have hU_eq : (K ⊔ (-G)).lineal = Submodule.span ℝ
+      ((generatedFaceCone K G : Set (X × ℝ)) ∪ (generatedFaceCone G K : Set (X × ℝ))) := by
+    rw [Submodule.span_union, ← generated_face_spans_the_lineality K G,
+      ← generated_face_spans_the_lineality G K,
+      ← cross_lineality_eq_sup_generatedSupportingSubspace K G]
+  have hFC : generatedFaceCone K G = homogPointedCone (generatedFaceSet C D) := by
+    rw [generatedFaceSet_eq_preimage_generatedFaceCone hC hD]
+    exact (homogPointedCone_preimage_gamma1
+      (isConvexHomogCone_of_face (isConvexHomogCone_homogPointedCone C)
+        ⟨generatedFaceCone K G, generatedFaceCone_isFaceOf K G⟩)).symm
+  have hFD : generatedFaceCone G K = homogPointedCone (generatedFaceSet D C) := by
+    rw [generatedFaceSet_eq_preimage_generatedFaceCone hD hC]
+    exact (homogPointedCone_preimage_gamma1
+      (isConvexHomogCone_of_face (isConvexHomogCone_homogPointedCone D)
+        ⟨generatedFaceCone G K, generatedFaceCone_isFaceOf G K⟩)).symm
+  change Submodule.span ℝ (homogPointedCone S : Set (X × ℝ)) = (K ⊔ (-G)).lineal
+  rw [hU_eq]
+  apply le_antisymm
+  · rw [Submodule.span_le]
+    intro z hz
+    have hpre_conv : Convex ℝ (gamma1 X ⁻¹' (Submodule.span ℝ
+        ((generatedFaceCone K G : Set (X × ℝ)) ∪
+          (generatedFaceCone G K : Set (X × ℝ))) : Set (X × ℝ))) :=
+      (Submodule.span ℝ _).convex.affine_preimage (gamma1 X)
+    have hsub_faces : generatedFaceSet C D ∪ generatedFaceSet D C ⊆
+        gamma1 X ⁻¹' (Submodule.span ℝ
+          ((generatedFaceCone K G : Set (X × ℝ)) ∪
+            (generatedFaceCone G K : Set (X × ℝ))) : Set (X × ℝ)) := by
+      rintro x (hx | hx)
+      · rw [generatedFaceSet_eq_preimage_generatedFaceCone hC hD] at hx
+        exact Submodule.subset_span (Or.inl hx)
+      · rw [generatedFaceSet_eq_preimage_generatedFaceCone hD hC] at hx
+        exact Submodule.subset_span (Or.inr hx)
+    have hS_sub : S ⊆ gamma1 X ⁻¹' (Submodule.span ℝ
+        ((generatedFaceCone K G : Set (X × ℝ)) ∪
+          (generatedFaceCone G K : Set (X × ℝ))) : Set (X × ℝ)) :=
+      convexHull_min hsub_faces hpre_conv
+    have hK_le : homogPointedCone S ≤
+        PointedCone.ofSubmodule (Submodule.span ℝ
+          ((generatedFaceCone K G : Set (X × ℝ)) ∪
+            (generatedFaceCone G K : Set (X × ℝ)))) := by
+      rw [homogPointedCone_def, PointedCone.hull, Submodule.span_le]
+      rintro _ ⟨x, hx, rfl⟩
+      exact hS_sub hx
+    exact hK_le hz
+  · rw [Submodule.span_le]
+    rintro z (hz | hz)
+    · rw [SetLike.mem_coe, hFC] at hz
+      exact Submodule.subset_span (homogPointedCone_mono
+        (Set.subset_union_left.trans (subset_convexHull ℝ _)) hz)
+    · rw [SetLike.mem_coe, hFD] at hz
+      exact Submodule.subset_span (homogPointedCone_mono
+        (Set.subset_union_right.trans (subset_convexHull ℝ _)) hz)
+
+private lemma jointSupportingSubspace_eq_affineSpan_generatedFaces
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    jointSupportingSubspace C D =
+      affineSpan ℝ (generatedFaceSet C D ∪ generatedFaceSet D C) := by
+  let S := convexHull ℝ (generatedFaceSet C D ∪ generatedFaceSet D C)
+  have hS : Convex ℝ S := convex_convexHull ℝ _
+  apply SetLike.coe_injective
+  rw [coe_jointSupportingSubspace, ← span_homog_convexHull_generatedFaces hC hD,
+    span_dehomogenizes_to_the_affine_hull hS, affineSpan_convexHull]
+
+/-- The affine hull of `generatedFaceSet C D` equals the generated supporting flat
+`jointSupportingSubspace C (C ∩ D)`. -/
+theorem generated_face_spans_the_generated_supporting_flat
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    affineSpan ℝ (generatedFaceSet C D) = jointSupportingSubspace C (C ∩ D) := by
+  have h1 : jointSupportingSubspace C (C ∩ D) =
+      affineSpan ℝ (generatedFaceSet C (C ∩ D) ∪ generatedFaceSet (C ∩ D) C) :=
+    jointSupportingSubspace_eq_affineSpan_generatedFaces hC (hC.inter hD)
+  have h2 : generatedFaceSet (C ∩ D) C = C ∩ D := by
+    rw [← generatedFaceSet_eq_inter, Set.inter_comm (C ∩ D) C,
+      ← Set.inter_assoc, Set.inter_self]
+    exact generatedFaceSet_eq_self (hC.inter hD) (IsExtreme.refl ℝ (C ∩ D))
+  have h3 : generatedFaceSet C D ∪ (C ∩ D) = generatedFaceSet C D :=
+    Set.union_eq_left.mpr (inter_subset_generatedFaceSet C D)
+  rw [h1, generatedFaceSet_eq_inter, h2, h3]
+
+private lemma affineSpan_union_eq_sup (s t : Set X) :
+    affineSpan ℝ (s ∪ t) = affineSpan ℝ s ⊔ affineSpan ℝ t := by
+  apply le_antisymm
+  · rw [affineSpan_le]
+    exact Set.union_subset ((subset_affineSpan ℝ s).trans (le_sup_left : affineSpan ℝ s ≤ _))
+      ((subset_affineSpan ℝ t).trans (le_sup_right : affineSpan ℝ t ≤ _))
+  · exact sup_le (affineSpan_mono ℝ Set.subset_union_left)
+      (affineSpan_mono ℝ Set.subset_union_right)
+
+private lemma mk'_sup_mk' (x₀ : X) (M₁ M₂ : Submodule ℝ X) :
+    AffineSubspace.mk' x₀ M₁ ⊔ AffineSubspace.mk' x₀ M₂ = AffineSubspace.mk' x₀ (M₁ ⊔ M₂) := by
+  let s₁ := AffineSubspace.mk' x₀ M₁
+  let s₂ := AffineSubspace.mk' x₀ M₂
+  have hx₁ : x₀ ∈ s₁ := by simp [s₁, AffineSubspace.mem_mk']
+  have hx₂ : x₀ ∈ s₂ := by simp [s₂, AffineSubspace.mem_mk']
+  have hdir : (s₁ ⊔ s₂).direction = M₁ ⊔ M₂ := by
+    rw [AffineSubspace.direction_sup hx₁ hx₂, AffineSubspace.direction_mk',
+      AffineSubspace.direction_mk', vsub_self, Submodule.span_zero_singleton, sup_bot_eq]
+  have hx_sup : x₀ ∈ s₁ ⊔ s₂ := (le_sup_left : s₁ ≤ s₁ ⊔ s₂) hx₁
+  apply SetLike.coe_injective
+  ext y
+  change y ∈ s₁ ⊔ s₂ ↔ y ∈ AffineSubspace.mk' x₀ (M₁ ⊔ M₂)
+  rw [AffineSubspace.mem_mk', ← hdir,
+    AffineSubspace.vsub_right_mem_direction_iff_mem hx_sup y]
+
+private lemma coe_jointSupportingSubspace_eq_lineals_add
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    (jointSupportingSubspace C D : Set X) =
+      ((PointedCone.hull ℝ (C - (C ∩ D))).lineal : Set X) +
+        ((PointedCone.hull ℝ (D - (C ∩ D))).lineal : Set X) + (C ∩ D) := by
+  rcases (C ∩ D).eq_empty_or_nonempty with hCD | hCD
+  · rw [jointSupportingSubspace_eq_bot_of_disjoint hC hD hCD, AffineSubspace.bot_coe,
+      hCD, Set.add_empty]
+  · obtain ⟨x₀, hx₀⟩ := hCD
+    let LC := (PointedCone.hull ℝ (C - (C ∩ D))).lineal
+    let LD := (PointedCone.hull ℝ (D - (C ∩ D))).lineal
+    have hC_int : C ∩ (C ∩ D) = C ∩ D := by rw [← Set.inter_assoc, Set.inter_self]
+    have hD_int : D ∩ (C ∩ D) = C ∩ D := by
+      rw [Set.inter_comm C D, ← Set.inter_assoc, Set.inter_self, Set.inter_comm]
+    have hx₀_C : x₀ ∈ C ∩ (C ∩ D) := hC_int.symm ▸ hx₀
+    have hx₀_D : x₀ ∈ D ∩ (C ∩ D) := hD_int.symm ▸ hx₀
+    have hFC_span : affineSpan ℝ (generatedFaceSet C D) = AffineSubspace.mk' x₀ LC := by
+      apply SetLike.coe_injective
+      rw [generated_face_spans_the_generated_supporting_flat hC hD,
+        coe_jointSupportingSubspace_eq_lineal_hull_sub_add hC (hC.inter hD), hC_int]
+      exact coe_mk'_eq_submodule_add_of_sub_mem LC hx₀
+        (fun y hy => inter_sub_mem_lineal_hull_sub C (C ∩ D) hx₀_C (hC_int.symm ▸ hy))
+    have hFD_span : affineSpan ℝ (generatedFaceSet D C) = AffineSubspace.mk' x₀ LD := by
+      apply SetLike.coe_injective
+      rw [generated_face_spans_the_generated_supporting_flat hD hC, Set.inter_comm D C,
+        coe_jointSupportingSubspace_eq_lineal_hull_sub_add hD (hC.inter hD), hD_int]
+      exact coe_mk'_eq_submodule_add_of_sub_mem LD hx₀
+        (fun y hy => inter_sub_mem_lineal_hull_sub D (C ∩ D) hx₀_D (hD_int.symm ▸ hy))
+    have hT_mk : jointSupportingSubspace C D = AffineSubspace.mk' x₀ (LC ⊔ LD) := by
+      rw [jointSupportingSubspace_eq_affineSpan_generatedFaces hC hD,
+        affineSpan_union_eq_sup, hFC_span, hFD_span, mk'_sup_mk']
+    have hdiff_sup : ∀ y ∈ C ∩ D, y - x₀ ∈ LC ⊔ LD := fun y hy =>
+      Submodule.mem_sup_left
+        (inter_sub_mem_lineal_hull_sub C (C ∩ D) hx₀_C (hC_int.symm ▸ hy))
+    rw [hT_mk, ← Submodule.coe_sup LC LD]
+    exact (coe_mk'_eq_submodule_add_of_sub_mem (LC ⊔ LD) hx₀ hdiff_sup).symm
+
+private lemma jointSupportingSubspace_eq_affineSpan_symmetric_differences
+    {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    jointSupportingSubspace C D =
+      affineSpan ℝ {x : X | ∃ c ∈ C, ∃ c' ∈ C, ∃ d ∈ D, ∃ d' ∈ D, ∃ r : ℝ,
+        0 < r ∧ c - d = r • (d' - c') ∧ (x = c ∨ x = c' ∨ x = d ∨ x = d')} := by
+  rw [jointSupportingSubspace_eq_affineSpan_generatedFaces hC hD]
+  congr 1
+  ext x
+  rw [Set.mem_union, generated_faces_are_formed_by_symmetric_differences hC hD,
+    generated_faces_are_formed_by_symmetric_differences hD hC]
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · rintro (⟨hxC, c', hc', d, hd, d', hd', r, hr, hcd⟩ |
+      ⟨hxD, d', hd', c, hc, c', hc', r, hr, hdc⟩)
+    · refine ⟨x, hxC, c', hc', d, hd, d', hd', r, hr, ?_, Or.inl rfl⟩
+      rw [hcd, neg_smul, ← smul_neg, neg_sub]
+    · refine ⟨c, hc, c', hc', x, hxD, d', hd', r, hr, ?_, Or.inr (Or.inr (Or.inl rfl))⟩
+      have h1 : -(x - c) = -(-r • (d' - c')) := congrArg Neg.neg hdc
+      rw [neg_sub, neg_smul, neg_neg] at h1
+      exact h1
+  · rintro ⟨c, hc, c', hc', d, hd, d', hd', r, hr, hcd, rfl | rfl | rfl | rfl⟩
+    · refine Or.inl ⟨hc, c', hc', d, hd, d', hd', r, hr, ?_⟩
+      rw [hcd, neg_smul, ← smul_neg, neg_sub]
+    · refine Or.inl ⟨hc', c, hc, d', hd', d, hd, r⁻¹, inv_pos.mpr hr, ?_⟩
+      have hmul : r⁻¹ • (c - d) = d' - x := by
+        rw [hcd, smul_smul, inv_mul_cancel₀ hr.ne', one_smul]
+      rw [neg_smul, ← neg_sub d' x, ← hmul]
+    · refine Or.inr ⟨hd, d', hd', c, hc, c', hc', r, hr, ?_⟩
+      rw [← neg_sub c x, hcd, neg_smul]
+    · refine Or.inr ⟨hd', d, hd, c', hc', c, hc, r⁻¹, inv_pos.mpr hr, ?_⟩
+      have hmul : r⁻¹ • (c - d) = x - c' := by
+        rw [hcd, smul_smul, inv_mul_cancel₀ hr.ne', one_smul]
+      rw [neg_smul, ← smul_neg, neg_sub, hmul]
+
+/-- Sixfold characterization of the joint supporting subspace `jointSupportingSubspace C D` of
+convex sets `C, D ⊆ X` (holding uniformly, including when `C ∩ D = ∅`):
+1. `γ₁⁻¹ ((homogPointedCone C ⊔ (-homogPointedCone D)).lineal)`.
+2. `(PointedCone.hull ℝ (C - D)).lineal + (C ∩ D)`.
+3. Minimum separating flat of `C` and `D`.
+4. `(PointedCone.hull ℝ (C - (C ∩ D))).lineal + (PointedCone.hull ℝ (D - (C ∩ D))).lineal`
+   `+ (C ∩ D)`.
+5. `affineSpan ℝ (generatedFaceSet C D ∪ generatedFaceSet D C)`.
+6. Affine span of points participating in symmetric differences `c - d = r • (d' - c')`. -/
+theorem affine_cross_lineality {C D : Set X} (hC : Convex ℝ C) (hD : Convex ℝ D) :
+    (jointSupportingSubspace C D : Set X) =
+      gamma1 X ⁻¹' ((homogPointedCone C ⊔ (-homogPointedCone D)).lineal : Set (X × ℝ)) ∧
+    (jointSupportingSubspace C D : Set X) =
+      ((PointedCone.hull ℝ (C - D)).lineal : Set X) + (C ∩ D) ∧
+    (IsSeparatingFlat C D (jointSupportingSubspace C D) ∧
+      ∀ L : AffineSubspace ℝ X, IsSeparatingFlat C D L → jointSupportingSubspace C D ≤ L) ∧
+    (jointSupportingSubspace C D : Set X) =
+      ((PointedCone.hull ℝ (C - (C ∩ D))).lineal : Set X) +
+        ((PointedCone.hull ℝ (D - (C ∩ D))).lineal : Set X) + (C ∩ D) ∧
+    jointSupportingSubspace C D =
+      affineSpan ℝ (generatedFaceSet C D ∪ generatedFaceSet D C) ∧
+    jointSupportingSubspace C D =
+      affineSpan ℝ {x : X | ∃ c ∈ C, ∃ c' ∈ C, ∃ d ∈ D, ∃ d' ∈ D, ∃ r : ℝ,
+        0 < r ∧ c - d = r • (d' - c') ∧ (x = c ∨ x = c' ∨ x = d ∨ x = d')} :=
+  ⟨coe_jointSupportingSubspace C D,
+    coe_jointSupportingSubspace_eq_lineal_hull_sub_add hC hD,
+    isSeparatingFlat_jointSupportingSubspace hC hD,
+    coe_jointSupportingSubspace_eq_lineals_add hC hD,
+    jointSupportingSubspace_eq_affineSpan_generatedFaces hC hD,
+    jointSupportingSubspace_eq_affineSpan_symmetric_differences hC hD⟩
+
+/-- For convex sets `S ⊆ C ⊆ X`, `jointSupportingSubspace C S` is the minimum supporting flat of
+`C` containing `S`. -/
+theorem the_joint_supporting_subspace_is_the_generated_supporting_flat
+    {C S : Set X} (hC : Convex ℝ C) (hS : Convex ℝ S) (hSC : S ⊆ C) :
+    IsSupportingFlat C (jointSupportingSubspace C S) ∧
+      S ⊆ (jointSupportingSubspace C S : Set X) ∧
+      ∀ L : AffineSubspace ℝ X,
+        IsSupportingFlat C L → S ⊆ (L : Set X) → jointSupportingSubspace C S ≤ L := by
+  let K := homogPointedCone C
+  let G := homogPointedCone S
+  obtain ⟨hsup, hGle, hmin⟩ :=
+    (separation_reduces_to_containment (Or.inl (homogPointedCone_mono hSC))).2
+  refine ⟨?_, ?_, ?_⟩
+  · exact (isSupportingFlat_iff_exists_supportingSubspace hC _).2
+      ⟨(K ⊔ (-G)).lineal, hsup, coe_jointSupportingSubspace C S⟩
+  · have hpre := Set.preimage_mono (f := gamma1 X) hGle
+    rwa [preimage_gamma1_homogPointedCone hS, PointedCone.coe_ofSubmodule] at hpre
+  · intro L hLsup hSL
+    obtain ⟨U, hUsup, hLU⟩ := (isSupportingFlat_iff_exists_supportingSubspace hC L).1 hLsup
+    have hGU : G ≤ PointedCone.ofSubmodule U := by
+      dsimp only [G]
+      rw [homogPointedCone_def, PointedCone.hull, Submodule.span_le]
+      rintro _ ⟨s, hsS, rfl⟩
+      have hsL : s ∈ gamma1 X ⁻¹' (U : Set (X × ℝ)) := hLU ▸ hSL hsS
+      exact hsL
+    rw [AffineSubspace.le_def, coe_jointSupportingSubspace, hLU]
+    exact Set.preimage_mono (hmin U hUsup hGU)
+
+end SymmetricDifferencesAndCrossLineality
+
+section NonVacuityWitness
+
+/-- The shifted lower triangle in `ℝ²` with vertices `(1/2, 0)`, `(3/2, 0)`, `(1/2, -1)`,
+meeting `unitTriangle` along the horizontal boundary subsegment `[(1/2, 0), (1, 0)]`. -/
+def shiftedLowerTriangle : Set (Fin 2 → ℝ) :=
+  {x | 1 / 2 ≤ x 0 ∧ x 1 ≤ 0 ∧ x 0 - x 1 ≤ 3 / 2}
+
+/-- Membership characterization for `shiftedLowerTriangle`. -/
+theorem mem_shiftedLowerTriangle_iff (x : Fin 2 → ℝ) :
+    x ∈ shiftedLowerTriangle ↔ 1 / 2 ≤ x 0 ∧ x 1 ≤ 0 ∧ x 0 - x 1 ≤ 3 / 2 := Iff.rfl
+
+/-- `shiftedLowerTriangle` is convex. -/
+theorem shiftedLowerTriangle_convex : Convex ℝ shiftedLowerTriangle := by
+  rw [convex_iff_add_mem]
+  rintro x ⟨hx0, hx1, hxsum⟩ y ⟨hy0, hy1, hysum⟩ a b ha hb hab
+  simp only [shiftedLowerTriangle, Set.mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  exact ⟨by nlinarith, by nlinarith, by nlinarith⟩
+
+private lemma mem_bottomEdge_iff (x : Fin 2 → ℝ) :
+    x ∈ bottomEdge ↔ 0 ≤ x 0 ∧ x 0 ≤ 1 ∧ x 1 = 0 := by
+  change (x ∈ unitTriangle ∧ x ∈ (xAxisLine : Set (Fin 2 → ℝ))) ↔
+    0 ≤ x 0 ∧ x 0 ≤ 1 ∧ x 1 = 0
+  rw [mem_unitTriangle_iff, mem_xAxisLine_iff]
+  constructor
+  · rintro ⟨⟨hx0, _, hsum⟩, hx1⟩
+    exact ⟨hx0, by linarith, hx1⟩
+  · rintro ⟨hx0, hx01, hx1⟩
+    exact ⟨⟨hx0, hx1.ge, by linarith⟩, hx1⟩
+
+/-- Non-vacuity witness on `Fin 2 → ℝ`: `unitTriangle` and `shiftedLowerTriangle` are incomparable
+convex triangles meeting along `[(1/2, 0), (1, 0)]`, giving strict chains
+`∅ ⊂ C ∩ D ⊂ generatedFaceSet C D ⊂ C`, `C ∩ D ⊂ generatedFaceSet D C ⊂ D`, and
+`⊥ < jointSupportingSubspace C D = xAxisLine < ⊤`, together with the disjoint edge case
+`jointSupportingSubspace unitTriangle {Pi.single 0 2} = ⊥`. -/
+theorem jointSupportingSubspace_witness :
+    (¬ unitTriangle ⊆ shiftedLowerTriangle) ∧
+      (¬ shiftedLowerTriangle ⊆ unitTriangle) ∧
+      (∅ ⊂ unitTriangle ∩ shiftedLowerTriangle) ∧
+      (unitTriangle ∩ shiftedLowerTriangle ⊂ generatedFaceSet unitTriangle shiftedLowerTriangle) ∧
+      (generatedFaceSet unitTriangle shiftedLowerTriangle ⊂ unitTriangle) ∧
+      generatedFaceSet unitTriangle shiftedLowerTriangle = bottomEdge ∧
+      (unitTriangle ∩ shiftedLowerTriangle ⊂ generatedFaceSet shiftedLowerTriangle unitTriangle) ∧
+      (generatedFaceSet shiftedLowerTriangle unitTriangle ⊂ shiftedLowerTriangle) ∧
+      jointSupportingSubspace unitTriangle shiftedLowerTriangle = xAxisLine ∧
+      ((⊥ : AffineSubspace ℝ (Fin 2 → ℝ)) <
+        jointSupportingSubspace unitTriangle shiftedLowerTriangle) ∧
+      (jointSupportingSubspace unitTriangle shiftedLowerTriangle < ⊤) ∧
+      IsSeparatingFlat unitTriangle shiftedLowerTriangle xAxisLine ∧
+      jointSupportingSubspace unitTriangle {Pi.single (0 : Fin 2) (2 : ℝ)} = ⊥ ∧
+      generatedFaceSet unitTriangle {Pi.single (0 : Fin 2) (2 : ℝ)} = ∅ := by
+  let pMid : Fin 2 → ℝ := fun i => if i = 0 then 3 / 4 else 0
+  let p00 : Fin 2 → ℝ := 0
+  let p10 : Fin 2 → ℝ := Pi.single (0 : Fin 2) (1 : ℝ)
+  let p01 : Fin 2 → ℝ := Pi.single (1 : Fin 2) (1 : ℝ)
+  let qHalf : Fin 2 → ℝ := fun i => if i = 0 then 1 / 2 else 0
+  let q32 : Fin 2 → ℝ := fun i => if i = 0 then 3 / 2 else 0
+  let qDown : Fin 2 → ℝ := fun i => if i = 0 then 1 / 2 else -1
+  have hpMid_C : pMid ∈ unitTriangle := by
+    rw [mem_unitTriangle_iff]
+    norm_num [pMid]
+  have hpMid_D : pMid ∈ shiftedLowerTriangle := by
+    rw [mem_shiftedLowerTriangle_iff]
+    norm_num [pMid]
+  have hp00_C : p00 ∈ unitTriangle := by
+    rw [mem_unitTriangle_iff]
+    norm_num [p00]
+  have hp10_C : p10 ∈ unitTriangle := by
+    rw [mem_unitTriangle_iff]
+    simp [p10]
+  have hp01_C : p01 ∈ unitTriangle := by
+    rw [mem_unitTriangle_iff]
+    simp [p01]
+  have hqHalf_D : qHalf ∈ shiftedLowerTriangle := by
+    rw [mem_shiftedLowerTriangle_iff]
+    norm_num [qHalf]
+  have hq32_D : q32 ∈ shiftedLowerTriangle := by
+    rw [mem_shiftedLowerTriangle_iff]
+    norm_num [q32]
+  have hqDown_D : qDown ∈ shiftedLowerTriangle := by
+    rw [mem_shiftedLowerTriangle_iff]
+    norm_num [qDown]
+  have hp00_not_D : p00 ∉ shiftedLowerTriangle := by
+    rw [mem_shiftedLowerTriangle_iff]
+    norm_num [p00]
+  have hqDown_not_C : qDown ∉ unitTriangle := by
+    rw [mem_unitTriangle_iff]
+    norm_num [qDown]
+  have hpMid_seg1 : pMid ∈ openSegment ℝ p00 p10 := by
+    refine ⟨1 / 4, 3 / 4, by norm_num, by norm_num, by norm_num, ?_⟩
+    ext i
+    fin_cases i <;> simp [p00, p10, pMid]
+  have hpMid_seg2 : pMid ∈ openSegment ℝ qHalf q32 := by
+    refine ⟨3 / 4, 1 / 4, by norm_num, by norm_num, by norm_num, ?_⟩
+    ext i
+    fin_cases i <;> simp [qHalf, q32, pMid]; norm_num
+  have hFCD_eq : generatedFaceSet unitTriangle shiftedLowerTriangle = bottomEdge := by
+    apply Set.Subset.antisymm
+    · refine generatedFaceSet_subset_of_isExtreme bottomEdge_convex bottomEdge_witness.2.1 ?_
+      rintro x ⟨hxC, hxD⟩
+      rw [mem_unitTriangle_iff] at hxC
+      rw [mem_shiftedLowerTriangle_iff] at hxD
+      exact (mem_bottomEdge_iff x).2 ⟨hxC.1, by linarith, le_antisymm hxD.2.1 hxC.2.1⟩
+    · have hpMid_gen : pMid ∈ generatedFaceSet unitTriangle shiftedLowerTriangle :=
+        inter_subset_generatedFaceSet _ _ ⟨hpMid_C, hpMid_D⟩
+      have hext := isExtreme_generatedFaceSet unitTriangle_convex shiftedLowerTriangle
+      have hp00_gen : p00 ∈ generatedFaceSet unitTriangle shiftedLowerTriangle :=
+        hext.left_mem_of_mem_openSegment hp00_C hp10_C hpMid_gen hpMid_seg1
+      have hp10_gen : p10 ∈ generatedFaceSet unitTriangle shiftedLowerTriangle :=
+        hext.right_mem_of_mem_openSegment hp00_C hp10_C hpMid_gen hpMid_seg1
+      intro x hx
+      rw [mem_bottomEdge_iff] at hx
+      have hx_eq : x = (1 - x 0) • p00 + x 0 • p10 := by
+        ext i
+        fin_cases i <;> simp [p00, p10, hx.2.2]
+      rw [hx_eq]
+      exact (convex_generatedFaceSet unitTriangle shiftedLowerTriangle) hp00_gen hp10_gen
+        (sub_nonneg.mpr hx.2.1) hx.1 (sub_add_cancel 1 (x 0))
+  have hFDC_sub_line :
+      generatedFaceSet shiftedLowerTriangle unitTriangle ⊆ (xAxisLine : Set (Fin 2 → ℝ)) := by
+    let bottomD : Set (Fin 2 → ℝ) := shiftedLowerTriangle ∩ (xAxisLine : Set (Fin 2 → ℝ))
+    have hD_sup : IsSupportingFlat shiftedLowerTriangle xAxisLine := by
+      refine ⟨ℝ, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+        (-(LinearMap.proj (1 : Fin 2) : (Fin 2 → ℝ) →ₗ[ℝ] ℝ)).toAffineMap,
+        fun x hx => ?_, ?_⟩
+      · simpa using hx.2.1
+      · ext x
+        change x ∈ (xAxisLine : Set (Fin 2 → ℝ)) ↔ _
+        rw [mem_xAxisLine_iff]
+        simp
+    have hD_ext : IsExtreme ℝ shiftedLowerTriangle bottomD :=
+      (isSupportingFlat_iff_isExtreme_inter shiftedLowerTriangle_convex xAxisLine).1 hD_sup
+    have hsub : generatedFaceSet shiftedLowerTriangle unitTriangle ⊆ bottomD := by
+      refine generatedFaceSet_subset_of_isExtreme
+        (shiftedLowerTriangle_convex.inter xAxisLine.convex) hD_ext ?_
+      rintro x ⟨hxD, hxC⟩
+      rw [mem_unitTriangle_iff] at hxC
+      rw [mem_shiftedLowerTriangle_iff] at hxD
+      exact ⟨hxD, (mem_xAxisLine_iff x).2 (le_antisymm hxD.2.1 hxC.2.1)⟩
+    exact hsub.trans Set.inter_subset_right
+  have hpMid_FDC : pMid ∈ generatedFaceSet shiftedLowerTriangle unitTriangle :=
+    inter_subset_generatedFaceSet _ _ ⟨hpMid_D, hpMid_C⟩
+  have hq32_FDC : q32 ∈ generatedFaceSet shiftedLowerTriangle unitTriangle := by
+    have hextD := isExtreme_generatedFaceSet shiftedLowerTriangle_convex unitTriangle
+    exact hextD.right_mem_of_mem_openSegment hqHalf_D hq32_D hpMid_FDC hpMid_seg2
+  have hq32_not_C : q32 ∉ unitTriangle := by
+    rw [mem_unitTriangle_iff]
+    norm_num [q32]
+  have hT_eq : jointSupportingSubspace unitTriangle shiftedLowerTriangle = xAxisLine := by
+    rw [(affine_cross_lineality unitTriangle_convex shiftedLowerTriangle_convex).2.2.2.2.1]
+    apply le_antisymm
+    · rw [affineSpan_le]
+      rintro x (hx | hx)
+      · rw [hFCD_eq] at hx
+        exact (mem_xAxisLine_iff x).2 ((mem_bottomEdge_iff x).1 hx).2.2
+      · exact hFDC_sub_line hx
+    · intro x hx
+      rw [← SetLike.mem_coe, mem_xAxisLine_iff] at hx
+      have hp00_sp : p00 ∈ affineSpan ℝ
+          (generatedFaceSet unitTriangle shiftedLowerTriangle ∪
+            generatedFaceSet shiftedLowerTriangle unitTriangle) :=
+        subset_affineSpan ℝ _ (Or.inl (hFCD_eq ▸ (mem_bottomEdge_iff p00).2
+          ⟨le_rfl, zero_le_one, rfl⟩))
+      have hp10_sp : p10 ∈ affineSpan ℝ
+          (generatedFaceSet unitTriangle shiftedLowerTriangle ∪
+            generatedFaceSet shiftedLowerTriangle unitTriangle) :=
+        subset_affineSpan ℝ _ (Or.inl (hFCD_eq ▸ (mem_bottomEdge_iff p10).2
+          ⟨zero_le_one, le_rfl, by simp [p10]⟩))
+      have hsub_dir : x -ᵥ p00 ∈ (affineSpan ℝ
+          (generatedFaceSet unitTriangle shiftedLowerTriangle ∪
+            generatedFaceSet shiftedLowerTriangle unitTriangle)).direction := by
+        have h10_dir : p10 -ᵥ p00 ∈ (affineSpan ℝ
+            (generatedFaceSet unitTriangle shiftedLowerTriangle ∪
+              generatedFaceSet shiftedLowerTriangle unitTriangle)).direction :=
+          AffineSubspace.vsub_mem_direction hp10_sp hp00_sp
+        have hx_smul : x -ᵥ p00 = x 0 • (p10 -ᵥ p00) := by
+          ext i
+          fin_cases i <;> simp [p00, p10, hx, smul_eq_mul]
+        rw [hx_smul]
+        exact Submodule.smul_mem _ (x 0) h10_dir
+      exact (AffineSubspace.vsub_right_mem_direction_iff_mem hp00_sp x).1 hsub_dir
+  have hbot_lt_x : (⊥ : AffineSubspace ℝ (Fin 2 → ℝ)) < xAxisLine := by
+    refine lt_of_le_of_ne bot_le fun h => ?_
+    have hp00_bot : p00 ∈ (⊥ : AffineSubspace ℝ (Fin 2 → ℝ)) := by
+      rw [h]
+      exact (mem_xAxisLine_iff p00).2 rfl
+    exact hp00_bot
+  have hx_lt_top : xAxisLine < ⊤ := by
+    refine lt_of_le_of_ne le_top fun h => ?_
+    have hp01_line : p01 ∈ (xAxisLine : Set (Fin 2 → ℝ)) := by
+      rw [h]
+      trivial
+    rw [mem_xAxisLine_iff] at hp01_line
+    simp [p01] at hp01_line
+  have hsep : IsSeparatingFlat unitTriangle shiftedLowerTriangle xAxisLine := by
+    rw [← hT_eq]
+    exact (affine_cross_lineality unitTriangle_convex shiftedLowerTriangle_convex).2.2.1.1
+  have hdisj : unitTriangle ∩ {Pi.single (0 : Fin 2) (2 : ℝ)} = ∅ := by
+    ext x
+    simp only [Set.mem_inter_iff, Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false,
+      not_and]
+    intro hxC hxeq
+    rw [hxeq, mem_unitTriangle_iff] at hxC
+    linarith [show (Pi.single (0 : Fin 2) (2 : ℝ) : Fin 2 → ℝ) 0 = 2 by simp,
+      show (Pi.single (0 : Fin 2) (2 : ℝ) : Fin 2 → ℝ) 1 = 0 by simp]
+  refine ⟨fun h => hp00_not_D (h hp00_C), fun h => hqDown_not_C (h hqDown_D), ?_, ?_, ?_,
+    hFCD_eq, ?_, ?_, hT_eq, hT_eq ▸ hbot_lt_x, hT_eq ▸ hx_lt_top, hsep,
+    jointSupportingSubspace_eq_bot_of_disjoint unitTriangle_convex (convex_singleton _) hdisj,
+    generatedFaceSet_eq_empty_of_disjoint unitTriangle {Pi.single (0 : Fin 2) (2 : ℝ)} hdisj⟩
+  · exact ⟨Set.empty_subset _, fun h => h ⟨hpMid_C, hpMid_D⟩⟩
+  · refine ⟨inter_subset_generatedFaceSet _ _, fun h => ?_⟩
+    have hp00_gen : p00 ∈ generatedFaceSet unitTriangle shiftedLowerTriangle := by
+      rw [hFCD_eq, mem_bottomEdge_iff]
+      exact ⟨le_rfl, zero_le_one, rfl⟩
+    exact hp00_not_D (h hp00_gen).2
+  · refine ⟨generatedFaceSet_subset unitTriangle_convex shiftedLowerTriangle, fun h => ?_⟩
+    have hp01_bot : p01 ∈ bottomEdge := by
+      rw [← hFCD_eq]
+      exact h hp01_C
+    rw [mem_bottomEdge_iff] at hp01_bot
+    simp [p01] at hp01_bot
+  · refine ⟨?_, fun h => ?_⟩
+    · rw [Set.inter_comm]
+      exact inter_subset_generatedFaceSet _ _
+    · exact hq32_not_C (h hq32_FDC).1
+  · refine ⟨generatedFaceSet_subset shiftedLowerTriangle_convex unitTriangle, fun h => ?_⟩
+    have hqDown_line : qDown ∈ (xAxisLine : Set (Fin 2 → ℝ)) :=
+      hFDC_sub_line (h hqDown_D)
+    rw [mem_xAxisLine_iff] at hqDown_line
+    norm_num [qDown] at hqDown_line
+
+end NonVacuityWitness
+
+end Papers.arxiv_2609_05775

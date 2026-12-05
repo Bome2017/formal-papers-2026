@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.07439"
+  description: "Lean 4 formalization of \"2-switch: transition and stability on forests and pseudoforests\" (arXiv:2603.07439)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "2-switch: transition and stability on forests and pseudoforests"
+    authors:
+      - "Victor N. Schvöllner"
+      - "Adrián Pastine"
+      - "Daniel A. Jaume"
+    id: "https://arxiv.org/abs/2603.07439"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.07439"
+    source_category: "arxiv"
+    arxiv: "2603.07439"
+    arxiv_version: "v3"
+    submitted_date: "2026-05-30"
+    updated_date: "2026-06-02"
+    note: "source_tarball_sha256=3257d16e224b15429c796d6844e9e98988ab929acd0d70786d3864cdc2bdf6b1"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

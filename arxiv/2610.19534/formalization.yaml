@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.19534"
+  description: "Unconditional Lean 4 formalization of \"On a problem on partitions into distinct primes\" (arXiv:2610.19534), including Sierpiński's 1948 isolated-primes lemma and Vinogradov's 1937 three-primes lower bound."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On a problem on partitions into distinct primes"
+    authors:
+      - "John M. Campbell"
+    id: "https://arxiv.org/abs/2610.19534"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.19534"
+    source_category: "arxiv"
+    arxiv: "2610.19534"
+    arxiv_version: "v1"
+    doi: "10.1007/s40993-026-00795-2"
+    venue: "Research in Number Theory"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero sorrys and zero custom axioms; Lemmas 1–6, Theorem 1, and Equation (1) are proved unconditionally (including Sierpiński's 1948 lemma and Vinogradov's 1937 three-primes lower bound via PaperLib)."

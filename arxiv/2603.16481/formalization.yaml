@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.16481"
+  description: "Lean 4 formalization of \"Optimal uncertainty bounds for multivariate kernel regression under bounded noise: A Gaussian process-based dual function\" (arXiv:2603.16481)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Optimal uncertainty bounds for multivariate kernel regression under bounded noise: A Gaussian process-based dual function"
+    authors:
+      - "Amon Lahr"
+      - "Anna Scampicchio"
+      - "Johannes Köhler"
+      - "Melanie N. Zeilinger"
+    id: "https://arxiv.org/abs/2603.16481"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.16481"
+    source_category: "arxiv"
+    arxiv: "2603.16481"
+    arxiv_version: "v3"
+    submitted_date: "2026-07-09"
+    updated_date: "2026-07-10"
+    note: "source_tarball_sha256=3117b92be25f74ec7eb02dd4916e1145b80caae2841569058a69846f85d8401e"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.SY"
+    - "eess.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.27780"
+  description: "Lean 4 formalization of \"On a question of Gowers related to Littlewood's conjecture\" (arXiv:2607.27780)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On a question of Gowers related to Littlewood's conjecture"
+    authors:
+      - "Frederik Broucke"
+      - "Máté Matolcsi"
+      - "Szilárd Gy. Révész"
+    id: "https://arxiv.org/abs/2607.27780"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.27780"
+    source_category: "arxiv"
+    arxiv: "2607.27780"
+    arxiv_version: "v2"
+    updated_date: "2026-09-29"
+    venue: "arXiv math.NT (2026)"
+    note: "source_tarball_sha256=c14a5a1ab8a76096642a35ceadc3a8b08b91e625f08a5dff9adbaccf85e7b5f0"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

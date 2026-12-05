@@ -1,0 +1,53 @@
+# Special Cases of the Discretization Principle via Permutability (`arXiv:2603.21870`)
+
+Formalization in Lean 4 of Joseph Cho, Mason Pember, and Wayne Rossman, *"Special cases of the discretization principle via permutability"*, `arXiv:2603.21870` (`math.DG`, 2026), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Scope & Overview
+
+This formalization covers the mathematical definitions, lemmas, theorems, and corollaries of Sections 2 and 3 of `arXiv:2603.21870` on canonical pseudo-Euclidean, projective, Grassmannian, exterior-algebra, and smooth differential-form carriers:
+
+- **Ambient pseudo-Euclidean conformal geometry & Bianchi permutability** (`PaperLib.Geometry.DifferentialGeometry.LorentzBoost`, `Papers.arxiv_2603_21870.SmoothIsothermic`, `Papers.arxiv_2603_21870.Permutability`):
+  - Pseudo-Euclidean spaces $\mathbb{R}^{p+1,q+1}$ of arbitrary signature, the light cone $\mathcal{L}$, space forms $M \subset \mathcal{L}$, and the conformal $(p,q)$-sphere $\mathbb{P}(\mathcal{L})$.
+  - Smooth isothermic surfaces, associated families of flat connections $\Gamma(t) = d + t\eta$, gauge transformations, Darboux pairs (Definition 2.1), isotropic Darboux pairs (Definition 2.2), and the permutability of isotropic and finite-parameter Darboux transformations (**Theorem 2.3**).
+- **Polynomial conserved quantities & Bäcklund transformations** (`Papers.arxiv_2603_21870.ConservedQuantities`, `Papers.arxiv_2603_21870.BacklundTransform`):
+  - Degree-$d$ polynomial conserved quantities $p(t) = \sum_{\iota=0}^d t^\iota p^{(\iota)}$ and special isothermic surfaces of type $d$ (Definition 2.4), including the $d = 0$ and $d = 1$ characterizations (Remark 2.5).
+  - Divided-difference polynomials, residue cancellation at $t = \mu$, and Bäcklund transformations of smooth special isothermic surfaces (Definition 2.6).
+- **Discrete special isothermic surfaces & the discretization principle** (`Papers.arxiv_2603_21870.DiscreteIsothermic`):
+  - Quad domains $D^2 \subseteq \mathbb{Z}^2$, discrete isothermic surfaces, discrete polynomial conserved quantities (Definition 2.7), and discrete special isothermic surfaces of type $d$ (Definition 2.8).
+  - Characterization of Bäcklund transformations via the degree-$d$ edge property (**Lemma 2.9**), and generation of discrete special isothermic surfaces of type $d$ from Bianchi quadrilaterals and lattices of Bäcklund transformations (**Theorem 2.10**).
+- **Applications to integrable surface classes** (`Papers.arxiv_2603_21870.SurfaceClasses`, `Papers.arxiv_2603_21870.SurfaceClassesOmega`):
+  - Quadratic metric-invariant propagation along discrete edges and $\mathbb{N}^2$ quad grids.
+  - Constant mean curvature (CMC) surfaces in $3$-dimensional space forms and $\mathbb{R}^3$ (Section 3.1, **Corollary 3.1**).
+  - Lie quadric $\mathbb{P}(\mathcal{L}) \subset \mathbb{P}(\mathbb{R}^{4,2})$, contact elements in the isotropic $2$-plane Grassmannian, Legendre maps, $\Omega$-surfaces, Lie–Darboux transformations with permutability intertwining, discrete $\Omega$-surfaces via discrete isotropic Darboux gauge transformations, **Theorem 3.2**, and **Corollary 3.3** (Section 3.2).
+  - Riemannian and Lorentzian isothermic surfaces via $\Omega$-surfaces (Section 3.2.1), Guichard surfaces and Eisenhart transformations (Section 3.2.2, **Corollary 3.4**), $L$-isothermic surfaces and Bianchi–Darboux transformations (Section 3.2.3, **Corollary 3.5**), and linear Weingarten and Bryant/Bianchi-type linear Weingarten surfaces (Section 3.2.4, **Corollaries 3.6 and 3.7**).
+- **Non-degenerate intended-domain instances** (`Papers.arxiv_2603_21870.Witnesses`, `Witnesses2D`, `WitnessesOmega`, `WitnessesPermutability`, `WitnessesLattice`, `WitnessesLattice2D`, `WitnessesLatticeOmega`):
+  - Explicit non-degenerate 1D, 2D (`ℝ × ℝ` round cylinder in Euclidean `ℝ³`), and full `ℕ²`-lattice constructions in `ℝ^{4,1}` and `ℝ^{4,2}` establishing joint consistency and non-vacuity of the smooth, permutability, Legendre, and discrete lattice theorems.
+
+## Module Structure
+
+| Source Section | Lean Module | Key Declarations |
+|---|---|---|
+| §2.1, §2.2 (ambient boosts & holonomy) | `PaperLib.Geometry.DifferentialGeometry.LorentzBoost` | `wedgeSkewEndo`, `unipotentGauge`, `lorentzBoost`, `bianchiFourPoint_holonomy`, `isotropicFinite_holonomy` |
+| §2.1.1 (Definitions 2.1–2.2) | `Papers.arxiv_2603_21870.SmoothIsothermic` | `SmoothIsothermicSurface`, `assocConn`, `IsDarbouxPair`, `IsIsotropicDarbouxPair`, `IsIsotropicDarbouxWith`, `isotropicDarboux_sign_obstruction` |
+| §2.1.1 (Theorem 2.3) | `Papers.arxiv_2603_21870.Permutability` | `unipotentGauge_assocConn`, `permiso_isotropic_darboux`, `permiso_hat_contact_ortho`, `permiso_intertwine_of_lift`, `IsIsotropicDarbouxWith.symm`, `IsIsotropicDarbouxPair.symm` |
+| §2.1.2 (Definition 2.4, Remark 2.5) | `Papers.arxiv_2603_21870.ConservedQuantities` | `PolynomialConservedQuantity`, `IsSpecialIsothermic`, `IsConstantConservedQuantity`, `constantConservedQuantity_eq_const`, `LinearConservedQuantity` |
+| §2.1.2 (Definition 2.6) | `Papers.arxiv_2603_21870.BacklundTransform` | `backlundPoly`, `backlundTransform_ortho_of_poly`, `IsBacklundTransform`, `backlund_ortho_at_point_implies_forall` |
+| §2.2–§2.3 (Definitions 2.7–2.8, Lemma 2.9, Theorem 2.10) | `Papers.arxiv_2603_21870.DiscreteIsothermic` | `DiscreteIsothermicSurface`, `DiscretePolynomialConservedQuantity`, `IsDiscreteSpecialIsothermic`, `backlundTransform_iff_degreeDEdgeProperty`, `bianchiQuad_construct_p_k`, `BacklundLattice`, `backlundLattice_discreteSpecialIsothermic` |
+| §3.1–§3.2 (Corollary 3.1, Theorem 3.2, Corollary 3.3) | `Papers.arxiv_2603_21870.SurfaceClasses` | `IsSmoothCMCSurface`, `IsDiscreteCMCSurface`, `cmc_discrete_from_bianchi_lattice`, `cmc_euclidean_discrete_from_bianchi_lattice`, `ContactElement`, `IsLegendreMap`, `isLegendreMap_omegaContactElement`, `pointSphereSection_subsingleton`, `IsSmoothOmegaSurface`, `IsLieDarbouxTransformWith`, `IsLieDarbouxTransform`, `lieDarbouxTransform_of_permiso`, `IsDiscreteOmegaSurface`, `OmegaBianchiLattice`, `discreteOmega_from_lieDarboux_lattice`, `discreteSpecialOmega_from_backlundLieDarboux_lattice` |
+| §3.2.1–§3.2.4 (Corollaries 3.4–3.7) | `Papers.arxiv_2603_21870.SurfaceClassesOmega` | `isothermicViaOmega_smooth_preserved_on_lattice`, `discreteIsothermicViaOmega_from_lattice`, `discreteRiemannianIsothermicViaOmega_from_lattice`, `discreteLorentzianIsothermicViaOmega_from_lattice`, `inner_poly_linear_iff`, `guichard_smooth_preserved_on_lattice`, `discreteGuichard_from_eisenhart_lattice`, `lIsothermic_smooth_preserved_on_lattice`, `discreteLIsothermic_from_bianchiDarboux_lattice`, `linearWeingarten_smooth_preserved_on_lattice`, `discreteLinearWeingarten_from_lattice`, `bryantOrBianchiLW_smooth_preserved_on_lattice`, `discreteBryantOrBianchiLW_from_lattice` |
+| Intended-domain witnesses (`ℝ^{4,1}`, `ℝ^{4,2}`) | `Papers.arxiv_2603_21870.Witnesses`, `Witnesses2D`, `WitnessesOmega`, `WitnessesPermutability`, `WitnessesLattice`, `WitnessesLattice2D`, `WitnessesLatticeOmega` | `sampleParabolaSurface`, `cylinderSurface_euclidean_cmc`, `omegaNonConstTau_plus_sign_false`, `expPermiso_witness`, `parabolaBacklundLattice_cmc_witness`, `cylBacklundLattice_euclidean_cmc_witness`, `omegaParaLattice_guichard_witness` |
+| Top-level entry point | `Papers.arxiv_2603_21870` | Re-exports all paper modules |
+
+## Formalization Notes
+
+- **Gauge-action sign convention in Definition 2.2 (`discPrinciple-new.tex:384`, `discPrinciple-new.tex:388`, `arXiv:2603.21870`):** Under the left gauge convention $(G \bullet D)s = G(D(G^{-1}s))$ used in `discPrinciple-new.tex:368` together with $\exp(t\Phi_B(\tau)) = \mathrm{id} + t\Phi_B(\tau)$ (`discPrinciple-new.tex:388`), computing $\exp(t\Phi_B(\tau)) \bullet (d + t\eta)$ gives $d + t(\eta - d(\Phi_B(\tau)))$ (`Papers.arxiv_2603_21870.IsIsotropicDarbouxPair.gauge_implies_eta_sub_and_legendre`). If one combines the left gauge action $\exp(t\Phi_B(\tau)) \bullet \Gamma(t) = \hat{\Gamma}(t)$ with the $+d\tau$ relation $\hat{\eta} = \eta + d\tau$ written in `discPrinciple-new.tex:384`, the $t^1$ coefficient forces $d(\Phi_B(\tau)) = 0$ (`Papers.arxiv_2603_21870.isotropicDarboux_sign_obstruction`), and `Papers.arxiv_2603_21870.omegaNonConstTau_plus_sign_false` constructs an explicit non-constant-$\tau$ counterexample ($d\tau \neq 0$) ruling out the simultaneous $+d\tau$ and left-gauge equations. To reconcile `discPrinciple-new.tex:384` and `discPrinciple-new.tex:388` uniformly (equivalently replacing $\tau$ by $-\tau$ in one of the two formulas), `Papers.arxiv_2603_21870.IsIsotropicDarbouxPair` and `Papers.arxiv_2603_21870.IsIsotropicDarbouxWith` adopt $\hat{\eta} = \eta - d(\Phi_B(\tau))$, under which `Papers.arxiv_2603_21870.permiso_isotropic_darboux` and all downstream Section 3 results hold unconditionally.
+
+## Source & Attribution
+
+- **Title**: *Special cases of the discretization principle via permutability*
+- **Author(s)**: Joseph Cho, Mason Pember, Wayne Rossman
+- **Copyright**: Copyright © 2026 Joseph Cho, Mason Pember, Wayne Rossman (retained under `CC BY 4.0`).
+- **Source**: https://arxiv.org/abs/2603.21870 (`arXiv:2603.21870`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of `CC BY 4.0`; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: This Lean 4 formalization and accompanying documentation (`README.md`) are an AI-generated adaptation translating the mathematical definitions, theorem statements, and proofs of the source preprint into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

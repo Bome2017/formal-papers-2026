@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.23437"
+  description: "Lean 4 formalization of \"A superlinear improvement on line-free sets in $\\mathbb{F}_p^3$\" (arXiv:2605.23437)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A superlinear improvement on line-free sets in $\\mathbb{F}_p^3$"
+    authors:
+      - "Benedek Kovács"
+    id: "https://arxiv.org/abs/2605.23437"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.23437"
+    source_category: "arxiv"
+    arxiv: "2605.23437"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-24"
+    updated_date: "2026-09-25"
+    note: "source_tarball_sha256=00118e73a96a4fd60da3da565c04617db537c0f70228378622a38e67c351c140"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

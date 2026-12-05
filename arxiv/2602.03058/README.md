@@ -1,0 +1,41 @@
+# Moments of Sums of Exponentials, Beyond CHS (`arXiv:2602.03058`)
+
+Lean 4 formalization of *Moments of sums of exponentials, beyond CHS* by Silouanos Brazitikos, Colin Tang, and Tomasz Tkocz (`arXiv:2602.03058`).
+
+## Scope
+
+All compiled theorems, lemmas, claims, and identities in `exps-moments.tex` are formally proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems, using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`ProbabilityTheory.expMeasure`, `ProbabilityTheory.gaussianReal`, `ProbabilityTheory.gammaMeasure`, `MvPolynomial.hsymm`, `TauCeti.MajorizedBy`, `TauCeti.IsSchurConvexOn`, `TauCeti.IsSchurConcaveOn`). All declarations live inside `namespace Papers.arxiv_2602_03058`.
+
+- **Source discrepancy repaired (`## Formalization Notes`)**: The statement of Lemma 14 (, `exps-moments.tex:604–606`) literally reads "Schur-convex" whereas the proof and application to Theorem 5 establish **Schur-concavity** for $F_0, F_1, F_2, F_3$. We prove a formal counterexample (`Papers.arxiv_2602_03058.not_isSchurConvexOn_expRemainderFk`) refuting Schur-convexity of $F_\ell$ ($\ell \in \{0, 1, 2, 3\}$, $n \ge 2$) alongside the repaired Schur-concavity theorem (`Papers.arxiv_2602_03058.isSchurConcaveOn_expRemainderFk`) and complete proofs of all downstream results including Theorem 5. See [Formalization Notes](#formalization-notes) for details.
+- **Open conjectures**: The paper's open conjectures from Remark 2 (`FixedEvenNExtremizerConjecture`) and Section 4.2 (`CentredLpLqGaussianConjecture`, `CentredMomentRatioLogConvexConjecture`) are formalized as `Prop` definitions in `Defs.lean`, while the proved asymptotic sharpness (Remark 2), Gamma-exponential shift identity (Section 4.1), and symmetric paired log-convexity (Section 4.2) are established unconditionally in `ConcludingRemarks.lean`.
+
+## Module Map
+
+| Module | Source Coverage | Key Declarations |
+|:--- |:--- |:--- |
+| [`Papers/arxiv_2602_03058/Defs.lean`](Papers/arxiv_2602_03058/Defs.lean) | Sections 1.3, 2.2, 3, 4.2 | `iidExpMeasure`, `expLinearComb`, `expLinearCombMoment`, `expLinearCombLpNorm`, `variance_expLinearComb`, `chsPoly_eq_expLinearComb_pow_moment`, `psiSpecialFun`, `ratioSpecialFun`, `lowMomentMp`, `taylorRemainderQk`, `integralConstCp`, `expRemainderFk`, `laplaceProdP` |
+| [`Papers/arxiv_2602_03058/AuxLemmas.lean`](Papers/arxiv_2602_03058/AuxLemmas.lean) | Section 2.2 (Lemmas 6, 7, 9, 10, Remark 8, Claim) | `exp_by_parts`, `exp_by_parts_general`, `exp_diff_quotient`, `hasDerivAt_exp_add`, `hasDerivAt_integral_expLinearComb_update`, `integral_one_sub_one_add_sq_div_rpow`, `strictAntiOn_ratioSpecialFun`, `tendsto_psiSpecialFun_atTop`, `strictAntiOn_psiSpecialFun`, `one_lt_psiSpecialFun` |
+| [`Papers/arxiv_2602_03058/HunterBeyondCHS.lean`](Papers/arxiv_2602_03058/HunterBeyondCHS.lean) | Sections 1.3, 2.2 (Lemma 11), 2.3 (Theorem 1) | `expSubExp_eq_gaussianScaleMixture`, `abs_expSubExp_eq_expMeasure`, `expLinearCombMoment_all_equal_ge`, `expLinearCombMoment_crux_identity`, `expLinearCombMoment_ge_stdGaussianAbsMoment`, `expLinearCombLpNorm_ge_stdGaussianLpNorm_mul_sqrt_variance`, `hunter_expLinearCombMoment_even`, `hunter_chsPoly_lower_bound` |
+| [`Papers/arxiv_2602_03058/ConcludingRemarks.lean`](Papers/arxiv_2602_03058/ConcludingRemarks.lean) | Remark 2, Sections 4.1 & 4.2 | `tendsto_expLinearCombLpNorm_balancedAlternatingVec`, `integral_mul_gammaMeasure_eq_add_exp`, `convexOn_log_moment_ratio_symmetric_paired` |
+| [`Papers/arxiv_2602_03058/SchurIntegralRep.lean`](Papers/arxiv_2602_03058/SchurIntegralRep.lean) | Sections 3.1, 3.2 (Lemmas 12–13), 3.3 | `taylorRemainderQk_pos`, `integralConstCp_pos`, `rpow_eq_integralConstCp_inv_mul_integral`, `lowMomentMp_eq_integral_expRemainderFk`, `lowMomentMp_neg_eq_integral_laplaceProdP`, `lowMomentMp_one`, `lowMomentMp_two`, `lowMomentMp_three`, `expRemainderFk_zero_eq`–`expRemainderFk_three_eq` |
+| [`Papers/arxiv_2602_03058/SchurMonotonicity.lean`](Papers/arxiv_2602_03058/SchurMonotonicity.lean) | Section 3.3 (Claim, Lemma 14), Theorem 5 (`-1 < p ≤ 4`) | `claim_laplace_bracket_gt`, `isSchurConcaveOn_expRemainderFk`, `not_isSchurConvexOn_expRemainderFk`, `isSchurConvexOn_laplaceProdP`, `isSchurConvexOn_lowMomentMp_neg`, `isSchurConcaveOn_lowMomentMp` |
+| [`Papers/arxiv_2602_03058/SchurFailure.lean`](Papers/arxiv_2602_03058/SchurFailure.lean) | Section 3.3 (Lemma 15), Theorem 5 (full statement) | `lowMomentMp_fin2_eq`, `hasDerivWithinAt_failureProfile_zero`, `hasDerivAt_failureProfile_inv_sqrt_two`, `hasDerivAt_deriv_failureProfile_inv_sqrt_two`, `exists_isLocalMax_lowMomentMp_two`, `not_isSchurMonotone_lowMomentMp`, `schur_monotonicity_lowMomentMp` |
+| [`Papers/arxiv_2602_03058.lean`](Papers/arxiv_2602_03058/) | Umbrella export | Re-exports all seven modules |
+
+## Formalization Notes
+
+1. **Lemma 14 (, `exps-moments.tex:604–606`, `arXiv:2602.03058`) — "Schur-convex" vs. "Schur-concave" statement typo (repaired)**:
+   - **Literal statement**: The statement of Lemma 14 reads: *"Functions $F_\ell$ are Schur-convex for $\ell = 0, 1, 2, 3$."*
+   - **Note**: The functions $F_\ell(x) = \mathbb{E}[Q_\ell(\sum_{j=1}^n \sqrt{x_j}\mathcal{E}_j)]$ for $\ell \in \{0, 1, 2, 3\}$ are **Schur-concave**, not Schur-convex, on $\mathbb{R}_+^n$ for every $n \ge 2$. Indeed, the paper's own proof of Lemma 14 explicitly concludes Schur-concavity in Cases $\ell = 0, 1, 2$ (`exps-moments.tex:640, 653, 672`), and Schur-concavity of $F_\ell$ is precisely what combines with Lemma 13 (`C_p > 0`) to establish the Schur-concavity of $M_p$ for $0 \le p \le 4$ in Theorem 5.
+   - **Formal counterexample (standard Lean axioms)**: `Papers.arxiv_2602_03058.not_isSchurConvexOn_expRemainderFk` (`Papers/arxiv_2602_03058/SchurMonotonicity.lean`) proves that for every $n \ge 2$ and $\ell \in \{0, 1, 2, 3\}$, `expRemainderFk ℓ` is not Schur-convex on $\{x \in \mathbb{R}^n \mid \forall k, 0 \le x_k\}$, witnessed by the majorized pair $x = (16, 9, 0, \dots, 0) \prec (25, 0, 0, \dots, 0) = y$, where $F_\ell(x) > F_\ell(y)$ for all $\ell \in \{0, 1, 2, 3\}$ (e.g., $F_0(x) = 19/20 > 5/6 = F_0(y)$).
+   - **Repair and proof note**: `Papers.arxiv_2602_03058.isSchurConcaveOn_expRemainderFk` proves the sharp amended statement that $F_\ell$ is Schur-concave on $\mathbb{R}_+^n$ for all $\ell \in \{0, 1, 2, 3\}$ and all $n \in \mathbb{N}$. In addition, two intermediate algebra lines in the proof of Lemma 14 contain minor typographical slips that do not affect the truth of the amended lemma: in `exps-moments.tex:627–628`, the expression for $\partial M_3 / \partial x_1$ omits a coordinate-symmetric term $3 M_1(x)$ (which cancels in $\partial M_3 / \partial x_1 - \partial M_3 / \partial x_2$), and in Case $\ell = 3$ (`exps-moments.tex:676–680`), the factor $1/6$ from $F_3 = P - 1 + M_1 - \frac{1}{2} M_2 + \frac{1}{6} M_3$ was omitted before $\partial M_3 / \partial x_1 - \partial M_3 / \partial x_2$ and $\sum b_i^2$ was specialized to $1$. With the exact factor $1/6$, the bracket in $\partial F_3 / \partial x_1 - \partial F_3 / \partial x_2$ equals $\frac{1}{2}\sum b_i^2 + \frac{1}{2}(\sum b_i)^2 - b_1 b_2 - \sum b_i + 1 - \frac{1+b_1+b_2}{(1+b_1)(1+b_2)}P(x)$, which remains strictly positive for all $b_1, \dots, b_n > 0$, so $F_3$ is indeed Schur-concave on all of $\mathbb{R}_+^n$ and Theorem 5 holds in full.
+
+## Source & Attribution
+
+- **Title**: *Moments of sums of exponentials, beyond CHS*
+- **Author(s)**: Silouanos Brazitikos, Colin Tang, Tomasz Tkocz
+- **Copyright**: Copyright © 2026 Silouanos Brazitikos, Colin Tang, Tomasz Tkocz (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2602.03058 (`arXiv:2602.03058`); arXiv math.PR (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

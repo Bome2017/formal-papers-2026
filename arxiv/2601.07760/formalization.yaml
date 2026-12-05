@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.07760"
+  description: "Lean 4 formalization of \"Free-RBF-KAN: Kolmogorov-Arnold Networks with Adaptive Radial Basis Functions for Efficient Function Learning\" (arXiv:2601.07760)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Free-RBF-KAN: Kolmogorov-Arnold Networks with Adaptive Radial Basis Functions for Efficient Function Learning"
+    authors:
+      - "Shao-Ting Chiu"
+      - "Siu Wun Cheung"
+      - "Ulisses Braga-Neto"
+      - "Chak Shing Lee"
+      - "Rui Peng Li"
+    id: "https://arxiv.org/abs/2601.07760"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.07760"
+    source_category: "arxiv"
+    arxiv: "2601.07760"
+    arxiv_version: "v3"
+    submitted_date: "2026-02-06"
+    updated_date: "2026-02-10"
+    venue: "arXiv cs.LG (2026)"
+    note: "source_tarball_sha256=10300a40e2c74b48ac564d3d9e2a0c863dcf092f0ac9dc65aabdc81846354df9"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

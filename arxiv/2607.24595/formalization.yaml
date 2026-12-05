@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.24595"
+  description: "Lean 4 formalization of \"Fixed-time stabilization of systems with nilpotent matrices in the presence of large unknown delays\" (arXiv:2607.24595)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fixed-time stabilization of systems with nilpotent matrices in the presence of large unknown delays"
+    authors:
+      - "Kang-Kang Zhang"
+      - "Emilia Fridman"
+      - "Pengfei Wang"
+    id: "https://arxiv.org/abs/2607.24595"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.24595"
+    source_category: "arxiv"
+    arxiv: "2607.24595"
+    arxiv_version: "v3"
+    updated_date: "2026-11-11"
+    venue: "arXiv math.OC (2026)"
+    note: "source_tarball_sha256=b1df270c996a31263b08db421282cdc7e41d6c496cc2664d925ed06de581a7fd"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

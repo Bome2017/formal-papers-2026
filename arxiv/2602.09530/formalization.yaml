@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.09530"
+  description: "Lean 4 formalization of \"Learning to Discover Iterative Spectral Algorithms\" (arXiv:2602.09530)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Learning to Discover Iterative Spectral Algorithms"
+    authors:
+      - "Zihang Liu"
+      - "Oleg Balabanov"
+      - "Yaoqing Yang"
+      - "Michael W. Mahoney"
+    id: "https://arxiv.org/abs/2602.09530"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.09530"
+    source_category: "arxiv"
+    arxiv: "2602.09530"
+    arxiv_version: "v2"
+    note: "source_tarball_sha256=799ddd64ffdcaab35270d593f7867f74c5352fdff157f19a1f95a00d7744e90e"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.AI"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

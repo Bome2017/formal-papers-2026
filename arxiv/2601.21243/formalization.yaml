@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.21243"
+  description: "Lean 4 formalization of \"Solving the Offline and Online Min-Max Problem of Non-smooth Submodular-Concave Functions: A Zeroth-Order Approach\" (arXiv:2601.21243v5)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Solving the Offline and Online Min-Max Problem of Non-smooth Submodular-Concave Functions: A Zeroth-Order Approach"
+    authors:
+      - "Amir Ali Farzin"
+      - "Yuen-Man Pun"
+      - "Philipp Braun"
+      - "Tyler Summers"
+      - "Iman Shames"
+    id: "https://arxiv.org/abs/2601.21243"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.21243"
+    source_category: "arxiv"
+    arxiv: "2601.21243"
+    arxiv_version: "v5"
+    updated_date: "2026-10-09"
+    venue: "arXiv math.OC"
+    note: "source_tarball_sha256=3717b897d46d4ef47b377427048ce45b99620ad46d5d4a1c5d5da76902f8b1c2"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,36 @@
+# Formalization of `arXiv:2605.16379v1`
+
+Lean 4 formalization of the mathematical theory in Hanyu Li, Zhengqi Sun, and Xiaotie Deng, *An Information-Theoretic Criterion for Efficient Data Synthesis* (`arXiv:2605.16379v1`).
+
+## Source & Attribution
+
+- **Title**: *An Information-Theoretic Criterion for Efficient Data Synthesis*
+- **Author(s)**: Hanyu Li, Zhengqi Sun, Xiaotie Deng
+- **Copyright**: Copyright © 2026 Hanyu Li, Zhengqi Sun, Xiaotie Deng (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2605.16379 (`arXiv:2605.16379v1`); arXiv cs.LG (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- All mathematical definitions, constructions, lemmas, and theorems from Section 3 (`sections/theory.tex`) and Section 4 (`sections/efficiency.tex`) of the compiled preprint are formalized in Lean 4 on canonical `InformationTheory`, `ProbabilityTheory`, and `MeasureTheory` carriers.
+- Every proof depends exclusively on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+- Sections 1 (Introduction), 2 (Case Studies on Synthetic Data), and 5 (Discussion) in the preprint consist of motivating prose, literature case studies, and empirical/gradient-dynamics discussions rather than formal mathematical theorems (as the authors note in Section 5, the gradient convergence thesis relies on simplicity bias beyond the formal DPI decomposition).
+
+## Module Map
+
+- [Papers/arxiv_2605_16379.lean](Papers/arxiv_2605_16379/): root module exporting all submodules.
+- [Defs.lean](Papers/arxiv_2605_16379/Defs.lean):
+  - Section 3 definitions (`sections/theory.tex`): `IsInformationClosed`, `IsClosedSelfTrainingChain`, `IsInformationOpen`, `IsOpenPipelineMarkov`, `rftAcceptedPMF`, `rlvrAdvantage`.
+  - Section 4 definitions (`sections/efficiency.tex`): `TaskRelevantPartition`, `TaskRelevantPartition.IsCompatibleWith`, `TaskRelevantPartition.ofMeasurableCriterion`, `TaskRelevantPartition.quotientIndex`, `TaskRelevantPartition.quotientRV`, `IsPiMeasurableSignal`, `taskRelevantEfficiency`, `acceptRejectPartition`, `highMetaSignal`, `lowMetaSignal`.
+- [DataProcessing.lean](Papers/arxiv_2605_16379/DataProcessing.lean):
+  - **§3.1 Closed-loop DPI & internal randomness** (`sections/theory.tex:14-33`): chain rule `I(X; (D, Z)) = I(X; D) + I(X; Z | D) = I(X; Z) + I(X; D | Z)` (`mutualInfoRV_prod_chainRule_left`, `mutualInfoRV_prod_chainRule_right`, `mutualInfoRV_add_condMutualInfoRV_eq`), closed-loop DPI (`IsInformationClosed.mutualInfoRV_le`, `IsInformationClosed.toReal_mutualInfoRV_eq_sub`, `IsInformationClosed.mutualInfoRV_lt_of_pos`), and internal randomness separation (`mutualInfoRV_prod_noise_eq_of_indepFun`, `isInformationClosed_of_comp_indepFun`, `isInformationClosed_of_comp_noise_of_condMutualInfoRV_eq_zero`, `mutualInfoRV_le_of_isInformationClosed_prod_noise`).
+  - **§3.2 Failure of self-training loops** (`sections/theory.tex:38-52`): per-step and iterative monotonicity (`IsClosedSelfTrainingChain.mutualInfoRV_succ_le`, `IsClosedSelfTrainingChain.mutualInfoRV_antitone`, `IsClosedSelfTrainingChain.mutualInfoRV_lt_succ_of_pos`, `IsClosedSelfTrainingChain.mutualInfoRV_lt_succ_of_pos_step`) and exogenous-noise recursion induction (`isClosedSelfTrainingChain_of_indepFun_recursion`).
+  - **§3.3–3.4 Open-loop refined DPI** (`sections/theory.tex:59-88`): open-pipeline Markov induction (`isOpenPipelineMarkov_of_comp_noise_of_indepFun`, `isOpenPipelineMarkov_of_comp_noise_of_condMutualInfoRV_eq_zero`), refined DPI (`IsOpenPipelineMarkov.mutualInfoRV_le_prod`, `IsOpenPipelineMarkov.mutualInfoRV_le_add`, `IsOpenPipelineMarkov.isInformationOpen_of_mutualInfoRV_lt`, `IsOpenPipelineMarkov.mutualInfoRV_le_of_not_isInformationOpen`), and per-iteration open-loop bounds (`iterativeOpenPipeline_mutualInfoRV_succ_le`, `iterativeOpenPipeline_mutualInfoRV_succ_le_of_not_open`).
+  - **§3.5 RFT / RLVR & witnesses** (`sections/theory.tex:106-116`): support and mass bounds for `rftAcceptedPMF`, baseline invariance and centering for `rlvrAdvantage` (`sum_mul_rlvrAdvantage_eq_sum_mul_reward`, `sum_mul_rlvrAdvantage_mean_baseline_eq_zero`), plus concrete `Bool × Bool` witnesses (`exists_closedLoop_strict_loss_witness`, `exists_openLoop_information_gain_witness`).
+- [Efficiency.lean](Papers/arxiv_2605_16379/Efficiency.lean):
+  - **§4.2 Decomposition theorem** (`sections/efficiency.tex:53-74`): quotient factoring (`TaskRelevantPartition.IsCompatibleWith.exists_quotient_eval`), chain-rule decomposition (`condMutualInfoRV_eq_quotient_add_within`), part (i) range (`taskRelevantEfficiency_mem_Icc`), part (ii) conditional-independence equivalence (`taskRelevantEfficiency_eq_one_iff_condIndepFun`, `taskRelevantEfficiency_eq_one_iff_within_eq_zero`), and part (iii) unit efficiency for $\pi$-measurable signals (`IsPiMeasurableSignal.taskRelevantEfficiency_eq_one`).
+  - **§4.1 Meta-level comparison** (`sections/efficiency.tex:13-41`): deterministic conditional mutual information vs. Shannon entropy (`toReal_mutualInfoRV_comp_eq_shannonEntropyRVReal`, `sampleCondMutualInfo_comp_ae_eq_shannonEntropyReal`), high meta-level signal efficiency and 1-bit bound (`highMetaSignal_taskRelevantEfficiency_eq_one`, `condMutualInfoRV_highMetaSignal_le_log_two`), within-class entropy upper bound and uniform exact value (`shannonEntropyReal_le_log_card_finset`, `shannonEntropyReal_uniform_finset`), low meta-level binary entropy $h_2(1/M) \to 0$ (`shannonEntropyRVReal_lowMetaSignal_uniform`, `tendsto_binEntropy_inv_atTop`), and zero within-class efficiency (`lowMetaSignal_within_class_efficiency_eq_zero`, `exists_lowMetaSignal_within_class_efficiency_witness`).
+  - **§4.3 Diversity vs. volume & witnesses** (`sections/efficiency.tex:82-89`): zero marginal gain for repeated observations (`condMutualInfoRV_quotient_repeated_eq_zero`, `condMutualInfoRV_quotient_repeated_eq_zero_of_piMeasurable`), fresh-block capacity bounds (`condMutualInfoRV_quotient_fresh_le_shannonEntropy`, `condMutualInfoRV_quotient_fresh_le_log_card`), intermediate efficiency witness (`exists_efficiency_strict_between_witness`), and reward-hacking witness (`exists_reward_hacking_coarser_partition_witness`).
+- `## Formalization Notes`: formalization notes (`None.`).

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.29129"
+  description: "Lean 4 formalization of \"Improved Scaling for Fast Mode of Ozaki Scheme II\" (arXiv:2606.29129)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Improved Scaling for Fast Mode of Ozaki Scheme II"
+    authors:
+      - "Shota Kawakami"
+      - "Daisuke Takahashi"
+    id: "https://arxiv.org/abs/2606.29129"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.29129"
+    source_category: "arxiv"
+    arxiv: "2606.29129"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-09"
+    updated_date: "2026-11-10"
+    note: "source_tarball_sha256=24f6aafa88684bb5bc66411390fd1a32704e31d4057ba9300631b38095e096ae"
+
+classification:
+  arxiv:
+    - "cs.MS"
+    - "cs.DC"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

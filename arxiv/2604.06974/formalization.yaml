@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.06974"
+  description: "Lean 4 formalization of \"The Gaussian data assumption does not always lead to the largest Cramér-Rao bound\" (arXiv:2604.06974)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Gaussian data assumption does not always lead to the largest Cramér-Rao bound"
+    authors:
+      - "Jean-Pierre Delmas"
+      - "Habti Abeida"
+    id: "https://arxiv.org/abs/2604.06974"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.06974"
+    source_category: "arxiv"
+    arxiv: "2604.06974"
+    arxiv_version: "v2"
+    note: "source_tarball_sha256=0d8c221a4bdb261afb96301e4929fb41e18c543e609cc4432e024f151db8d92e"
+
+classification:
+  arxiv:
+    - "eess.SP"
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

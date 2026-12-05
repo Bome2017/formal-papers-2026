@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.27069"
+  description: "Lean 4 formalization of \"On the convergence of iterated penalty methods for structure-preserving discretizations of saddle point problems\" (arXiv:2605.27069)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the convergence of iterated penalty methods for structure-preserving discretizations of saddle point problems"
+    authors:
+      - "Patrick E. Farrell"
+      - "Michael Neilan"
+      - "Charles Parker"
+      - "L. Ridgway Scott"
+    id: "https://arxiv.org/abs/2605.27069"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.27069"
+    source_category: "arxiv"
+    arxiv: "2605.27069"
+    arxiv_version: "v1"
+    submitted_date: "2026-05-26"
+    updated_date: "2026-05-27"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

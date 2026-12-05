@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.30114"
+  description: "Lean 4 formalization of \"On the coefficient formula for de Branges-Rovnyak norms\" (arXiv:2605.30114)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the coefficient formula for de Branges-Rovnyak norms"
+    authors:
+      - "Thomas Ransford"
+    id: "https://arxiv.org/abs/2605.30114"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.30114"
+    source_category: "arxiv"
+    arxiv: "2605.30114"
+    arxiv_version: "v3"
+    updated_date: "2026-09-09"
+    venue: "arXiv math.CV (2026)"
+    note: "source_tarball_sha256=cc8f76ede691629936d1f4e15d5992a4b83e5333023aaefaf901af4f49a5df09"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

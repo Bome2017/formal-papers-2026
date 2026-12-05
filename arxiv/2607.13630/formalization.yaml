@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2607.13630"
+  description: "Lean 4 formalization of \"Separating Geometry From Interference in Constrained Quantum Optimization\" (arxiv:2607.13630)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Separating Geometry From Interference in Constrained Quantum Optimization"
+    authors:
+      - "Chinonso Onah"
+      - "Stuart Hadfield"
+      - "Kristel Michielsen"
+    id: "arxiv:2607.13630"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.13630"
+    source_category: "arxiv"
+    arxiv: "2607.13630"
+    arxiv_version: "v4"
+    submitted_date: "2026-10-07"
+    updated_date: "2026-10-08"
+    note: "source_tarball_sha256=a328daf768668ec54e698894f887ab661c5cc6a14a97b3ac7d782b9ae63ad255"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.CC"
+    - "cs.CG"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

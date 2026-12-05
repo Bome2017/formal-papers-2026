@@ -1,0 +1,41 @@
+# Diagnosing Parameter Unidentifiability in Stochastic Dynamics with an Application to Flocking Models (`arXiv:2610.38615v1`)
+
+Lean 4 (`v4.36.0`) formalization of Natsuki Kurita and Hiroshi Kori, *"Diagnosing parameter unidentifiability in stochastic dynamics with an application to flocking models"* (`arXiv:2610.38615v1`, 2026), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
+
+## Source & Attribution
+
+- **Title**: *Diagnosing parameter unidentifiability in stochastic dynamics with an application to flocking models*
+- **Author(s)**: Natsuki Kurita, Hiroshi Kori
+- **Copyright**: Copyright © 2026 Natsuki Kurita, Hiroshi Kori (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2610.38615 (`arXiv:2610.38615v1`); arXiv q-bio.QM (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+Every formalizable mathematical definition, construction, regularity condition, matrix submartingale/Doob decomposition result, asymptotic eigenvalue growth theorem, complete-degeneracy scaling theorem, and flocking-model degeneracy/non-degeneracy theorem from `main_arxiv.tex` (and its supplementary derivations in `anc/si.pdf`) is formalized and proved under standard Lean axioms. Empirical Monte Carlo trajectory plots and numerical simulation curves in Section 4 are not formal theorem statements, while the analytical stationary Ornstein–Uhlenbeck benchmark, the ground-truth parameter configurations for all ten flocking models, and all theoretical scaling laws are formally verified.
+
+## Module Architecture
+
+- [`Papers/arxiv-2610.38615.lean`](Papers/arxiv_2610_38615/): Top-level module re-exporting all five paper modules inside `namespace Papers.arxiv_2610_38615`.
+- [`Papers/arxiv-2610.38615/QMLE.lean`](Papers/arxiv_2610_38615/QMLE.lean): Positive orthant $\mathbb{R}_{>0}^{d_p}$, coordinatewise exponential/logarithmic parameterizations, Euler–Maruyama residual $F_{i,n}(\boldsymbol{p})$, QMLE contrast loss $\mathcal{L}_t(\boldsymbol{p})$, gradient $\nabla_{\boldsymbol{p}}\mathcal{L}_t$, raw Hessian $\tilde{\mathcal{H}}_t$, log-Hessian $\mathcal{H}_t(\boldsymbol{q})$, chain-rule transformation law, positive semidefiniteness at interior local minima, worst relative error metric $e_t^{\mathrm{worst}}$, and the stationary Ornstein–Uhlenbeck benchmark.
+- [`Papers/arxiv-2610.38615/FlockingModels.lean`](Papers/arxiv_2610_38615/FlockingModels.lean): Planar kinematics, bearing angle $\phi_{ij}$ identities, Voronoi-tessellation neighbor graphs $\mathcal{N}_i(\boldsymbol{x})$ (irreflexivity, symmetry, Delaunay equivalence, $N=2$ and non-collinear $N=3$ exact neighborhoods), five social interaction rules (`Null`, `KV`, `G2012`, `KR2021`, `TK2020`), overdamped and inertial SDE frameworks, $C^2$ regularity and strict diffusion positivity for all ten models, and ground-truth parameter vectors.
+- [`Papers/arxiv-2610.38615/HessianSubmartingale.lean`](Papers/arxiv_2610_38615/HessianSubmartingale.lean): Joint state measurability (`IsSdeMeasurable`), discrete Euler–Maruyama trajectories (`IsEulerMaruyamaTrajectory`), moment integrability (`IsQmleIntegrable`), one-step conditional expectations of the score and Hessians, matrix submartingale property in Loewner order, and discrete-time matrix Doob decomposition $\mathcal{H}_t(\boldsymbol{q}^*) = \mathcal{A}_t(\boldsymbol{q}^*) + \mathcal{M}_t(\boldsymbol{q}^*)$.
+- [`Papers/arxiv-2610.38615/AsymptoticDiagnostic.lean`](Papers/arxiv_2610_38615/AsymptoticDiagnostic.lean): Linear vs. sublinear asymptotic growth dichotomy for $\lambda^{\min}(\mathcal{H}_t(\boldsymbol{q}^*))$ (`asymptotic_growth_rate`, `linear_growth_of_pos_lambdaMin`, `sublinear_stagnation_of_zero_lambdaMin`), complete parameter degeneracy (`IsCompletelyDegenerate`), and the $o(\sqrt{t}\log t)$ minimum-eigenvalue envelope (`eigenvalue_envelope_completely_degenerate`).
+- [`Papers/arxiv-2610.38615/DegeneracyAnalysis.lean`](Papers/arxiv_2610_38615/DegeneracyAnalysis.lean): Exact structural degeneracy of two-agent `TK2020` along $k^{\mathrm{coh}} - k^{\mathrm{sep}} = \mathrm{const}$ (`socTK2020_two_shift_invariant`, `overdampedTK2020_two_isCompletelyDegenerate`, `inertialTK2020_two_isCompletelyDegenerate`), breaking of degeneracy for $N \ge 3$ (`not_shift_invariant_socTK2020_three`), linearization of `KR2021` around $d^{\mathrm{eq}}$ with cubic Taylor remainder (`abs_tanh_sub_self_le_cube_div_three`, `abs_socKR2021_sub_linearized_le`), hyperbolic degeneracy along $\hat{k}^{\mathrm{pos}} m = \mathrm{const}$ (`overdampedKR2021Linearized_isCompletelyDegenerate`), and non-degeneracy of full nonlinear `KR2021` (`not_hyperbolic_invariant_socKR2021`).
+- [`PaperLib/Probability/Martingale/MatrixDoob.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/Martingale/MatrixDoob.lean): Paper-independent library module providing `Matrix.lambdaMin`, Frobenius/operator norm spectral perturbation inequalities, Loewner-order matrix martingales and submartingales, discrete-time matrix Doob decomposition and uniqueness, and the $o(\sqrt{n}\log n)$ strong law for matrix-valued martingales with bounded conditional second moments.
+
+## Source Correspondence (`main_arxiv.tex`)
+
+| Paper Reference | Formalized Declarations |
+|:--- |:--- |
+| Section 2.1, Eqs. (1)–(3) (contrast function) | `qmleResidual`, `contrastTerm`, `contrastLoss`, `IsEulerMaruyamaTrajectory` |
+| Section 2.2, Eqs. (7)–(8) & Table 1 (summary of modules) | `headingVec`, `velocityVec`, `perpUnitVec`, `bearingAngle`, `voronoiNeighbors`, `socNull`, `socKV`, `socG2012`, `socKR2021`, `socTK2020`, `overdampedDrift`, `overdampedDiffusion`, `inertialDrift`, `inertialDiffusion` |
+| Section 2.2, Table 2 (ground-truth parameters) | `dtExperiment`, `stepsExperiment`, `burnInStepsExperiment`, `trajectoriesExperiment`, `overdampedNullParams`–`inertialTK2020Params` |
+| Section 3.2, Condition 1 (SDE regularity assumptions) | `IsSdeRegular`, `IsSdeMeasurable`, `IsQmleIntegrable`, and $C^2$/positivity theorems for all ten flocking models |
+| Section 3.2, Eqs. (4)–(6) & Eq. (9) (raw and log-Hessian) | `contrastGrad`, `rawHessian`, `logHessian`, `paramPart_contrastLoss_eq_contrastGrad`, `paramPart2_contrastLoss_eq_rawHessian`, `logHessian_eq_chain_rule`, `condExp_rawHessianStep_ae_eq`, `condExp_logHessianStep_ae_eq`, `submartingale_rawHessian`, `submartingale_logHessian`, `logHessian_eq_predictable_add_martingale` |
+| Section 3.2, Theorem 2 (asymptotic growth rate) | `asymptotic_growth_rate`, `asymptotic_growth_rate_isLittleO`, `linear_growth_of_pos_lambdaMin`, `sublinear_stagnation_of_zero_lambdaMin` |
+| Section 3.2, Theorem 3 (eigenvalue envelope under complete degeneracy) | `IsCompletelyDegenerate`, `exists_null_vector_of_completelyDegenerate`, `ae_lambdaMin_logHessianPredictable_eq_zero`, `eigenvalue_envelope_completely_degenerate` |
+| Section 4.2–4.3, Eqs. (10)–(11) (numerical verification and precision) | `logHessian_posSemidef_of_isLocalMin`, `worstRelError`, `worstRelError_eq_sup_abs_log_sub`, `exists_stationary_psd_ou_benchmark` |
+| Section 4.4, Eqs. (12)–(13) (physical origin and KR2021 linearization) | `socTK2020_two_shift_invariant`, `overdampedTK2020_two_isCompletelyDegenerate`, `overdampedTK2020_two_eigenvalue_envelope`, `inertialTK2020_two_isCompletelyDegenerate`, `inertialTK2020_two_eigenvalue_envelope`, `not_shift_invariant_socTK2020_three`, `socKR2021Linearized`, `abs_tanh_sub_self_le_cube_div_three`, `abs_socKR2021_sub_linearized_le`, `overdampedKR2021Linearized_isCompletelyDegenerate`, `overdampedKR2021Linearized_eigenvalue_envelope`, `not_hyperbolic_invariant_socKR2021` |

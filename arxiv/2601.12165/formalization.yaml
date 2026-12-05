@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.12165"
+  description: "Lean 4 formalization of \"Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications\" (arXiv:2601.12165)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications"
+    authors:
+      - "Severin Schraven"
+      - "Simone Warzel"
+    id: "https://arxiv.org/abs/2601.12165"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.12165"
+    source_category: "arxiv"
+    arxiv: "2601.12165"
+    arxiv_version: "v3"
+    venue: "arXiv math-ph (2026)"
+    note: "source_tarball_sha256=cb407743631f8d1f072b2b7cefe914bfc206236da2eb465cead2c4f7093661c0"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

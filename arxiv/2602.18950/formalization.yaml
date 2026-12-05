@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.18950"
+  description: "Lean 4 formalization of \"Efficient computation of the singular value decomposition with linear photonic circuits\" (arXiv:2602.18950)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Efficient computation of the singular value decomposition with linear photonic circuits"
+    authors:
+      - "Johannes Maly"
+      - "Korbinian Neuner"
+      - "Samarth Vadia"
+    id: "https://arxiv.org/abs/2602.18950"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.18950"
+    source_category: "arxiv"
+    arxiv: "2602.18950"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-28"
+    updated_date: "2026-07-29"
+    venue: "arXiv math.NA (2026)"
+    note: "source_tarball_sha256=ca356ee3045eb24572c449dcf0575e2896bb1848000268ba970b7a960d41db0c"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (zero megatheorems)."

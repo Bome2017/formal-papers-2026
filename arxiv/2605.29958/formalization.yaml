@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.29958"
+  description: "Lean 4 formalization of \"Lattice Brownian bees with cooperative reproduction: steady states, collapse, and spreading\" (arXiv:2605.29958)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lattice Brownian bees with cooperative reproduction: steady states, collapse, and spreading"
+    authors:
+      - "Ohad Vilk"
+      - "Baruch Meerson"
+    id: "https://arxiv.org/abs/2605.29958"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.29958"
+    source_category: "arxiv"
+    arxiv: "2605.29958"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-21"
+    updated_date: "2026-10-23"
+    venue: "arXiv q-bio.PE (2026)"
+    note: "source_tarball_sha256=021adca8e94466b954c52dfc3c94a05c17c436d052b8b2b731c8c026b6c8654b"
+
+classification:
+  arxiv:
+    - "q-bio.PE"
+    - "cond-mat.stat-mech"
+    - "math.PR"
+    - "nlin.PS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.08389"
+  description: "Lean 4 formalization of \"On $q$-pre-Lie algebras\" (arXiv:2607.08389)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On $q$-pre-Lie algebras"
+    authors:
+      - "Chengyang Lu"
+      - "Yanyong Hong"
+    id: "https://arxiv.org/abs/2607.08389"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.08389"
+    source_category: "arxiv"
+    arxiv: "2607.08389"
+    arxiv_version: "v3"
+    updated_date: "2026-11-16"
+    venue: "arXiv math.RA (2026)"
+    note: "source_tarball_sha256=8f467e4e4f51e55bee40617f003193b40a3cc3388658a0028cdc2a57bd268b0b"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms only."

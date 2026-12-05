@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2601.01269"
+  description: "Lean 4 formalization of \"Critical volatility threshold for log-normal to power-law transition\" (arxiv:2601.01269)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Critical volatility threshold for log-normal to power-law transition"
+    authors:
+      - "Valerii Kremnev"
+    id: "arxiv:2601.01269"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.01269"
+    source_category: "arxiv"
+    arxiv: "2601.01269"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-03"
+    updated_date: "2026-01-06"
+
+classification:
+  arxiv:
+    - "q-fin.MF"
+    - "cond-mat.stat-mech"
+    - "econ.TH"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

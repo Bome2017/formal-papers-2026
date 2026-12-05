@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.29261"
+  description: "Lean 4 formalization of \"A note on the lower boundary condition for Ekman flows\" (arXiv:2607.29261)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A note on the lower boundary condition for Ekman flows"
+    authors:
+      - "Christian Puntini"
+      - "Luigi Roberti"
+    id: "https://arxiv.org/abs/2607.29261"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.29261"
+    source_category: "arxiv"
+    arxiv: "2607.29261"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-14"
+    updated_date: "2026-09-16"
+    note: "source_tarball_sha256=cde2774672202970cc8f6acdefe9c188a29bbb890521765a1e43783c90e19497"
+
+classification:
+  arxiv:
+    - "physics.flu-dyn"
+    - "math-ph"
+    - "math.AP"
+    - "math.MP"
+    - "physics.ao-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

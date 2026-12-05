@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.30118"
+  description: "Lean 4 formalization of \"Effective Horizons for Prophet Inequalities with Discounted I.I.D. Rewards\" (arXiv:2606.30118)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Effective Horizons for Prophet Inequalities with Discounted I.I.D. Rewards"
+    authors:
+      - "Jung-hun Kim"
+      - "Vianney Perchet"
+    id: "https://arxiv.org/abs/2606.30118"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.30118"
+    source_category: "arxiv"
+    arxiv: "2606.30118"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-06"
+    updated_date: "2026-11-09"
+    venue: "arXiv cs.GT (2026)"
+    note: "source_tarball_sha256=b28781cd0ced7de57d1d955b94e0d536b24aa74e81ccca713e7b08597d37feed"
+
+classification:
+  arxiv:
+    - "cs.GT"
+    - "cs.DM"
+    - "cs.DS"
+    - "econ.TH"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.18355"
+  description: "Lean 4 formalization of \"On fractional semilinear wave equations in non-cylindrical domains\" (arXiv:2601.18355)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On fractional semilinear wave equations in non-cylindrical domains"
+    authors:
+      - "Mauro Bonafini"
+      - "Van Phu Cuong Le"
+      - "Riccardo Molinarolo"
+    id: "https://arxiv.org/abs/2601.18355"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.18355"
+    source_category: "arxiv"
+    arxiv: "2601.18355"
+    arxiv_version: "v3"
+    updated_date: "2026-07-02"
+    doi: "10.1016/j.jmaa.2026.130729"
+    note: "source_tarball_sha256=b86099a35c1e9eb58b9dfc017012a5ba880607d4fd9598b7d4891fa9c63ccffb"
+
+classification:
+  arxiv:
+    - "math.AP"
+  msc2020:
+    - "35L05"
+    - "35L85"
+    - "35R37"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Full formalization of all definitions, remarks, and theorems in arXiv:2601.18355v3 (Theorem 5 via both time discretization and penalty method, Appendix A Theorem 9 on cylindrical domains, and sharp W(0) = 0 / shifted-energy repair with counterexample on strictly expanding domains) under standard Lean axioms."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2601_18355.exists_nonCylWeakSolution"
+      file: "Papers/arxiv_2601_18355/MainResult.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_18355.exists_nonCylWeakSolution_shifted_energy"
+      file: "Papers/arxiv_2601_18355/MainResult.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_18355.exists_nonCylWeakSolution_timeDiscretization"
+      file: "Papers/arxiv_2601_18355/TimeDiscretization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_18355.exists_nonCylWeakSolution_penalty"
+      file: "Papers/arxiv_2601_18355/PenaltyMethod.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_18355.exists_cylWeakSolution"
+      file: "Papers/arxiv_2601_18355/CylindricalWave.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_18355.errata_counterexample_unshifted_energy"
+      file: "Papers/arxiv_2601_18355/FrustumErrata.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Case-1 repairable source discrepancy (documented in README.md ## Formalization Notes): Theorem 5 and Definition 4 (Revision_BoLeMo.tex, Section 3) omit the Remark 2 normalization W(0) = 0 in the unshifted moving-domain energy inequality, which fails for W ≡ 1 on Ω(t) = B(0, 1 + t) (errata_counterexample_unshifted_energy). Formalized both under W(0) = 0 (exists_nonCylWeakSolution) and for general W attaining its minimum at 0 via shifted energy W(·) - W(0) (exists_nonCylWeakSolution_shifted_energy), while proving weak-solution existence without W(0) = 0 (exists_nonCylWeakSolution_penalty_of_nonneg) and without requiring supp f ⊆ 𝒪."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorems."

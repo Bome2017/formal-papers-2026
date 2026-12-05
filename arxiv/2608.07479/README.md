@@ -1,0 +1,26 @@
+# Marginally Useful: An Information-Gap Identity in Split Conformal Prediction
+
+## Source & Attribution
+
+- **Title**: *Marginally Useful: An Information-Gap Identity in Conformal Prediction*
+- **Author(s)**: Peter Cotton
+- **Copyright**: Copyright © 2026 Peter Cotton (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2608.07479 (`arXiv:2608.07479v1`); arXiv q-fin.ST (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+This directory contains a Lean 4 formalization of Peter Cotton, *Marginally Useful: An Information-Gap Identity in Split Conformal Prediction* (`arXiv:2608.07479v1`). All declarations reside in `namespace Papers.arxiv_2608_07479` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
+
+## Module Map
+
+- [`Papers/arxiv_2608_07479.lean`](Papers/arxiv_2608_07479/): top-level export module re-exporting the formalization.
+- [`Papers/arxiv_2608_07479/SplitConformal.lean`](Papers/arxiv_2608_07479/SplitConformal.lean): split-conformal setup (Sections 1, 2, and 4), including the absolute-residual score `absResidualScore` ($s(x, y) = |y - \hat{\mu}(x)|$), the heteroscedastic normalized residual score `normalizedResidualScore` ($s_{\mathrm{norm}}(x, y) = |y - \hat{\mu}(x)| / \hat{\sigma}(x)$), order-statistic rank and threshold `conformalRank` / `splitConformalQuantile` ($\hat{q} = s_{(k)}$, $k = \lceil (n+1)(1-\alpha) \rceil$), prediction sets `splitConformalSet` / `splitConformalPredictionSet`, closed-interval characterizations `splitConformalSet_absResidual_eq_Icc` and `splitConformalSet_normalizedResidual_eq_Icc`, and the finite-sample distribution-free marginal coverage theorem `splitConformal_marginal_coverage` ($\mathbb{P}(Y_{n+1} \in C_\alpha(X_{n+1})) \ge 1 - \alpha$ under exchangeability).
+- [`Papers/arxiv_2608_07479/LogScoreOrthogonality.lean`](Papers/arxiv_2608_07479/LogScoreOrthogonality.lean): orthogonality of residual-score conformal coverage and the logarithmic score (Section 2, Remark 1 , and Section 4), including forecaster conformal sets `forecasterConformalSet` and invariance of prediction sets and marginal coverage at fixed location $\hat{\mu}$ (`conformalSet_invariant_of_same_location`, `conformalCoverage_invariant_of_same_location`), the exact Gaussian log-score identity `expectedLogScore_gaussianReal_stdNormal` ($\mathbb{E}_{Y \sim N(0, 1)}[\log f_\sigma(Y)] = -\frac{1}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}$), asymptotic divergence to $-\infty$ as $\sigma \to +\infty$ and $\sigma \to 0^+$ (`tendsto_expectedLogScore_gaussianReal_atTop`, `tendsto_expectedLogScore_gaussianReal_nhdsGT_zero`), and existence of arbitrarily large expected log-score gaps at identical conformal sets and coverage (`exists_same_location_arbitrarily_large_logScore_gap`).
+- [`Papers/arxiv_2608_07479/InformationGap.lean`](Papers/arxiv_2608_07479/InformationGap.lean): the conformal information-gap identity and single-shape optimality (Sections 3 and 4, Proposition 1 , Equations `\eqref{eq:gap}` and `\eqref{eq:master}`, and Footnote 1), including the measure-theoretic and density-level master regret decompositions (`klDiv_joint_prod_singleShape_eq`, `expectedLogScoreRegret_eq_klDiv_and_mutualInfo`), the residual-information gap `residual_information_gap` ($\mathbb{E}[\log q^\star(Y \mid X)] - \mathbb{E}[\log \pi_X(Y)] = I(R; X)$), unique single-shape optimality of the signed conformal predictive system (`cps_minimizes_klDiv_among_singleShape`, `klDiv_joint_prod_singleShape_eq_mutualInfo_iff`, `cps_maximizes_singleShape_expectedLogScore`), $X$-blind recalibration data processing (`blind_recalibration_data_processing`), Kelly expected betting-rent identity (`kelly_expected_betting_rent_eq_mutualInfo`), the symmetrized unsigned residual density regret identity, symmetry vanishing, and one-bit ($\log 2$) upper bound (`symmetrized_regret_eq`, `klDiv_symmetrizedDensity_eq_zero_of_even`, `klDiv_symmetrizedDensity_le_log_two`), a heteroscedastic zero-conditional-mean Gaussian mixture witness with $\mathbb{E}[R \mid X] = 0$ and $0 < I(R; X) < \infty$ (`heteroscedasticGaussianJoint_condMean_zero`, `heteroscedasticGaussianJoint_mutualInfo_pos_and_ne_top`), and gap closure via scale normalization (`normalizedResidual_zero_mutualInfo_of_scale_family`).
+
+## Scope & Verification
+
+All mathematical propositions, remarks, identities, and examples in `arXiv:2608.07479v1` are formalized and machine-checked under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Empirical simulation figures (`fig_marginal_conditional.pdf` and `fig_sharpness_gap.pdf`) are illustrative plots rather than mathematical statements and are not formalized.

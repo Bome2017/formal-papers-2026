@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.04407"
+  description: "Lean 4 formalization of \"Exact Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued Fractions\" (arXiv:2601.04407)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued Fractions"
+    authors:
+      - "Mustafa Bakr"
+      - "Robin Wopalenski"
+    id: "https://arxiv.org/abs/2601.04407"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.04407"
+    source_category: "arxiv"
+    arxiv: "2601.04407"
+    arxiv_version: "v1"
+    submitted_date: "2026-02-04"
+    updated_date: "2026-02-05"
+    venue: "arXiv quant-ph (2026)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cond-mat.mes-hall"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

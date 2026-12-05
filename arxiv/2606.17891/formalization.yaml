@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.17891"
+  description: "Lean 4 formalization of \"A nonlinear theory for chemotactic fronts of mixed populations\" (arXiv:2606.17891)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A nonlinear theory for chemotactic fronts of mixed populations"
+    authors:
+      - "Giulia L. Celora"
+      - "Marjorie Watts"
+      - "Carles Falcó"
+      - "Mohit P. Dalwadi"
+    id: "https://arxiv.org/abs/2606.17891"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.17891"
+    source_category: "arxiv"
+    arxiv: "2606.17891"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-24"
+    updated_date: "2026-09-25"
+    venue: "arXiv q-bio.CB (2026)"
+    note: "source_tarball_sha256=b180854b421ad8da26d55270943c5ac30a942c6fdbc804371e0154693a5a3ac0"
+
+classification:
+  arxiv:
+    - "q-bio.CB"
+    - "math.AP"
+    - "nlin.AO"
+    - "physics.bio-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

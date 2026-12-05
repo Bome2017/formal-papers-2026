@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2611.11442"
+  description: "Lean 4 formalization of \"A Geometry-Robust Nečas-Type Inequality for Stokes Preconditioning\" (arXiv:2611.11442)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Geometry-Robust Nečas-Type Inequality for Stokes Preconditioning"
+    authors:
+      - "Qi Xin"
+      - "Yan Xie"
+      - "Shihua Gong"
+    id: "https://arxiv.org/abs/2611.11442"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.11442"
+    source_category: "arxiv"
+    arxiv: "2611.11442"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-14"
+    updated_date: "2026-11-17"
+    note: "source_tarball_sha256=1f04afe2ab6e35945103b22c446bc41b843c71acb6983d22d99db6568d388562"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

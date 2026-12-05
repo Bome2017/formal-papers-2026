@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2604_17018"
+  description: "Lean 4 formalization of 'On Regular Higher Power Rational Diophantine Triples' (arXiv:2604.17018) in PaperLib."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Regular Higher Power Rational Diophantine Triples"
+    authors:
+      - "Alen Andrašek"
+    id: "https://arxiv.org/abs/2604.17018"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.17018"
+    source_category: "arxiv"
+    arxiv: "2604.17018"
+    arxiv_version: "v2"
+    updated_date: "2026-05-04"
+    language: "en"
+    note: "source_tarball_sha256=d37a001c5f0174422cf639bc5fa0ba05c306a8f60f1721b24999c82a80180f37"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Autonomous Lean 4 formalization verified by the Lean kernel, static hygiene checks, and TeX-to-Lean alignment audit."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Kernel-verified (0 sorry) and audited against upstream TeX source and repository quality checks."

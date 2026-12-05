@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.17325"
+  description: "Lean 4 formalization of \"Bounds on Linear Turán Number for Trees\" (arXiv:2601.17325)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bounds on Linear Turán Number for Trees"
+    authors:
+      - "Rajat Adak"
+      - "Pragya Verma"
+    id: "https://arxiv.org/abs/2601.17325"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.17325"
+    source_category: "arxiv"
+    arxiv: "2601.17325"
+    arxiv_version: "v4"
+    submitted_date: "2026-07-16"
+    updated_date: "2026-07-17"
+    venue: "arXiv math.CO (2026)"
+    note: "source_tarball_sha256=394ec2695045e7b91ffa4203d49fd584d3c19d7d54d3fd46ba06955cdb7a41f4"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.DM"
+  msc2020:
+    - "05C35"
+    - "05C65"
+    - "05B05"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all definitions, lemmas, propositions, claims, and theorems in Sections 1-6 of arXiv:2601.17325v4, plus explicit conditional corollaries and base cases for the concluding four-path conjecture and a corrected witness for the non-sufficiency of the star regularity necessary conditions."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2601_17325.turan_extremalNumber_le"
+      file: "Papers/arxiv_2601_17325/Defs.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.turan_card_edgeFinset_le"
+      file: "Papers/arxiv_2601_17325/Defs.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.linearExtremalNumber_pathHypergraph_two"
+      file: "Papers/arxiv_2601_17325/Defs.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.steiner_card_edges_eq"
+      file: "Papers/arxiv_2601_17325/Defs.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.linearExtremalNumber_starHypergraph_le"
+      file: "Papers/arxiv_2601_17325/TreesAndStars.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.linearExtremalNumber_starHypergraph_eq_iff_exists_regular"
+      file: "Papers/arxiv_2601_17325/TreesAndStars.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.exists_isLinear_forall_degree_eq_ten_four_three"
+      file: "Papers/arxiv_2601_17325/TreesAndStars.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.not_exists_isLinear_forall_degree_eq_eight_three_four"
+      file: "Papers/arxiv_2601_17325/TreesAndStars.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.le_linearExtremalNumber_of_isLooseHypertree"
+      file: "Papers/arxiv_2601_17325/TreesAndStars.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.linearExtremalNumber_starHypergraph_eq_of_isBIBD"
+      file: "Papers/arxiv_2601_17325/TreesAndStars.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.linearExtremalNumber_bFourHypergraph_le"
+      file: "Papers/arxiv_2601_17325/B4Bound.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.steiner_sq_existsUnique_disjoint_edge"
+      file: "Papers/arxiv_2601_17325/B4Bound.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.isLinear_not_embeds_bFour_and_mul_card_edges_eq_iff"
+      file: "Papers/arxiv_2601_17325/B4Extremal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.linearExtremalNumber_bFourHypergraph_eq_iff_dvd_of_exists_isBIBD"
+      file: "Papers/arxiv_2601_17325/B4Extremal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.linearExtremalNumber_crownHypergraph_le"
+      file: "Papers/arxiv_2601_17325/CrownBound.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.le_linearExtremalNumber_pathHypergraph_four"
+      file: "Papers/arxiv_2601_17325/PathFour.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_17325.linearExtremalNumber_pathHypergraph_four_sq_eq"
+      file: "Papers/arxiv_2601_17325/PathFour.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Refinement of the Section 3 star-regularity non-sufficiency example in the proof of Proposition 1: explicit counterexample at (n, k, r) = (10, 4, 3) via the Desargues (10_3)-configuration and valid non-sufficiency witness at (n, k, r) = (8, 3, 4); see README.md ## Formalization Notes."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms only (propext, Classical.choice, Quot.sound)."

@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.26058"
+  description: "Lean 4 formalization of \"A proof of the Karpelevič theorem via invariant polygons\" (arXiv:2609.26058)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A proof of the Karpelevič theorem via invariant polygons"
+    authors:
+      - "Brecht Verbeken"
+      - "Vincent Ginis"
+    id: "https://arxiv.org/abs/2609.26058"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.26058"
+    source_category: "arxiv"
+    arxiv: "2609.26058"
+    arxiv_version: "v3"
+    updated_date: "2026-10-21"
+    venue: "arXiv math.RA (2026)"
+    note: "source_tarball_sha256=2fd706640623bb2bc13d51bb5b8e6f2f9d07f66194d0d6af32955b3299e66366"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound)."

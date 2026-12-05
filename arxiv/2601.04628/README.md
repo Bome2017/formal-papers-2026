@@ -1,0 +1,57 @@
+# An HHT-$\alpha$-based finite element framework for wave propagation in constitutively nonlinear elastic materials
+
+Formalization in Lean 4 of S. M. Mallikarjunaiah, *"An HHT-$\alpha$-based finite element framework for wave propagation in constitutively nonlinear elastic materials"* (`arXiv:2601.04628v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+The following three statement discrepancies were identified in `WaveSLM-draft.tex` (`arXiv:2601.04628v1`) during formalization:
+
+1. **Stiffness-shift sign convention in the HHT-$\alpha$ discrete residual (Section 3.4, Eq. (39); also Eqs. (38), (41), and (44))**:
+   - *Source statement*: With $\alpha \in [-1/3, 0]$, $\beta = (1 - \alpha)^2 / 4$, and $\gamma = 1/2 - \alpha$ in Eq. (38), Eq. (39) writes the stiffness contribution to $\mathbf{R}_{n+1}$ as
+     $$(1 - \alpha)\mathbf{K}\boldsymbol{\Sigma}_{n+1} + \alpha \mathbf{K}\boldsymbol{\Sigma}_n = \mathbf{0},$$
+     and Section 4.3.2 (Table 3, $\alpha = -0.05$) states that the resulting HHT-$\alpha$ integrator is second-order accurate, $O(\Delta t^2)$.
+   - *Discrepancy*: Under the standard Newmark convention $\gamma = 1/2 - \alpha$ with $\alpha \in [-1/3, 0]$, evaluating the stiffness term at $t_{n+1} + \alpha \Delta t$ requires the convex combination $(1 + \alpha)\mathbf{K}\boldsymbol{\Sigma}_{n+1} - \alpha \mathbf{K}\boldsymbol{\Sigma}_n$ (Hilber, Hughes, and Taylor, *Earthquake Eng. Struct. Dyn.* **5** (1977), 283–292). With $(1 - \alpha)\mathbf{K}\boldsymbol{\Sigma}_{n+1} + \alpha \mathbf{K}\boldsymbol{\Sigma}_n$ and $\gamma = 1/2 - \alpha$, the $O(\Delta t)$ truncation moment does not cancel for $\alpha \ne 0$: on the smooth cubic trajectory $y(t) = t^3$ with $\alpha = -1/20$ (`-0.05`), the literal discrete defect equals $-(3/5)\Delta t \ne 0$ for every $\Delta t > 0$.
+   - *Counterexample & repair*: `Papers.arxiv_2601_04628.paperSignHHTDefect_cubic_counterexample` proves the non-vanishing $-(3/5)\Delta t$ defect for the literal `(1 - α), +α` weighting on $y(t) = t^3$ at $\alpha = -1/20$, while `Papers.arxiv_2601_04628.hhtTruncationDefect`, `Papers.arxiv_2601_04628.abs_hhtTruncationDefect_le`, `Papers.arxiv_2601_04628.hhtResidual`, and `Papers.arxiv_2601_04628.hasFDerivAt_hhtStepResidual_smooth` formalize the consistent $(1 + \alpha)\mathbf{K}\boldsymbol{\Sigma}_{n+1} - \alpha\mathbf{K}\boldsymbol{\Sigma}_n$ scheme and establish its $O(\Delta t^2)$ local truncation bound across all $\alpha \in [-1/3, 0]$.
+
+2. **Mass-density factor $\rho$ in the strong-form body-force source term (Section 2.6.1, Eq. (18))**:
+   - *Source statement*: Section 2.6.1 writes the strong form of the 1D wave equation as
+     $$\rho \frac{\partial^2 \epsilon}{\partial t^2} - \frac{\partial^2 \sigma}{\partial x^2} = f(x, t)$$
+     in terms of the body force $f(x, t)$.
+   - *Discrepancy*: Differentiating the 1D balance of linear momentum $\partial_x \sigma + \rho b = \rho \partial_{tt} u$ (Section 2.5, Eq. (8)) with respect to $x$ yields $\partial_{xx}\sigma + \rho \partial_x b = \rho \partial_{tt}[\mathfrak{f}(\sigma)]$ (Eq. (12)), so the right-hand side $f(x, t)$ in Eq. (18) equals $\rho \partial_x b(x, t)$ rather than $b(x, t)$ or $\partial_x b(x, t)$ whenever $\rho \ne 1$.
+   - *Counterexample & repair*: `Papers.arxiv_2601_04628.sourceTermScaling_counterexample` exhibits a smooth solution $(u(x, t) = \tfrac{1}{2} x t^2, \sigma(x, t) = 0, b(x, t) = x)$ at $\rho = 2$ satisfying 1D momentum balance identically while $\rho \partial_{tt}\epsilon - \partial_{xx}\sigma = 2 = \rho \partial_x b \ne \partial_x b = 1$. `Papers.arxiv_2601_04628.stress_wave_pde_of_momentum_balance` and `Papers.arxiv_2601_04628.quasilinear_stress_wave_pde` state the exact source term $\rho \partial_x b(x, t)$.
+
+3. **Exact Fréchet derivative for the nonlinear geometric stiffness $\mathbf{K}_{geo}$ (Section 3.4.2, Eq. (46)) and smooth $a = 2$ specialization**:
+   - *Source statement*: Section 3.4.2, Eq. (46) defines the geometric stiffness contribution in the consistent tangent matrix $\mathbf{S}_{tan}$ (Eq. (44)) as
+     $$\mathbf{K}_{geo} = \frac{\partial \mathbf{M}}{\partial \boldsymbol{\Sigma}} \ddot{\boldsymbol{\Sigma}} = \int_{\Omega} \rho \mathfrak{f}'''(\sigma) \ddot{\sigma} N_I N_J \, dx.$$
+   - *Discrepancy*: Differentiating the total inertial force $\mathbf{F}^{inrt}(\boldsymbol{\Sigma}, \dot{\boldsymbol{\Sigma}}, \ddot{\boldsymbol{\Sigma}}) = \mathbf{M}(\boldsymbol{\Sigma})\ddot{\boldsymbol{\Sigma}} + \mathbf{F}_{nl}^{vel}(\boldsymbol{\Sigma}, \dot{\boldsymbol{\Sigma}})$ with respect to $\boldsymbol{\Sigma}$ yields two terms: $\frac{\partial (\mathbf{M}(\boldsymbol{\Sigma})\ddot{\boldsymbol{\Sigma}})}{\partial \boldsymbol{\Sigma}}$ differentiates $\mathfrak{f}'(\sigma)$ to $\mathfrak{f}''(\sigma)$ (rather than $\mathfrak{f}'''(\sigma)$), and $\frac{\partial \mathbf{F}_{nl}^{vel}}{\partial \boldsymbol{\Sigma}}$ differentiates $\mathfrak{f}''(\sigma)(\dot{\sigma})^2$ to $\mathfrak{f}'''(\sigma)(\dot{\sigma})^2$. Thus the exact Fréchet derivative $\frac{\partial \mathbf{F}^{inrt}}{\partial \boldsymbol{\Sigma}}$ is
+     $$\mathbf{K}_{geo, IJ} = \int_{\Omega} \rho \left(\mathfrak{f}''(\sigma)\ddot{\sigma} + \mathfrak{f}'''(\sigma)(\dot{\sigma})^2\right) N_I N_J \, dx.$$
+   - *Repair & specialization*: `Papers.arxiv_2601_04628.feNonlinearGeometricMatrix` and `Papers.arxiv_2601_04628.hhtConsistentTangent` use this exact Fréchet derivative (together with the consistent $(1 + \alpha)\mathbf{K}$ stiffness weighting from note 1). Because $\mathfrak{f}(\sigma) = \sigma / (1 + (b|\sigma|)^a)^{1/a}$ is globally $C^\infty$ for $a = 2$ (matching the paper's smooth constitutive verification case in Section 4.3), the Fréchet differentiability theorem `Papers.arxiv_2601_04628.hasFDerivAt_hhtStepResidual_smooth` is stated and proved for the smooth $a = 2$ specialization.
+
+## Source & Attribution
+
+- **Title**: *An HHT-$\alpha$-based finite element framework for wave propagation in constitutively nonlinear elastic materials*
+- **Author(s)**: S. M. Mallikarjunaiah
+- **Copyright**: Copyright © 2026 S. M. Mallikarjunaiah (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2601.04628 (`arXiv:2601.04628v1`); arXiv math.NA (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All theorems and lemmas in this formalization are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Every declaration lives inside `namespace Papers.arxiv_2601_04628`.
+
+The formalization covers the continuum mechanics, PDE derivation, Sobolev variational formulation, semi-discrete finite element and HHT-$\alpha$ linearization theory, and analytical convergence and parametric wave-speed results of Sections 2–5 (`WaveSLM-draft.tex`). Experimental tissue curve-fitting tables (`Table 1`) and floating-point `deal.II` simulation runs (`Tables 2–3`, `Figures 3–16`) are represented by their underlying analytical functionals (nonlinear least-squares $R^2$, composite-trapezoidal quadrature error bounds, $O(h^2)$ spatial $P_1$ projection/semidiscrete wave bounds, $O(\Delta t^2)$ HHT-$\alpha$ truncation bounds, and analytical wave-speed monotonicity and threshold-filtering theorems).
+
+Three minor formula discrepancies in the compiled source preprint (the sign convention in the HHT-$\alpha$ stiffness shift in Eq. (39), the mass-density factor $\rho$ in the strong-form source term in Eq. (18), and the exact Fréchet derivative for the nonlinear geometric stiffness $\mathbf{K}_{geo}$ in Eq. (46)) are documented with amended formulations and compiling counterexamples in `## Formalization Notes`.
+
+## Module Overview
+
+| Module | Paper Sections | Contents |
+|:--- |:--- |:--- |
+| `Papers/arxiv_2601_04628.lean` | All | Top-level module re-exporting all five components. |
+| `Papers/arxiv_2601_04628/TensorConstitutive.lean` | Sections 2.1–2.3 | Left Cauchy–Green tensor $\mathbf{B} = \mathbf{F}\mathbf{F}^\top$, right/left polar decompositions on $\mathrm{SO}(d)$, small-strain linearization of $\mathbf{B}$, nine-generator isotropic implicit tensor polynomial and quadratic small-strain stress expansion, multi-dimensional Rajagopal strain-limiting operator $\mathbf{F}(\mathbf{T})$ and properties (i)–(iv) (boundedness $\sup \|\mathbf{F}(\mathbf{T})\| = 1/\beta$, strict monotonicity, $\|\mathbb{K}\|$-Lipschitz continuity, ball strong monotonicity and linear-growth coercivity), and 3D isotropic Lamé compliance instantiation on symmetric $3 \times 3$ matrices. |
+| `Papers/arxiv_2601_04628/ScalarConstitutive.lean` | Sections 2.3–2.6, 3.2, 3.4, 4.2–4.3 | 1D strain-limiting response $\mathfrak{f}(\sigma) = \sigma/(1 + (b|\sigma|)^a)^{1/a}$, tangent compliance $\mathfrak{f}'(\sigma)$, second derivative $\mathfrak{f}''(\sigma)$, smooth ($a = 2$) third derivative $\mathfrak{f}'''(\sigma)$, global $C^1$/$C^2$/$C^\infty$ regularity, uniform strict hyperbolicity lower bounds on $[-M, M]$, state-dependent wave speed $c(\sigma) = \sqrt{1/(\rho \mathfrak{f}'(\sigma))}$, and biomechanical nonlinear least-squares $R^2$ analysis. |
+| `Papers/arxiv_2601_04628/StressWavePDE.lean` | Sections 2.3–3.2 | Isometric reduction from $1 \times 1$ symmetric matrices to $\mathbb{R}$, derivation of the 1D pure-stress nonlinear wave equation $\partial_{xx}\sigma + \rho\partial_x b = \rho\partial_{tt}[\mathfrak{f}(\sigma)]$ from balance of linear momentum, expanded quasilinear strong form, clamped-end homogeneous Neumann stress equivalence, Sobolev $H^1(0, L)$ / $H_0^1(0, L)$ trial and test spaces, dynamic Dirichlet lift coset decomposition, continuous weak formulation via integration by parts, and finite-time obstruction to global smooth inertial solutions. |
+| `Papers/arxiv_2601_04628/SemidiscreteHHT.lean` | Sections 3.3–3.4 | Continuous Galerkin stiffness matrix $\mathbf{K}$, state-dependent tangent mass matrix $\mathbf{M}(\boldsymbol{\Sigma})$, quadratic velocity force $\mathbf{F}_{nl}^{vel}$, Galerkin equivalence with the continuous weak residual, Newmark predictor inversion, HHT-$\alpha$ step residual, exact Fréchet derivative equal to the Newton--Raphson consistent tangent stiffness matrix $\mathbf{S}_{tan}$, and compiling counterexamples for `## Formalization Notes`. |
+| `Papers/arxiv_2601_04628/ParametricAnalysis.lean` | Sections 4.1–4.8, 5 | Symmetric three-zone $hp$-adaptive polynomial degree distribution ($Q_1$/$Q_2$/$Q_3$), post-processing kinematic reconstruction of displacement and particle velocity with $O(\Delta x^2)$ composite-trapezoidal quadrature error bounds, manufactured stress and forcing identities at $(\rho, a, b) = (1, 2, 1)$, $O(h^2)$ spatial $P_1$ and $O(\Delta t^2)$ HHT-$\alpha$ consistency bounds, d'Alembert linear-baseline ($b = 0$) wave solutions, strict wave-speed steepening in $|\sigma|$ and $b$, and sub-threshold ($b|\sigma| < 1$) exponent filtering as $a \to \infty$. |

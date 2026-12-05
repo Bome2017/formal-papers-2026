@@ -1,0 +1,60 @@
+# Adjacency Spectral Radius Under Laplacian Sparsification: Deterministic and Probabilistic Bounds
+
+Lean 4 formalization of **Joshua Steier**, *Adjacency Spectral Radius Under Laplacian Sparsification: Deterministic and Probabilistic Bounds* (`arXiv:2606.07459v1`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external `megatheorem` axioms and zero unproved conjecture assumptions.
+
+## Formalization Notes
+
+Formalization notes for Joshua Steier, *Adjacency Spectral Radius Under Laplacian Sparsification: Deterministic and Probabilistic Bounds* (`arXiv:2606.07459v1`, compiled source `revised31326.tex`).
+
+### 1. Proposition 7.12: $d$-Regular Ramanujan Degree Threshold (`revised31326.tex`, line 1248)
+
+- **Source statement**: The table in Proposition 7.12 (`revised31326.tex`, line 1229) states that for a $d$-regular Ramanujan graph ($\lambda_2 \le 2\sqrt{d - 1}$), $\delta_{\mathrm{gap}} \ge d - 2\sqrt{d - 1}$, $\Delta = d$, and the maximum $\varepsilon$ for the $c = 4$ resolvent condition $\varepsilon \le \delta_{\mathrm{gap}} / (4 \Delta)$ is $\Theta(1)$ for large $d$. In the proof (`revised31326.tex`, line 1248), the text writes:
+  > *"For $d \ge 10$: $\delta_{\mathrm{gap}} \ge d / 2$, giving $\varepsilon \le 1 / 8$."*
+- **Note**: Evaluating $d - 2\sqrt{d - 1} \ge d / 2$ gives $d^2 - 16 d + 16 \ge 0$, i.e., $d \ge 8 + 4\sqrt{3} \approx 14.928$, so among integers the inequality holds for $d \ge 15$ rather than $d \ge 10$. At $d = 10$, $d - 2\sqrt{d - 1} = 10 - 6 = 4 < 5 = d / 2$, giving $\delta_{\mathrm{gap}} / (4 \Delta) = 1 / 10 < 1 / 8$ whenever equality $\lambda_2 = 2\sqrt{d - 1}$ is attained.
+- **Counterexample on canonical carriers**: The Rook's graph $K_8 \square K_4$ (`rooksGraphEightFour` on `Fin 8 × Fin 4` in `Papers/arxiv_2606_07459/GraphSpectra.lean`) is a connected $10$-regular Ramanujan graph on $32$ vertices (`rooksGraphEightFour_connected`, `rooksGraphEightFour_regular`, $|\lambda_i| \le 6 = 2\sqrt{10 - 1}$ for all non-trivial eigenvalues) with $\lambda_1 = 10$, $\lambda_2 = 6$, and $\delta_{\mathrm{gap}} = 4 < 5 = 10 / 2$ (`rooksGraphEightFour_ramanujan_counterexample`). At $\varepsilon = 1 / 8$ and $c = 4$, the resolvent condition $2 \varepsilon \Delta / \sqrt{c} \le \delta_{\mathrm{gap}} / 4$ evaluates to $5 / 4 \le 1$ and fails (`not_resolventCondition_rooksGraphEightFour_one_eighth` in `Papers/arxiv_2606_07459/Delocalized.lean`).
+- **Formalized repairs**:
+  1. For all $d \ge 10$, $\delta_{\mathrm{gap}} \ge \frac{2}{5} d$ and every $\varepsilon \le 1 / 10$ satisfies the $c \ge 4$ resolvent condition (`adjSpectralGap_ramanujan_of_ten_le`, `resolventCondition_ramanujan_of_ten_le` in `Papers/arxiv_2606_07459/Delocalized.lean`).
+  2. For all $d \ge 15$, $\delta_{\mathrm{gap}} \ge d / 2$ and every $\varepsilon \le 1 / 8$ satisfies the $c \ge 4$ resolvent condition (`adjSpectralGap_ramanujan_of_fifteen_le`, `resolventCondition_ramanujan_of_fifteen_le` in `Papers/arxiv_2606_07459/Delocalized.lean`).
+
+### 2. Proposition 9.1: Upper Boundary $s = n$ in Entry-Wise Sparsification (`revised31326.tex`, lines 1431, 1441–1442)
+
+- **Source statement**: Proposition 9.1 (`revised31326.tex`, lines 1431 and 1441–1442) defines symmetric entry-wise sparsification with retention probability $p = s / n$ for $1 \le s \le n$ and asserts unconditionally that the resulting sparsifier $H$ *"does not preserve the Laplacian in the $(1\pm\varepsilon)$ sense."*
+- **Note**: At the upper endpoint $s = n$, the retention probability is $p = 1$ and the rescaling factor is $n / s = 1$. Every edge of $G$ is retained almost surely with unit conductance, so $H = G$ almost surely (and deterministically on the all-true outcome) and preserves $(1 - \varepsilon) L_G \preceq L_H \preceq (1 + \varepsilon) L_G$ with probability $1$ for every $\varepsilon \ge 0$.
+- **Counterexample on canonical carriers**: On $K_3$ (`SimpleGraph.completeGraph (Fin 3)`), setting $s = 3 = |V|$ and $\varepsilon = 1 / 2$ satisfies every parameter hypothesis of Proposition 9.1, yet `entrywiseSparsifier` agrees deterministically at `fun _ ↦ true` with `G.resistorNetwork 1` and preserves the $(1 \pm \varepsilon)$-Laplacian condition with probability $1$ (`completeGraph_fin_three_entrywise_eq_card_preserves_laplacian` and `entrywiseSparsifier_isLaplacianSparsifier_of_eq_card_probReal_eq_one` in `Papers/arxiv_2606_07459/EntrywiseComparison.lean`).
+- **Formalization**: The positive-probability failure bound holds under the strict upper-boundary condition $0 < s < n$ (whenever $G$ has at least one edge and $\varepsilon < 1$), yielding failure probability at least $(1 - s / n)^{|E(G)|} > 0$ (`entrywiseSparsifier_not_isLaplacianSparsifier_probReal_ge` in `Papers/arxiv_2606_07459/EntrywiseComparison.lean`), and deterministic failure on nontrivial trees whenever $\varepsilon < 1$ and $0 < s < n / (1 + \varepsilon)$ (`not_isLaplacianSparsifier_entrywiseSparsifier_of_isTree`).
+
+## Source & Attribution
+
+- **Title**: *Adjacency Spectral Radius Under Laplacian Sparsification: Deterministic and Probabilistic Bounds*
+- **Author(s)**: Joshua Steier
+- **Copyright**: Copyright © 2026 Joshua Steier (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2606.07459 (`arXiv:2606.07459v1`); arXiv math.CO (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Foundations
+
+All definitions, constructions, lemmas, propositions, theorems, and corollaries in `revised31326.tex` are formalized inside `namespace Papers.arxiv_2606_07459` and proved from `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms:
+
+- **Canonical carriers**: unweighted graphs on `SimpleGraph V`, weighted resistor-network sparsifiers on `ElectricalNetwork.ResistorNetwork V`, effective resistance via `SimpleGraph.effectiveResistance` and `ElectricalNetwork.ResistorNetwork.mpEffectiveResistanceSym2`, adjacency eigenvalues and spectral radii via `SimpleGraph.adjEigenvalues`, `SimpleGraph.adjSpectralRadius`, and `Matrix.realSpectralRadius`, spectral expanders via `SimpleGraph.IsSpectralExpander`, Moore–Penrose pseudoinverses via `Matrix.hermitianPseudoInverse`, Spielman–Srivastava leverage-score sampling via `Matrix.leverageScorePMF` and `Matrix.rowSubsampleSketch`, Erdős–Rényi and inhomogeneous random graphs via `SimpleGraph.binomialRandom` and `SimpleGraph.inhomogeneousRandomMeasure`, and explicit equivalences and resistance bridges (`resistorNetworkEquivWeightedGraph`, `mpEffectiveResistanceSym2_mk_eq_effectiveResistance_of_reachable`) to `SimpleGraph.WeightedGraph`.
+- **Open Problem 8.5**: recorded as `EdgeDeletionSuperlinearQuestion : Prop` (not assumed by any theorem), paired with the proved structural obstruction `not_isReweighting_and_not_isTree_of_gt_mul_adjSpectralRadius` showing that any superlinear distortion witness must alter edge-weight ratios and operate on a non-tree graph.
+- **Non-theorem empirical validation**: Section 10 (Table 1) reports numerical Monte Carlo experiments on $n \in \{500, 600\}$ samples and contains no mathematical statements to formalize.
+- **Formalization notes**: two quantitative/boundary source discrepancies—the $d \ge 10$ Ramanujan degree threshold in Proposition 7.12 and the $s = n$ upper boundary in Proposition 9.1—are documented with verified counterexamples on canonical carriers and adjusted formulations in `## Formalization Notes`.
+
+## Module Map
+
+| Module | Sections & Main Results |
+|:--- |:--- |
+| `SparsifierDefs.lean` | Section 2 & Lemma 6.1: resistor-network operators (`networkAdjMatrix`, `networkLapMatrix`, `networkAdjSpectralRadius`), `IsLaplacianSparsifier`, `secondAdjEigenvalue`, `adjSpectralGap`, `perronVec`, `eigenvectorDegreeGamma` (Definition 2.3, Remark 2.4), `IsDelocalized` (Definition 2.5), `GraphEdge`, Foster's theorem (`sum_mpEffectiveResistanceSym2_eq_card_sub_one`), edge-resistance bounds, and Spielman–Srivastava sparsification (Definition 2.1, Theorem 2.2). |
+| `MatrixConcentration.lean` | Self-adjoint matrix Freedman (`probReal_lambdaMax_sum_ge_of_AdaptedBoundedMartingaleDiff`) and independent bounded-step matrix Bernstein tail bounds (`probReal_opNorm_sum_ge_le_two_mul_card_mul_exp`). |
+| `DeterministicBounds.lean` | Sections 3–5: degree preservation (Lemma 3.1), deterministic $\gamma(G)$ lower and $2\Delta - \lambda_1$ upper bounds (Theorems 3.2–3.4), relative and NIMFA epidemic-threshold corollaries (Corollaries 3.5–3.6), Jensen expectation bound (Proposition 3.7), reweighting sharpness (Definition 4.1, Theorem 4.2), tree rigidity (Proposition 4.3, Corollary 4.4), and refined eigenvector-weighted bounds (Theorem 5.1). |
+| `MatrixBernstein.lean` | Section 6: Spielman–Srivastava operator-norm perturbation concentration (Theorem 6.2), Weyl eigenvalue corollary (Corollary 6.3), second-order resolvent expansion (Theorem 6.4), and directional Perron-vector variance bound (Proposition 6.5). |
+| `GraphSpectra.lean` | Exact adjacency spectra, spectral gaps, and Perron eigenvectors of star graphs $K_{1, n - 1}$ (Proposition 3.8), barbell graphs $K_m \text{--} K_m$, and the $10$-regular Ramanujan Rook's graph $K_8 \square K_4$ (`rooksGraphEightFour`), plus deterministic rows of Proposition 7.12. |
+| `RandomGraphSpectra.lean` | Inhomogeneous $G(n, P)$ operator-norm concentration (`inhomogeneous_opNorm_centered_probReal_le`), degree concentration, connectivity, Erdős–Rényi spectral gaps, and balanced SBM expected spectra. |
+| `RandomGraphDelocalization.lean` | Leave-one-out coordinate perturbation and high-probability Perron eigenvector delocalization for Erdős–Rényi (`er_perronVec_delocalized_probReal_ge`) and balanced SBM (`sbm_perronVec_delocalized_probReal_ge`) graphs. |
+| `Delocalized.lean` | Section 7: scalar Bernstein first-order bound (Lemma 7.1, Remark 7.2), resolvent remainder bound (Lemma 7.3), delocalized eigenvalue distortion theorem (Theorem 7.4), $d$-regular corollary (Corollary 7.7), deterministic rows of Proposition 7.12, and concrete witness `rooksGraphEightFour_delocalized_distortion_benchmark`. |
+| `LowerBounds.lean` | Sections 8, 11.2 & Open Problem 8.5: regular and star tightness (Propositions 8.1–8.2), general reweighting lower bound and gap ratio (Theorem 8.3, Corollary 8.4), `EdgeDeletionSuperlinearQuestion` (Open Problem 8.5), and star expected SS distortion (Proposition 8.6). |
+| `EntrywiseComparison.lean` | Section 9: Achlioptas–McSherry entry-wise sampling (Proposition 9.1), $s = n$ boundary counterexample (`completeGraph_fin_three_entrywise_eq_card_preserves_laplacian`), matched-edge-budget comparison (Proposition 9.2), and $K_{512}$ benchmark (`completeGraph_fin_512_matched_comparison_benchmark`). |
+| `RandomGraphFamilies.lean` | Section 7 random-graph corollaries: Erdős–Rényi (Corollary 7.5), balanced SBM spectral/delocalization lemma (Lemma 7.8), balanced SBM distortion corollaries (Corollary 7.9, including asymptotic `tendsto_sbm_delocalized_distortion_joint_probReal`), ER/SBM resolvent-threshold rows of Proposition 7.12, and `rooksGraphEightFour_joint_sparsifier_and_distortion_nonvacuity`. |
+| `NetworkBridges.lean` | Canonical equivalence `resistorNetworkEquivWeightedGraph` with `SimpleGraph.WeightedGraph`, reachability resistance bridge (`mpEffectiveResistanceSym2_mk_eq_effectiveResistance_of_reachable`), and asymptotic $1 - o(1)$ Erdős–Rényi and varying-$\varepsilon_n$ absorbed corollaries (`tendsto_er_delocalized_distortion_joint_probReal`, `tendsto_er_delocalized_distortion_absorbed_joint_probReal`, `tendsto_sbm_delocalized_distortion_absorbed_joint_probReal`). |

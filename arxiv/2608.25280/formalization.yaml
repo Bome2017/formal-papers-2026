@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.25280"
+  description: "Lean 4 formalization of \"Empirical-Bayes Elastic-Net Computation for Exponential Random Graph Models\" (arXiv:2608.25280)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Empirical-Bayes Elastic-Net Computation for Exponential Random Graph Models"
+    authors:
+      - "Dan Han"
+      - "Vicki Modisette"
+      - "Ting Li"
+      - "Akidul Haque"
+    id: "https://arxiv.org/abs/2608.25280"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.25280"
+    source_category: "arxiv"
+    arxiv: "2608.25280"
+    arxiv_version: "v1"
+    submitted_date: "2026-08-26"
+    updated_date: "2026-08-27"
+
+classification:
+  arxiv:
+    - "stat.ME"
+    - "math.PR"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Sections 2-5 and Appendix Section 7 of main.tex, across 13 leaf modules and umbrella Papers/arxiv_2608_25280.lean. Empirical/computational studies in Sections 5.3 and 6 are outside scope."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2608_25280.existsUnique_ergmMAP"
+      file: "Papers/arxiv_2608_25280/ERGMModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.isProbabilityMeasure_ergmPosteriorMeasure"
+      file: "Papers/arxiv_2608_25280/ERGMModel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.existsUnique_mcemObjective_max"
+      file: "Papers/arxiv_2608_25280/MCEM.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.elasticNetPrior_eq_latent_prod"
+      file: "Papers/arxiv_2608_25280/ExchangeMCMC.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.ergmAugPosteriorMeasure_eq_swap_compProd"
+      file: "Papers/arxiv_2608_25280/AugmentedPosterior.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.theorem_ideal_population_invariance"
+      file: "Papers/arxiv_2608_25280/PopulationMCMC.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.prop_auxiliary_perturbation_one_step"
+      file: "Papers/arxiv_2608_25280/PopulationMCMC.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.prop_auxiliary_perturbation_one_step_kernel"
+      file: "Papers/arxiv_2608_25280/GaussianAndAuxKernel.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.idealPopExchangeGibbsKernel_head_apply"
+      file: "Papers/arxiv_2608_25280/PerturbationCounterexample.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.exists_tvDist_popExchangeGibbsKernel_gt_eps"
+      file: "Papers/arxiv_2608_25280/PerturbationSharpness.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.dobrushinCoeff_idealPopExchangeGibbsKernel_eq_one"
+      file: "Papers/arxiv_2608_25280/PerturbationSharpness.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.truncErgmAugPosteriorMeasure_eq_swap_compProd"
+      file: "Papers/arxiv_2608_25280/CompactDomainDefs.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.dobrushinCoeff_idealTruncPopExchangeGibbsKernel_lt_one"
+      file: "Papers/arxiv_2608_25280/CompactDomainContraction.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.prop_auxiliary_perturbation_stationary_trunc"
+      file: "Papers/arxiv_2608_25280/CompactDomainContraction.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.exists_truncPop_stationary_perturbation_witness"
+      file: "Papers/arxiv_2608_25280/CompactDomainWitness.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.ergmMAP_grouping_eq"
+      file: "Papers/arxiv_2608_25280/ReportingAndGrouping.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2608_25280.existsUnique_mcem_fixed_point"
+      file: "Papers/arxiv_2608_25280/FaithfulnessAndWitnesses.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Two mathematical corrections to Proposition 2 (Section 3, main.tex:1089-1131): (1) the sequential H-chain sweep omits the chain-count factor H in both the one-step bound (H * eps_L vs. eps_L for H >= 3) and stationary bound (H * eps_L / (1 - tau(P))); PerturbationSharpness.lean proves genuine 3-node ERGM counterexamples to the unscaled bound, while PopulationMCMC.lean, GaussianAndAuxKernel.lean, and CompactDomainContraction.lean prove the sharp H-scaled bounds (and eps_L for H = 1); (2) on unbounded R^p, PerturbationSharpness.lean proves tau(P) = 1 for idealPopExchangeGibbsKernel, whereas CompactDomainDefs.lean, CompactDomainContraction.lean, and CompactDomainWitness.lean establish uniform Doeblin minorization, tau(P_box) < 1, unique stationary measures, and a 3-node ERGM witness on compact boxes BoxChainState p R delta T. Algorithm 1 (main.tex:1037, 1039) writes centering vector mu, which is specialized to mu = 0 per Section 1, Section 2.4, and Theorem 3 (with general mu_j GIG lemmas in ExchangeMCMC.lean and general pi_prior detailed balance in PopulationMCMC.lean). Proposition 1 (MCEM.lean) makes 0 < p explicit. See README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"
+
+alignment:
+  umbrella:
+    file: "Papers/arxiv_2608_25280.lean"
+    notes: "Re-exports all 13 modules in namespace Papers.arxiv_2608_25280"
+  modules:
+    - file: "Papers/arxiv_2608_25280/ERGMModel.lean"
+      sections: "Sections 2.1-2.4, 5.1, Appendices 7.1, 7.3 (Theorem 1, Lemma 1, Theorem 5)"
+    - file: "Papers/arxiv_2608_25280/MCEM.lean"
+      sections: "Section 2.5, Appendix 7.2 (Proposition 1)"
+    - file: "Papers/arxiv_2608_25280/ExchangeMCMC.lean"
+      sections: "Sections 2.4, 3 (Theorem 2, Theorem 3, Proposition 2)"
+    - file: "Papers/arxiv_2608_25280/AugmentedPosterior.lean"
+      sections: "Sections 2.4-2.5, 3 (Eqs. (29)-(32), complete-data posterior disintegration)"
+    - file: "Papers/arxiv_2608_25280/PopulationMCMC.lean"
+      sections: "Section 3 (Algorithm 1, Theorem 3, sharp Proposition 2)"
+    - file: "Papers/arxiv_2608_25280/GaussianAndAuxKernel.lean"
+      sections: "Section 3 (Gaussian innovation N_p(0, S) and L-step kernel power K_aux^L)"
+    - file: "Papers/arxiv_2608_25280/PerturbationCounterexample.lean"
+      sections: "Section 3 (coordinate-marginal sweep identities and 3-node ERGM acceptance bounds)"
+    - file: "Papers/arxiv_2608_25280/PerturbationSharpness.lean"
+      sections: "Section 3 (counterexamples to unscaled Proposition 2, tau(P) = 1 on R^p, Doeblin witness)"
+    - file: "Papers/arxiv_2608_25280/CompactDomainDefs.lean"
+      sections: "Section 3 (compact box carriers BoxChainState, truncated augmented posterior, truncated kernels)"
+    - file: "Papers/arxiv_2608_25280/CompactDomainContraction.lean"
+      sections: "Section 3 (uniform Doeblin minorization, tau(P_box) < 1, sharp compact-domain stationary bound)"
+    - file: "Papers/arxiv_2608_25280/CompactDomainWitness.lean"
+      sections: "Section 3 (3-node ERGM compact-domain non-vacuity witness for stationary perturbation)"
+    - file: "Papers/arxiv_2608_25280/ReportingAndGrouping.lean"
+      sections: "Sections 4, 5.2, Appendices 7.4-7.6 (Proposition 3, Proposition 4, Theorem 4)"
+    - file: "Papers/arxiv_2608_25280/FaithfulnessAndWitnesses.lean"
+      sections: "Sections 2.2, 2.5, 4.2, Appendix 7 (directed pseudolikelihood, exponential-family bridges, MCEM bridges, grouping corollaries, non-vacuity witnesses)"

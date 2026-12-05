@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.09872"
+  description: "Lean 4 formalization of \"Non-Autonomous Return Dynamics for Nested Convex Bodies:\\\\ Cubic Tangency, Summable Geometric Variation, and Critical Regimes\" (arXiv:2604.09872)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Non-Autonomous Return Dynamics for Nested Convex Bodies:\\\\ Cubic Tangency, Summable Geometric Variation, and Critical Regimes"
+    authors:
+      - "Mohamed El Morsalani"
+      - "Mohammed Barkatou"
+    id: "https://arxiv.org/abs/2604.09872"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.09872"
+    source_category: "arxiv"
+    arxiv: "2604.09872"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-16"
+    updated_date: "2026-10-20"
+    note: "source_tarball_sha256=3a873743871797f8f997bc171e5c37789401be23c510ab68c0cf0d8d7b2fe36b"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

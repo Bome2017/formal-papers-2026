@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.07310"
+  description: "Lean 4 formalization of \"Lifespan estimate for one dimensional wave equation with semilinear terms of spatial derivative\" (arXiv:2605.07310v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lifespan estimate for one dimensional wave equation with semilinear terms of spatial derivative"
+    authors:
+      - "Ning-An Lai"
+      - "Cui Ren"
+      - "Takiko Sasaki"
+      - "Hiroyuki Takamura"
+    id: "https://arxiv.org/abs/2605.07310"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.07310"
+    source_category: "arxiv"
+    arxiv: "2605.07310"
+    arxiv_version: "v2"
+    venue: "10.1515/anona-2025-0200"
+    note: "source_tarball_sha256=1c96f1b568cc3d1d5c016df0073723acfe2185b4c0b86344bca0c000f4a7eb9e"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

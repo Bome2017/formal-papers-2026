@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.37247"
+  description: "Lean 4 formalization of \"TAPS: Target-Aware Permanent Sampling for Graph Diffusion\" (arXiv:2609.37247)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "TAPS: Target-Aware Permanent Sampling for Graph Diffusion"
+    authors:
+      - "Michelle Lin"
+      - "Laura P. Schaposnik"
+    id: "https://arxiv.org/abs/2609.37247"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.37247"
+    source_category: "arxiv"
+    arxiv: "2609.37247"
+    arxiv_version: "v1"
+    submitted_date: "2026-09-29"
+    updated_date: "2026-09-30"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "eess.SP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None for the theoretical results (Propositions 2.1-2.6 and analytical definitions in Sections 2-4); empirical air-quality case studies, tables, and bootstrap intervals in Sections 3-4 are outside the scope of formalization (see README.md)."
+
+review:
+  status: "agent-reviewed"

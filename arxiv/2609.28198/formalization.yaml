@@ -1,0 +1,67 @@
+version: "v0.4"
+project:
+  name: "Gaussian Critical-Threshold Instability in Real Phase Retrieval (arXiv:2609.28198)"
+  description: >-
+    Complete Lean 4 formalization of Christian E. Häggblom, "Gaussian Critical-Threshold
+    Instability in Real Phase Retrieval" (arXiv:2609.28198), including the critical-threshold
+    reduction, square and rectangular Gaussian hard-edge asymptotics, overlap profile bounds,
+    central-overlap linearization, inverse-Wishart trace concentration, positive-probability and
+    high-probability exponential instability theorems, and typical exponential rate corollary,
+    all under standard Lean axioms with zero megatheorems.
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+sources:
+  - title: "Gaussian Critical-Threshold Instability in Real Phase Retrieval"
+    authors:
+      - "Christian E. Häggblom"
+    id: "arXiv:2609.28198"
+    arxiv: "2609.28198"
+    url: "https://arxiv.org/abs/2609.28198"
+    year: 2026
+    type: "article"
+    source_category: "arxiv"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    note: >-
+      arXiv:2609.28198 (math.PR, 2026-09-23). Licensed under CC BY 4.0
+      (https://creativecommons.org/licenses/by/4.0/, legal code:
+      https://creativecommons.org/licenses/by/4.0/legalcode). Provided without warranties
+      (Section 5 of CC BY 4.0). AI-generated Lean 4 formalization adapted from the source
+      preprint; no endorsement by the original author is implied.
+classification:
+  arxiv:
+    - "math.PR"
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+status:
+  scope: "Complete formalization of all definitions, lemmas, propositions, theorems, and corollaries in arXiv:2609.28198."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2609_28198.critical_threshold_reduction"
+      file: "Papers/arxiv-2609.28198/CriticalThreshold.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_28198.positive_probability_gaussian_instability"
+      file: "Papers/arxiv-2609.28198/OverlapProfile.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_28198.central_asymptotic_independence"
+      file: "Papers/arxiv-2609.28198/CentralLinearization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_28198.high_probability_gaussian_instability"
+      file: "Papers/arxiv-2609.28198/HighProbability.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_28198.typical_exponential_rate"
+      file: "Papers/arxiv-2609.28198/HighProbability.lean"
+      sorry_count: 0
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

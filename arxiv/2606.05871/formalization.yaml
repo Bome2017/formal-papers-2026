@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.05871"
+  description: "Lean 4 formalization of \"Compositional Boundaries for Density Fusion\" (arXiv:2606.05871)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Compositional Boundaries for Density Fusion"
+    authors:
+      - "Ratan Bahadur Thapa"
+      - "Ali Darijani"
+      - "Jürgen Beyerer"
+      - "Steffen Staab"
+    id: "https://arxiv.org/abs/2606.05871"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.05871"
+    source_category: "arxiv"
+    arxiv: "2606.05871"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-15"
+    updated_date: "2026-11-06"
+    doi: "10.1007/978-3-032-43514-9_9"
+    note: "source_tarball_sha256=e84e4c431889323b7456fb081c644aa0b45bc0256e943e2cbe4b1d5dbdf947e0"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.AI"
+    - "math.IT"
+    - "stat.ME"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

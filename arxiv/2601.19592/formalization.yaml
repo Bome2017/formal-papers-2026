@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.19592"
+  description: "Lean 4 formalization of \"Torsion groups and the Bienvenu--Geroldinger conjecture\" (arXiv:2601.19592)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Torsion groups and the Bienvenu--Geroldinger conjecture"
+    authors:
+      - "Salvatore Tringali"
+      - "Weihao Yan"
+    id: "https://arxiv.org/abs/2601.19592"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.19592"
+    source_category: "arxiv"
+    arxiv: "2601.19592"
+    arxiv_version: "v2"
+    submitted_date: "2026-03-08"
+    updated_date: "2026-07-28"
+    doi: "10.1112/blms.70439"
+    venue: "Bulletin of the London Mathematical Society 58 (2026), No. 7, Art. ID e70439, 16 pp"
+    note: "source_tarball_sha256=ad08007f4f1646d43f162db3a638e0e6e6cc0f77a7f4e1c78271b10a4cc47351"
+
+classification:
+  arxiv:
+    - "math.GR"
+    - "math.CO"
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound)."

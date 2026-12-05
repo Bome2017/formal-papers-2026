@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.03086"
+  description: "Lean 4 formalization of \"On Data-Driven Koopman Representations of Nonlinear Delay Differential Equations\" (arXiv:2604.03086)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Data-Driven Koopman Representations of Nonlinear Delay Differential Equations"
+    authors:
+      - "Santosh Mohan Rajkumar"
+      - "Dibyasri Barman"
+      - "Kumar Vikram Singh"
+      - "Debdipta Goswami"
+    id: "https://arxiv.org/abs/2604.03086"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.03086"
+    source_category: "arxiv"
+    arxiv: "2604.03086"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-12"
+    updated_date: "2026-11-10"
+    venue: "2026 65th IEEE Conference on Decision and Control"
+    note: "source_tarball_sha256=c4c4c4d53e6f617b3c25b294ea1ef1e9c98dbbb538e92e6baf487a52c551913f"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.LG"
+    - "cs.SY"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

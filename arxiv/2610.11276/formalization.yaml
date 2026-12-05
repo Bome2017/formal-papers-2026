@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2610.11276"
+  description: "Lean 4 formalization of 'Reciprocity for projective and injective direct summands' by Shigeo Koshitani and Taro Sakurai (arXiv:2610.11276v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Reciprocity for projective and injective direct summands"
+    authors:
+      - "Shigeo Koshitani"
+      - "Taro Sakurai"
+    id: "https://arxiv.org/abs/2610.11276"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.11276v1"
+    source_category: "arxiv"
+    arxiv: "2610.11276"
+    arxiv_version: "v1"
+    submitted_date: "2026-10-08"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.RT"
+  msc2020:
+    - "16G10"
+    - "20C20"
+    - "16D70"
+    - "18G65"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      framework: "Lean 4"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of Sections 1-4 of arXiv:2610.11276v1: Theorems A and B, Lemmas 2.1, 2.2, 2.4, and 2.5, Remarks 2.3 and 3.2, Corollaries 3.3 and 3.4, and Examples 4.1 and 4.2 (including an explicit non-symmetric split algebra witness)."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv-2610.11276.reciprocity_projective_injective"
+      file: "Papers/arxiv-2610.11276/MainResults.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv-2610.11276.stableCostableTensorHomEquiv"
+      file: "Papers/arxiv-2610.11276/MainResults.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv-2610.11276.reciprocity_mul_finrank_end"
+      file: "Papers/arxiv-2610.11276/MainResults.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv-2610.11276.reciprocity_frobenius"
+      file: "Papers/arxiv-2610.11276/MainResults.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv-2610.11276.reciprocity_symmetric"
+      file: "Papers/arxiv-2610.11276/MainResults.lean"
+      sorry_count: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "All definitions, lemmas, remarks, main theorems, corollaries, and examples from arXiv:2610.11276v1 are kernel-verified with zero sorrys and zero custom axioms."

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.07107"
+  description: "Lean 4 formalization of \"Sub-Gaussian Concentration and Entropic Normality of the Maximum Likelihood Estimator\" (arXiv:2605.07107v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sub-Gaussian Concentration and Entropic Normality of the Maximum Likelihood Estimator"
+    authors:
+      - "Leighton P. Barnes"
+      - "Alex Dytso"
+    id: "https://arxiv.org/abs/2605.07107"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.07107"
+    source_category: "arxiv"
+    arxiv: "2605.07107"
+    arxiv_version: "v4"
+    submitted_date: "2026-08-30"
+    updated_date: "2026-09-01"
+    note: "source_tarball_sha256=985dd60260ba1873d4c0baa222800eee7aea982a4212db215a8c201e109098e1"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+    - "math.ST"
+    - "stat.ML"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes (two minor repairable source notes with proved standard-Lean-axiom counterexamples and sharp repairs: Proposition 2 non-unit-variance defect term and equation eq:property2 sharp sqrt(R) density supremum bound)."
+
+review:
+  status: "agent-reviewed"

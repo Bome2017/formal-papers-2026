@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.01505"
+  description: "Lean 4 formalization of \"Chaos and Synchronization in Financial Leverages Dynamics: Modeling Systemic Risk with Coupled Unimodal Maps\" (arXiv:2601.01505)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Chaos and Synchronization in Financial Leverages Dynamics: Modeling Systemic Risk with Coupled Unimodal Maps"
+    authors:
+      - "Marco Ioffredi"
+      - "Stefano Marmi"
+      - "Matteo Tanzi"
+    id: "https://arxiv.org/abs/2601.01505"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.01505"
+    source_category: "arxiv"
+    arxiv: "2601.01505"
+    arxiv_version: "v2"
+    submitted_date: "2026-03-30"
+    updated_date: "2026-03-31"
+    note: "source_tarball_sha256=dec318cba503c8b62ba458f89d2974a219a43c8050540898b1121db2d15239e4"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "nlin.CD"
+    - "q-fin.MF"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms with zero megatheorems."

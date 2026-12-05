@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.09308"
+  description: "Lean 4 formalization of \"An Information Theoretic Proof of the Radon-Nikodym Theorem\" (arXiv:2601.09308)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An Information Theoretic Proof of the Radon-Nikodym Theorem"
+    authors:
+      - "Peter Harremoës"
+    id: "https://arxiv.org/abs/2601.09308"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.09308"
+    source_category: "arxiv"
+    arxiv: "2601.09308"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-24"
+    updated_date: "2026-01-27"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): Lemma 15 event sign; Propositions 1, 2, 7, 9 finiteness hypotheses; Corollary 8 / Sections III-IV measureLatticeKLDiv vs Mathlib klDiv; Example 6 WeaklyRegular vs Regular."
+
+review:
+  status: "agent-reviewed"

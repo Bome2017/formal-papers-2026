@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.07321"
+  description: "Lean 4 formalization of \"Letting Homogeneity Entropy Select S-Pairs in Buchberger's Algorithm\" (arXiv:2606.07321)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Letting Homogeneity Entropy Select S-Pairs in Buchberger's Algorithm"
+    authors:
+      - "Uzma Shafiq"
+      - "Matthew England"
+      - "AmirHosein Sadeghimanesh"
+      - "Nayyar Zaidi"
+    id: "https://arxiv.org/abs/2606.07321"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.07321"
+    source_category: "arxiv"
+    arxiv: "2606.07321"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-05"
+    updated_date: "2026-08-06"
+    note: "source_tarball_sha256=60f3a8c7c5987a660819659e9cb8ddcf22c272fa6bdd71033b8f3a542a6bda78"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.SC"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

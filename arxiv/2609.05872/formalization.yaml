@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2609_05872"
+  description: "Lean 4 formalization of 'An Algebraic Proof of Gauge-Fixing Independence' (arXiv:2609.05872) in PaperLib."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An Algebraic Proof of Gauge-Fixing Independence"
+    authors:
+      - "Jiuhe Liu"
+    id: "https://arxiv.org/abs/2609.05872"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.05872"
+    source_category: "arxiv"
+    arxiv: "2609.05872"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math-ph"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Kernel-verified (0 sorry) and audited against upstream TeX source and PaperLib static quality gates."

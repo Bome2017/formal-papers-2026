@@ -1,0 +1,605 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Abdurakhmon Sadiev, Laurent Condat, Peter
+   Richtárik, "A Unified Primal-Dual Recipe for Accelerating Three-Operator Splitting Methods",
+   arXiv:2605.26985 (arXiv:2605.26985v1), https://arxiv.org/abs/2605.26985v1. Original paper
+   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
+-/
+
+public import Papers.arxiv_2605_26985.Defs
+
+/-!
+# Accelerated Algorithms and Lyapunov Functions
+
+Definitions of Algorithms 1–3 (`APGD`, `APGE`, `ACV-I`, `ACV-II`, `APDTR-I`, `APDTR-II`)
+and the Lyapunov functions `Φ_k` and `Ψ_k`, together with their nonnegativity and quadratic
+upper-bound sandwiches (Lemmas 7 and 12).
+
+## Main declarations
+
+- `Papers.arxiv_2605_26985.APGVariant`, `Papers.arxiv_2605_26985.apgdStep`,
+  `Papers.arxiv_2605_26985.apgeStep`, `Papers.arxiv_2605_26985.apgStep`,
+  `Papers.arxiv_2605_26985.apgIter`: Algorithm 1 (`APGD` and `APGE`).
+- `Papers.arxiv_2605_26985.lyapunovPhi`, `Papers.arxiv_2605_26985.lyapunovPhi_bounds`:
+  Lyapunov function `Φ_k` and Lemma 7.
+- `Papers.arxiv_2605_26985.SplittingMethod`, `Papers.arxiv_2605_26985.acvIStep`,
+  `Papers.arxiv_2605_26985.acvIIStep`, `Papers.arxiv_2605_26985.apdtrIStep`,
+  `Papers.arxiv_2605_26985.apdtrIIStep`, `Papers.arxiv_2605_26985.splittingStep`,
+  `Papers.arxiv_2605_26985.splittingIter`: Algorithms 2 and 3 (`ACV-I/II`, `APDTR-I/II`).
+- `Papers.arxiv_2605_26985.lyapunovPsi`, `Papers.arxiv_2605_26985.lyapunovPsi_bounds`:
+  Lyapunov function `Ψ_k` and Lemma 12.
+
+## Source correspondence
+
+Read against `main.tex` (`arXiv:2605.26985v1`):
+
+- Section 4:
+  - Algorithm 1: `apgdStep`, `apgeStep`, `apgStep`, `apgIter`.
+  - `\label{eq:lyaponov_func_apgd_apge}`, Lemma 7:
+    `lyapunovPhi`, `lyapunovPhi_bounds`.
+- Section 5:
+  - Algorithm 2: `acvIStep`, `acvIIStep`.
+  - Algorithm 3: `apdtrIStep`, `apdtrIIStep`.
+  - `\label{eq:lyaponov_func_acv_apdtr}`, Lemma 12:
+    `lyapunovPsi`, `lyapunovPsi_bounds`.
+
+## Formalization Notes
+
+None in the definitions or Lyapunov lemmas of this module.
+-/
+
+public section
+
+noncomputable section
+
+open Set
+open scoped NNReal InnerProductSpace RealInnerProductSpace
+
+namespace Papers.arxiv_2605_26985
+
+/-! ### Convex combination helper for `z`-updates -/
+
+private lemma z_convex_comb_sub {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {η : ℝ} (hη : 0 ≤ η) (z w : E) :
+    let zNext := (1 / (1 + η)) • z + (η / (1 + η)) • w
+    zNext = z - η • (zNext - w) := by
+  intro zNext
+  have h1 : (1 + η : ℝ) ≠ 0 := by positivity
+  have hid1 : 1 - (1 / (1 + η) + η / (1 + η)) = 0 := by field_simp; ring
+  have hcoeff1 : (1 + η) * (1 / (1 + η)) = 1 := by field_simp
+  have hcoeff2 : (1 + η) * (η / (1 + η)) = η := by field_simp
+  calc
+    zNext = (1 + η) • zNext - η • zNext := by
+      rw [add_smul, one_smul]; abel
+    _ = ((1 + η) * (1 / (1 + η))) • z + ((1 + η) * (η / (1 + η))) • w - η • zNext := by
+      dsimp [zNext]
+      rw [smul_add, smul_smul, smul_smul]
+    _ = z + η • w - η • zNext := by
+      rw [hcoeff1, hcoeff2, one_smul]
+    _ = z - η • (zNext - w) := by
+      rw [smul_sub]; abel
+
+/-! ### Algorithm 1: APGD and APGE -/
+
+section APGDAndAPGEAlgorithms
+
+/-- Method selector for Algorithm 1. -/
+inductive APGVariant : Type
+  | apgd
+  | apge
+  deriving DecidableEq, Repr
+
+/-- Cross-term sign in `Φ_k` (`-1` for `APGD`, `+1` for `APGE`). -/
+@[expose] def APGVariant.sign : APGVariant → ℝ
+  | .apgd => -1
+  | .apge => 1
+
+@[simp] theorem APGVariant.sign_apgd : APGVariant.apgd.sign = -1 := rfl
+@[simp] theorem APGVariant.sign_apge : APGVariant.apge.sign = 1 := rfl
+
+variable {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
+
+/-- One step of `APGD` (`\label{alg:APGD_APGE}`, left). -/
+@[expose] noncomputable def apgdStep (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ)
+    (p : H₁ × H₁) : H₁ × H₁ :=
+  let xNext := proxReal g η_x (p.1 - η_x • gradf p.2)
+  let zNext := (1 / (1 + η_z)) • p.2 + (η_z / (1 + η_z)) • ((2 : ℝ) • xNext - p.1)
+  (xNext, zNext)
+
+/-- One step of `APGE` (`\label{alg:APGD_APGE}`, right). -/
+@[expose] noncomputable def apgeStep (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ)
+    (p : H₁ × H₁) : H₁ × H₁ :=
+  let zNext := (1 / (1 + η_z)) • p.2 + (η_z / (1 + η_z)) • p.1
+  let xNext := proxReal g η_x (p.1 - η_x • ((2 : ℝ) • gradf zNext - gradf p.2))
+  (xNext, zNext)
+
+/-- Unified step operator for Algorithm 1 (`APGD` and `APGE`). -/
+@[expose] noncomputable def apgStep (m : APGVariant) (gradf : H₁ → H₁) (g : H₁ → EReal)
+    (η_x η_z : ℝ) (p : H₁ × H₁) : H₁ × H₁ :=
+  match m with
+  | .apgd => apgdStep gradf g η_x η_z p
+  | .apge => apgeStep gradf g η_x η_z p
+
+/-- Iteration sequence `(x^k, z^k)` generated by Algorithm 1 from `(x₀, z₀)`. -/
+@[expose] noncomputable def apgIter (m : APGVariant) (gradf : H₁ → H₁) (g : H₁ → EReal)
+    (η_x η_z : ℝ) (p₀ : H₁ × H₁) : ℕ → H₁ × H₁
+  | 0 => p₀
+  | k + 1 => apgStep m gradf g η_x η_z (apgIter m gradf g η_x η_z p₀ k)
+
+@[simp]
+theorem apgIter_zero (m : APGVariant) (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ)
+    (p₀ : H₁ × H₁) :
+    apgIter m gradf g η_x η_z p₀ 0 = p₀ := rfl
+
+@[simp]
+theorem apgIter_succ (m : APGVariant) (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ)
+    (p₀ : H₁ × H₁) (k : ℕ) :
+    apgIter m gradf g η_x η_z p₀ (k + 1) =
+      apgStep m gradf g η_x η_z (apgIter m gradf g η_x η_z p₀ k) := rfl
+
+@[simp]
+theorem apgStep_apgd (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ) (p : H₁ × H₁) :
+    apgStep .apgd gradf g η_x η_z p = apgdStep gradf g η_x η_z p := rfl
+
+@[simp]
+theorem apgStep_apge (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ) (p : H₁ × H₁) :
+    apgStep .apge gradf g η_x η_z p = apgeStep gradf g η_x η_z p := rfl
+
+theorem apgdStep_fst (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ) (p : H₁ × H₁) :
+    (apgdStep gradf g η_x η_z p).1 = proxReal g η_x (p.1 - η_x • gradf p.2) := rfl
+
+theorem apgdStep_snd (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ) (p : H₁ × H₁) :
+    (apgdStep gradf g η_x η_z p).2 =
+      (1 / (1 + η_z)) • p.2 +
+        (η_z / (1 + η_z)) • ((2 : ℝ) • (apgdStep gradf g η_x η_z p).1 - p.1) := rfl
+
+theorem apgeStep_snd (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ) (p : H₁ × H₁) :
+    (apgeStep gradf g η_x η_z p).2 =
+      (1 / (1 + η_z)) • p.2 + (η_z / (1 + η_z)) • p.1 := rfl
+
+theorem apgeStep_fst (gradf : H₁ → H₁) (g : H₁ → EReal) (η_x η_z : ℝ) (p : H₁ × H₁) :
+    (apgeStep gradf g η_x η_z p).1 =
+      proxReal g η_x
+        (p.1 - η_x • ((2 : ℝ) • gradf (apgeStep gradf g η_x η_z p).2 - gradf p.2)) := rfl
+
+/-- Implicit form `z^{k+1} = z^k - η_z (z^{k+1} - (2 x^{k+1} - x^k))` for `APGD`. -/
+theorem apgdStep_snd_eq_sub {gradf : H₁ → H₁} {g : H₁ → EReal} {η_x η_z : ℝ}
+    (hη_z : 0 ≤ η_z) (p : H₁ × H₁) :
+    (apgdStep gradf g η_x η_z p).2 =
+      p.2 - η_z • ((apgdStep gradf g η_x η_z p).2 -
+        ((2 : ℝ) • (apgdStep gradf g η_x η_z p).1 - p.1)) :=
+  z_convex_comb_sub hη_z p.2 ((2 : ℝ) • (apgdStep gradf g η_x η_z p).1 - p.1)
+
+/-- Implicit form `z^{k+1} = z^k - η_z (z^{k+1} - x^k)` for `APGE`. -/
+theorem apgeStep_snd_eq_sub {gradf : H₁ → H₁} {g : H₁ → EReal} {η_x η_z : ℝ}
+    (hη_z : 0 ≤ η_z) (p : H₁ × H₁) :
+    (apgeStep gradf g η_x η_z p).2 =
+      p.2 - η_z • ((apgeStep gradf g η_x η_z p).2 - p.1) :=
+  z_convex_comb_sub hη_z p.2 p.1
+
+/-- Lyapunov function `Φ_k` for `APGD` and `APGE`. -/
+@[expose] noncomputable def lyapunovPhi (m : APGVariant) (f : H₁ → ℝ) (gradf : H₁ → H₁)
+    (η_x η_z : ℝ) (xStar zStar x z : H₁) : ℝ :=
+  1 / (2 * η_x) * ‖x - xStar‖ ^ 2 + 1 / η_z * bregmanDivergence f z zStar +
+    m.sign * ⟪gradf z - gradf zStar, x - xStar⟫_ℝ
+
+theorem lyapunovPhi_def (m : APGVariant) (f : H₁ → ℝ) (gradf : H₁ → H₁)
+    (η_x η_z : ℝ) (xStar zStar x z : H₁) :
+    lyapunovPhi m f gradf η_x η_z xStar zStar x z =
+      1 / (2 * η_x) * ‖x - xStar‖ ^ 2 + 1 / η_z * bregmanDivergence f z zStar +
+        m.sign * ⟪gradf z - gradf zStar, x - xStar⟫_ℝ := rfl
+
+theorem abs_real_inner_le_half_sq {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {c : ℝ} (hc : 0 < c) (a b : E) :
+    |⟪a, b⟫_ℝ| ≤ (c / 2) * ‖a‖ ^ 2 + (1 / (2 * c)) * ‖b‖ ^ 2 := by
+  have hp1 : 0 ≤ (1 / (2 * c)) * ‖b - c • a‖ ^ 2 := by positivity
+  have hp2 : 0 ≤ (1 / (2 * c)) * ‖b + c • a‖ ^ 2 := by positivity
+  rw [norm_sub_sq_real, norm_smul, Real.norm_of_nonneg hc.le, mul_pow,
+    real_inner_smul_right, real_inner_comm] at hp1
+  rw [norm_add_sq_real, norm_smul, Real.norm_of_nonneg hc.le, mul_pow,
+    real_inner_smul_right, real_inner_comm] at hp2
+  have he1 : (1 / (2 * c)) * (‖b‖ ^ 2 - 2 * (c * ⟪a, b⟫_ℝ) + c ^ 2 * ‖a‖ ^ 2) =
+      (1 / (2 * c)) * ‖b‖ ^ 2 - ⟪a, b⟫_ℝ + (c / 2) * ‖a‖ ^ 2 := by
+    field_simp [hc.ne']
+  have he2 : (1 / (2 * c)) * (‖b‖ ^ 2 + 2 * (c * ⟪a, b⟫_ℝ) + c ^ 2 * ‖a‖ ^ 2) =
+      (1 / (2 * c)) * ‖b‖ ^ 2 + ⟪a, b⟫_ℝ + (c / 2) * ‖a‖ ^ 2 := by
+    field_simp [hc.ne']
+  rw [he1] at hp1
+  rw [he2] at hp2
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+/-- **Lyapunov bounds for Algorithm 1**:
+whenever `0 < L_f`, `0 < η_x`, `0 < η_z`, and `L_f * η_x * η_z ≤ 1`,
+`0 ≤ Φ_k ≤ (1 / η_x) ‖x - x★‖^2 + (2 / η_z) D_f(z; z★)`. -/
+theorem lyapunovPhi_bounds (m : APGVariant) {L_f : ℝ} {f : H₁ → ℝ} {gradf : H₁ → H₁}
+    (hL : 0 < L_f) (hf_conv : ConvexOn ℝ univ f) (hf_smooth : TauCeti.HasLipschitzGrad L_f f gradf)
+    {η_x η_z : ℝ} (hη_x : 0 < η_x) (hη_z : 0 < η_z) (hstep : L_f * η_x * η_z ≤ 1)
+    (xStar zStar x z : H₁) :
+    0 ≤ lyapunovPhi m f gradf η_x η_z xStar zStar x z ∧
+      lyapunovPhi m f gradf η_x η_z xStar zStar x z ≤
+        1 / η_x * ‖x - xStar‖ ^ 2 + 2 / η_z * bregmanDivergence f z zStar := by
+  have hD_lower := (smoothness_bregman hL hf_conv hf_smooth z zStar).1
+  have hD_nonneg : 0 ≤ bregmanDivergence f z zStar := le_trans (by positivity) hD_lower
+  have hcs := abs_real_inner_le_half_sq hη_x (gradf z - gradf zStar) (x - xStar)
+  have hgrad_le : η_x / 2 * ‖gradf z - gradf zStar‖ ^ 2 ≤
+      L_f * η_x * bregmanDivergence f z zStar := by
+    have hmul := mul_le_mul_of_nonneg_left hD_lower (by positivity : 0 ≤ L_f * η_x)
+    calc
+      η_x / 2 * ‖gradf z - gradf zStar‖ ^ 2
+          = (L_f * η_x) * (1 / (2 * L_f) * ‖gradf z - gradf zStar‖ ^ 2) := by
+            field_simp [hL.ne']
+      _ ≤ L_f * η_x * bregmanDivergence f z zStar := hmul
+  have hLη_le : L_f * η_x * bregmanDivergence f z zStar ≤
+      1 / η_z * bregmanDivergence f z zStar :=
+    mul_le_mul_of_nonneg_right ((le_div_iff₀ hη_z).mpr hstep) hD_nonneg
+  have hinner_abs : |⟪gradf z - gradf zStar, x - xStar⟫_ℝ| ≤
+      1 / η_z * bregmanDivergence f z zStar + 1 / (2 * η_x) * ‖x - xStar‖ ^ 2 := by
+    linarith
+  have hsign_bound : m.sign * ⟪gradf z - gradf zStar, x - xStar⟫_ℝ ≤
+      |⟪gradf z - gradf zStar, x - xStar⟫_ℝ| ∧
+      -|⟪gradf z - gradf zStar, x - xStar⟫_ℝ| ≤
+        m.sign * ⟪gradf z - gradf zStar, x - xStar⟫_ℝ := by
+    cases m <;> simp only [APGVariant.sign_apgd, APGVariant.sign_apge, neg_one_mul, one_mul]
+    · exact ⟨neg_le_abs _, neg_le_neg (le_abs_self _)⟩
+    · exact ⟨le_abs_self _, neg_le.mp (neg_le_abs _)⟩
+  have hx_half : 1 / (2 * η_x) * ‖x - xStar‖ ^ 2 + 1 / (2 * η_x) * ‖x - xStar‖ ^ 2 =
+      1 / η_x * ‖x - xStar‖ ^ 2 := by ring
+  have hz_half : 1 / η_z * bregmanDivergence f z zStar + 1 / η_z * bregmanDivergence f z zStar =
+      2 / η_z * bregmanDivergence f z zStar := by ring
+  rw [lyapunovPhi_def]
+  constructor <;> linarith [hsign_bound.1, hsign_bound.2, hinner_abs, hx_half, hz_half]
+
+end APGDAndAPGEAlgorithms
+
+/-! ### Algorithms 2 & 3: ACV-I, ACV-II, APDTR-I, and APDTR-II -/
+
+section ACVAndAPDTRAlgorithms
+
+/-- Method selector for the four three-operator accelerated methods of Algorithms 2 and 3. -/
+inductive SplittingMethod : Type
+  | acvI
+  | acvII
+  | apdtrI
+  | apdtrII
+  deriving DecidableEq, Repr
+
+/-- Primal-dual `K`-cross-term sign in `Ψ_k` (`-1` for Form I, `+1` for Form II). -/
+@[expose] def SplittingMethod.ySign : SplittingMethod → ℝ
+  | .acvI => -1
+  | .acvII => 1
+  | .apdtrI => -1
+  | .apdtrII => 1
+
+/-- Extrapolated-gradient cross-term sign in `Ψ_k` (`-1` for `ACV`, `+1` for `APDTR`). -/
+@[expose] def SplittingMethod.zSign : SplittingMethod → ℝ
+  | .acvI => -1
+  | .acvII => -1
+  | .apdtrI => 1
+  | .apdtrII => 1
+
+@[simp] theorem SplittingMethod.ySign_acvI : SplittingMethod.acvI.ySign = -1 := rfl
+@[simp] theorem SplittingMethod.ySign_acvII : SplittingMethod.acvII.ySign = 1 := rfl
+@[simp] theorem SplittingMethod.ySign_apdtrI : SplittingMethod.apdtrI.ySign = -1 := rfl
+@[simp] theorem SplittingMethod.ySign_apdtrII : SplittingMethod.apdtrII.ySign = 1 := rfl
+
+@[simp] theorem SplittingMethod.zSign_acvI : SplittingMethod.acvI.zSign = -1 := rfl
+@[simp] theorem SplittingMethod.zSign_acvII : SplittingMethod.acvII.zSign = -1 := rfl
+@[simp] theorem SplittingMethod.zSign_apdtrI : SplittingMethod.apdtrI.zSign = 1 := rfl
+@[simp] theorem SplittingMethod.zSign_apdtrII : SplittingMethod.apdtrII.zSign = 1 := rfl
+
+section SplittingSteps
+
+variable {H₁ H₂ : Type*}
+  [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
+  [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
+
+/-- One step of `ACV-I` (`\label{alg:ACV}`, left). -/
+@[expose] noncomputable def acvIStep (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) : H₁ × H₂ × H₁ :=
+  let x := s.1
+  let y := s.2.1
+  let z := s.2.2
+  let xNext := proxReal g η_x (x - η_x • ContinuousLinearMap.adjoint K y - η_x • gradf z)
+  let yNext := proxReal (TauCeti.fenchelConjugate (innerₗ H₂) h) η_y
+    (y + η_y • K ((2 : ℝ) • xNext - x))
+  let zNext := (1 / (1 + η_z)) • z + (η_z / (1 + η_z)) • ((2 : ℝ) • xNext - x)
+  (xNext, yNext, zNext)
+
+/-- One step of `ACV-II` (`\label{alg:ACV}`, right). -/
+@[expose] noncomputable def acvIIStep (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) : H₁ × H₂ × H₁ :=
+  let x := s.1
+  let y := s.2.1
+  let z := s.2.2
+  let yNext := proxReal (TauCeti.fenchelConjugate (innerₗ H₂) h) η_y (y + η_y • K x)
+  let xNext := proxReal g η_x
+    (x - η_x • ContinuousLinearMap.adjoint K ((2 : ℝ) • yNext - y) - η_x • gradf z)
+  let zNext := (1 / (1 + η_z)) • z + (η_z / (1 + η_z)) • ((2 : ℝ) • xNext - x)
+  (xNext, yNext, zNext)
+
+/-- One step of `APDTR-I` (`\label{alg:APDTR}`, left). -/
+@[expose] noncomputable def apdtrIStep (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) : H₁ × H₂ × H₁ :=
+  let x := s.1
+  let y := s.2.1
+  let z := s.2.2
+  let zNext := (1 / (1 + η_z)) • z + (η_z / (1 + η_z)) • x
+  let xNext := proxReal g η_x
+    (x - η_x • ContinuousLinearMap.adjoint K y - η_x • ((2 : ℝ) • gradf zNext - gradf z))
+  let yNext := proxReal (TauCeti.fenchelConjugate (innerₗ H₂) h) η_y
+    (y + η_y • K ((2 : ℝ) • xNext - x))
+  (xNext, yNext, zNext)
+
+/-- One step of `APDTR-II` (`\label{alg:APDTR}`, right). -/
+@[expose] noncomputable def apdtrIIStep (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) : H₁ × H₂ × H₁ :=
+  let x := s.1
+  let y := s.2.1
+  let z := s.2.2
+  let yNext := proxReal (TauCeti.fenchelConjugate (innerₗ H₂) h) η_y (y + η_y • K x)
+  let zNext := (1 / (1 + η_z)) • z + (η_z / (1 + η_z)) • x
+  let xNext := proxReal g η_x
+    (x - η_x • ContinuousLinearMap.adjoint K ((2 : ℝ) • yNext - y) -
+      η_x • ((2 : ℝ) • gradf zNext - gradf z))
+  (xNext, yNext, zNext)
+
+/-- Unified step operator for `ACV-I`, `ACV-II`, `APDTR-I`, and `APDTR-II`. -/
+@[expose] noncomputable def splittingStep (m : SplittingMethod) (gradf : H₁ → H₁) (g : H₁ → EReal)
+    (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    H₁ × H₂ × H₁ :=
+  match m with
+  | .acvI => acvIStep gradf g h K η_x η_y η_z s
+  | .acvII => acvIIStep gradf g h K η_x η_y η_z s
+  | .apdtrI => apdtrIStep gradf g h K η_x η_y η_z s
+  | .apdtrII => apdtrIIStep gradf g h K η_x η_y η_z s
+
+/-- Iteration sequence `(x^k, y^k, z^k)` generated by Algorithms 2 and 3 from `(x₀, y₀, z₀)`. -/
+@[expose] noncomputable def splittingIter (m : SplittingMethod) (gradf : H₁ → H₁)
+    (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ)
+    (s₀ : H₁ × H₂ × H₁) : ℕ → H₁ × H₂ × H₁
+  | 0 => s₀
+  | k + 1 => splittingStep m gradf g h K η_x η_y η_z
+      (splittingIter m gradf g h K η_x η_y η_z s₀ k)
+
+@[simp]
+theorem splittingIter_zero (m : SplittingMethod) (gradf : H₁ → H₁) (g : H₁ → EReal)
+    (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s₀ : H₁ × H₂ × H₁) :
+    splittingIter m gradf g h K η_x η_y η_z s₀ 0 = s₀ := rfl
+
+@[simp]
+theorem splittingIter_succ (m : SplittingMethod) (gradf : H₁ → H₁) (g : H₁ → EReal)
+    (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s₀ : H₁ × H₂ × H₁) (k : ℕ) :
+    splittingIter m gradf g h K η_x η_y η_z s₀ (k + 1) =
+      splittingStep m gradf g h K η_x η_y η_z
+        (splittingIter m gradf g h K η_x η_y η_z s₀ k) := rfl
+
+@[simp] theorem splittingStep_acvI (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    splittingStep .acvI gradf g h K η_x η_y η_z s = acvIStep gradf g h K η_x η_y η_z s := rfl
+
+@[simp] theorem splittingStep_acvII (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    splittingStep .acvII gradf g h K η_x η_y η_z s = acvIIStep gradf g h K η_x η_y η_z s := rfl
+
+@[simp] theorem splittingStep_apdtrI (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    splittingStep .apdtrI gradf g h K η_x η_y η_z s =
+      apdtrIStep gradf g h K η_x η_y η_z s := rfl
+
+@[simp] theorem splittingStep_apdtrII (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    splittingStep .apdtrII gradf g h K η_x η_y η_z s =
+      apdtrIIStep gradf g h K η_x η_y η_z s := rfl
+
+theorem acvIStep_fst (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (acvIStep gradf g h K η_x η_y η_z s).1 =
+      proxReal g η_x (s.1 - η_x • ContinuousLinearMap.adjoint K s.2.1 - η_x • gradf s.2.2) :=
+  rfl
+
+theorem acvIStep_y (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (acvIStep gradf g h K η_x η_y η_z s).2.1 =
+      proxReal (TauCeti.fenchelConjugate (innerₗ H₂) h) η_y
+        (s.2.1 + η_y • K ((2 : ℝ) • (acvIStep gradf g h K η_x η_y η_z s).1 - s.1)) := rfl
+
+theorem acvIStep_z (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (acvIStep gradf g h K η_x η_y η_z s).2.2 =
+      (1 / (1 + η_z)) • s.2.2 +
+        (η_z / (1 + η_z)) • ((2 : ℝ) • (acvIStep gradf g h K η_x η_y η_z s).1 - s.1) := rfl
+
+theorem acvIStep_z_eq_sub {gradf : H₁ → H₁} {g : H₁ → EReal} {h : H₂ → EReal}
+    {K : H₁ →L[ℝ] H₂} {η_x η_y η_z : ℝ} (hη_z : 0 ≤ η_z) (s : H₁ × H₂ × H₁) :
+    (acvIStep gradf g h K η_x η_y η_z s).2.2 =
+      s.2.2 - η_z • ((acvIStep gradf g h K η_x η_y η_z s).2.2 -
+        ((2 : ℝ) • (acvIStep gradf g h K η_x η_y η_z s).1 - s.1)) :=
+  z_convex_comb_sub hη_z s.2.2 ((2 : ℝ) • (acvIStep gradf g h K η_x η_y η_z s).1 - s.1)
+
+theorem acvIIStep_y (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (acvIIStep gradf g h K η_x η_y η_z s).2.1 =
+      proxReal (TauCeti.fenchelConjugate (innerₗ H₂) h) η_y (s.2.1 + η_y • K s.1) := rfl
+
+theorem acvIIStep_fst (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (acvIIStep gradf g h K η_x η_y η_z s).1 =
+      proxReal g η_x
+        (s.1 - η_x • ContinuousLinearMap.adjoint K
+          ((2 : ℝ) • (acvIIStep gradf g h K η_x η_y η_z s).2.1 - s.2.1) -
+          η_x • gradf s.2.2) := rfl
+
+theorem acvIIStep_z (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (acvIIStep gradf g h K η_x η_y η_z s).2.2 =
+      (1 / (1 + η_z)) • s.2.2 +
+        (η_z / (1 + η_z)) • ((2 : ℝ) • (acvIIStep gradf g h K η_x η_y η_z s).1 - s.1) := rfl
+
+theorem acvIIStep_z_eq_sub {gradf : H₁ → H₁} {g : H₁ → EReal} {h : H₂ → EReal}
+    {K : H₁ →L[ℝ] H₂} {η_x η_y η_z : ℝ} (hη_z : 0 ≤ η_z) (s : H₁ × H₂ × H₁) :
+    (acvIIStep gradf g h K η_x η_y η_z s).2.2 =
+      s.2.2 - η_z • ((acvIIStep gradf g h K η_x η_y η_z s).2.2 -
+        ((2 : ℝ) • (acvIIStep gradf g h K η_x η_y η_z s).1 - s.1)) :=
+  z_convex_comb_sub hη_z s.2.2 ((2 : ℝ) • (acvIIStep gradf g h K η_x η_y η_z s).1 - s.1)
+
+theorem apdtrIStep_z (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (apdtrIStep gradf g h K η_x η_y η_z s).2.2 =
+      (1 / (1 + η_z)) • s.2.2 + (η_z / (1 + η_z)) • s.1 := rfl
+
+theorem apdtrIStep_z_eq_sub {gradf : H₁ → H₁} {g : H₁ → EReal} {h : H₂ → EReal}
+    {K : H₁ →L[ℝ] H₂} {η_x η_y η_z : ℝ} (hη_z : 0 ≤ η_z) (s : H₁ × H₂ × H₁) :
+    (apdtrIStep gradf g h K η_x η_y η_z s).2.2 =
+      s.2.2 - η_z • ((apdtrIStep gradf g h K η_x η_y η_z s).2.2 - s.1) :=
+  z_convex_comb_sub hη_z s.2.2 s.1
+
+theorem apdtrIStep_fst (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (apdtrIStep gradf g h K η_x η_y η_z s).1 =
+      proxReal g η_x
+        (s.1 - η_x • ContinuousLinearMap.adjoint K s.2.1 -
+          η_x • ((2 : ℝ) • gradf (apdtrIStep gradf g h K η_x η_y η_z s).2.2 -
+            gradf s.2.2)) := rfl
+
+theorem apdtrIStep_y (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (apdtrIStep gradf g h K η_x η_y η_z s).2.1 =
+      proxReal (TauCeti.fenchelConjugate (innerₗ H₂) h) η_y
+        (s.2.1 + η_y • K ((2 : ℝ) • (apdtrIStep gradf g h K η_x η_y η_z s).1 - s.1)) := rfl
+
+theorem apdtrIIStep_y (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (apdtrIIStep gradf g h K η_x η_y η_z s).2.1 =
+      proxReal (TauCeti.fenchelConjugate (innerₗ H₂) h) η_y (s.2.1 + η_y • K s.1) := rfl
+
+theorem apdtrIIStep_z (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (apdtrIIStep gradf g h K η_x η_y η_z s).2.2 =
+      (1 / (1 + η_z)) • s.2.2 + (η_z / (1 + η_z)) • s.1 := rfl
+
+theorem apdtrIIStep_z_eq_sub {gradf : H₁ → H₁} {g : H₁ → EReal} {h : H₂ → EReal}
+    {K : H₁ →L[ℝ] H₂} {η_x η_y η_z : ℝ} (hη_z : 0 ≤ η_z) (s : H₁ × H₂ × H₁) :
+    (apdtrIIStep gradf g h K η_x η_y η_z s).2.2 =
+      s.2.2 - η_z • ((apdtrIIStep gradf g h K η_x η_y η_z s).2.2 - s.1) :=
+  z_convex_comb_sub hη_z s.2.2 s.1
+
+theorem apdtrIIStep_fst (gradf : H₁ → H₁) (g : H₁ → EReal) (h : H₂ → EReal) (K : H₁ →L[ℝ] H₂)
+    (η_x η_y η_z : ℝ) (s : H₁ × H₂ × H₁) :
+    (apdtrIIStep gradf g h K η_x η_y η_z s).1 =
+      proxReal g η_x
+        (s.1 - η_x • ContinuousLinearMap.adjoint K
+          ((2 : ℝ) • (apdtrIIStep gradf g h K η_x η_y η_z s).2.1 - s.2.1) -
+          η_x • ((2 : ℝ) • gradf (apdtrIIStep gradf g h K η_x η_y η_z s).2.2 -
+            gradf s.2.2)) := rfl
+
+end SplittingSteps
+
+section LyapunovPsiSection
+
+variable {H₁ H₂ : Type*}
+  [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
+  [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
+
+/-- Lyapunov function `Ψ_k` for Algorithms 2 and 3. -/
+@[expose] noncomputable def lyapunovPsi (m : SplittingMethod) (f : H₁ → ℝ) (gradf : H₁ → H₁)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (xStar : H₁) (yStar : H₂) (zStar x : H₁) (y : H₂)
+    (z : H₁) : ℝ :=
+  1 / (2 * η_x) * ‖x - xStar‖ ^ 2 + 1 / (2 * η_y) * ‖y - yStar‖ ^ 2 +
+    1 / η_z * bregmanDivergence f z zStar +
+    m.ySign * ⟪y - yStar, K (x - xStar)⟫_ℝ +
+    m.zSign * ⟪gradf z - gradf zStar, x - xStar⟫_ℝ
+
+theorem lyapunovPsi_def (m : SplittingMethod) (f : H₁ → ℝ) (gradf : H₁ → H₁)
+    (K : H₁ →L[ℝ] H₂) (η_x η_y η_z : ℝ) (xStar : H₁) (yStar : H₂) (zStar x : H₁) (y : H₂)
+    (z : H₁) :
+    lyapunovPsi m f gradf K η_x η_y η_z xStar yStar zStar x y z =
+      1 / (2 * η_x) * ‖x - xStar‖ ^ 2 + 1 / (2 * η_y) * ‖y - yStar‖ ^ 2 +
+        1 / η_z * bregmanDivergence f z zStar +
+        m.ySign * ⟪y - yStar, K (x - xStar)⟫_ℝ +
+        m.zSign * ⟪gradf z - gradf zStar, x - xStar⟫_ℝ := rfl
+
+/-- **Lyapunov bounds for Algorithms 2 and 3**:
+whenever `0 < L_f`, `0 < η_x`, `0 < η_y`, `0 < η_z`, and
+`‖K‖ ^ 2 * η_x * η_y + L_f * η_x * η_z ≤ 1`,
+`0 ≤ Ψ_k ≤ (1 / η_x) ‖x - x★‖^2 + (1 / η_y) ‖y - y★‖^2 + (2 / η_z) D_f(z; z★)`. -/
+theorem lyapunovPsi_bounds (m : SplittingMethod) {L_f : ℝ} {f : H₁ → ℝ} {gradf : H₁ → H₁}
+    (hL : 0 < L_f) (hf_conv : ConvexOn ℝ univ f) (hf_smooth : TauCeti.HasLipschitzGrad L_f f gradf)
+    (K : H₁ →L[ℝ] H₂) {η_x η_y η_z : ℝ} (hη_x : 0 < η_x) (hη_y : 0 < η_y) (hη_z : 0 < η_z)
+    (hstep : ‖K‖ ^ 2 * η_x * η_y + L_f * η_x * η_z ≤ 1)
+    (xStar : H₁) (yStar : H₂) (zStar x : H₁) (y : H₂) (z : H₁) :
+    0 ≤ lyapunovPsi m f gradf K η_x η_y η_z xStar yStar zStar x y z ∧
+      lyapunovPsi m f gradf K η_x η_y η_z xStar yStar zStar x y z ≤
+        1 / η_x * ‖x - xStar‖ ^ 2 + 1 / η_y * ‖y - yStar‖ ^ 2 +
+          2 / η_z * bregmanDivergence f z zStar := by
+  have hD_lower := (smoothness_bregman hL hf_conv hf_smooth z zStar).1
+  have hcs_y := abs_real_inner_le_half_sq hη_y (K (x - xStar)) (y - yStar)
+  rw [real_inner_comm] at hcs_y
+  have hK_norm : ‖K (x - xStar)‖ ^ 2 ≤ ‖K‖ ^ 2 * ‖x - xStar‖ ^ 2 := by
+    have hle := K.le_opNorm (x - xStar)
+    have hsq := pow_le_pow_left₀ (norm_nonneg _) hle 2
+    rwa [mul_pow] at hsq
+  have hKy_le : η_y / 2 * ‖K (x - xStar)‖ ^ 2 ≤
+      (‖K‖ ^ 2 * η_x * η_y) * (1 / (2 * η_x) * ‖x - xStar‖ ^ 2) := by
+    have hmul := mul_le_mul_of_nonneg_left hK_norm (by positivity : 0 ≤ η_y / 2)
+    calc
+      η_y / 2 * ‖K (x - xStar)‖ ^ 2 ≤ η_y / 2 * (‖K‖ ^ 2 * ‖x - xStar‖ ^ 2) := hmul
+      _ = (‖K‖ ^ 2 * η_x * η_y) * (1 / (2 * η_x) * ‖x - xStar‖ ^ 2) := by
+          field_simp [hη_x.ne']
+  have hcy : 0 < 1 / (L_f * η_z) := by positivity
+  have hcs_z := abs_real_inner_le_half_sq hcy (gradf z - gradf zStar) (x - xStar)
+  have hgrad_le : (1 / (L_f * η_z)) / 2 * ‖gradf z - gradf zStar‖ ^ 2 ≤
+      1 / η_z * bregmanDivergence f z zStar := by
+    have hmul := mul_le_mul_of_nonneg_left hD_lower (by positivity : 0 ≤ 1 / η_z)
+    calc
+      (1 / (L_f * η_z)) / 2 * ‖gradf z - gradf zStar‖ ^ 2
+          = (1 / η_z) * (1 / (2 * L_f) * ‖gradf z - gradf zStar‖ ^ 2) := by
+            field_simp [hL.ne', hη_z.ne']
+      _ ≤ 1 / η_z * bregmanDivergence f z zStar := hmul
+  have hz_x_le : 1 / (2 * (1 / (L_f * η_z))) * ‖x - xStar‖ ^ 2 =
+      (L_f * η_x * η_z) * (1 / (2 * η_x) * ‖x - xStar‖ ^ 2) := by
+    field_simp [hL.ne', hη_x.ne', hη_z.ne']
+  have hstep_mul : (‖K‖ ^ 2 * η_x * η_y + L_f * η_x * η_z) *
+      (1 / (2 * η_x) * ‖x - xStar‖ ^ 2) ≤ 1 / (2 * η_x) * ‖x - xStar‖ ^ 2 := by
+    simpa [one_mul] using mul_le_mul_of_nonneg_right hstep (by positivity)
+  have hsum_abs : |⟪y - yStar, K (x - xStar)⟫_ℝ| + |⟪gradf z - gradf zStar, x - xStar⟫_ℝ| ≤
+      1 / (2 * η_x) * ‖x - xStar‖ ^ 2 + 1 / (2 * η_y) * ‖y - yStar‖ ^ 2 +
+        1 / η_z * bregmanDivergence f z zStar := by
+    linarith [hcs_y, hKy_le, hcs_z, hgrad_le, hz_x_le, hstep_mul]
+  have hy_sgn : m.ySign * ⟪y - yStar, K (x - xStar)⟫_ℝ ≤ |⟪y - yStar, K (x - xStar)⟫_ℝ| ∧
+      -|⟪y - yStar, K (x - xStar)⟫_ℝ| ≤ m.ySign * ⟪y - yStar, K (x - xStar)⟫_ℝ := by
+    cases m <;> simp only [SplittingMethod.ySign_acvI, SplittingMethod.ySign_acvII,
+      SplittingMethod.ySign_apdtrI, SplittingMethod.ySign_apdtrII, neg_one_mul, one_mul]
+    · exact ⟨neg_le_abs _, neg_le_neg (le_abs_self _)⟩
+    · exact ⟨le_abs_self _, neg_le.mp (neg_le_abs _)⟩
+    · exact ⟨neg_le_abs _, neg_le_neg (le_abs_self _)⟩
+    · exact ⟨le_abs_self _, neg_le.mp (neg_le_abs _)⟩
+  have hz_sgn : m.zSign * ⟪gradf z - gradf zStar, x - xStar⟫_ℝ ≤
+      |⟪gradf z - gradf zStar, x - xStar⟫_ℝ| ∧
+      -|⟪gradf z - gradf zStar, x - xStar⟫_ℝ| ≤
+        m.zSign * ⟪gradf z - gradf zStar, x - xStar⟫_ℝ := by
+    cases m <;> simp only [SplittingMethod.zSign_acvI, SplittingMethod.zSign_acvII,
+      SplittingMethod.zSign_apdtrI, SplittingMethod.zSign_apdtrII, neg_one_mul, one_mul]
+    · exact ⟨neg_le_abs _, neg_le_neg (le_abs_self _)⟩
+    · exact ⟨neg_le_abs _, neg_le_neg (le_abs_self _)⟩
+    · exact ⟨le_abs_self _, neg_le.mp (neg_le_abs _)⟩
+    · exact ⟨le_abs_self _, neg_le.mp (neg_le_abs _)⟩
+  have hx_half : 1 / (2 * η_x) * ‖x - xStar‖ ^ 2 + 1 / (2 * η_x) * ‖x - xStar‖ ^ 2 =
+      1 / η_x * ‖x - xStar‖ ^ 2 := by ring
+  have hy_half : 1 / (2 * η_y) * ‖y - yStar‖ ^ 2 + 1 / (2 * η_y) * ‖y - yStar‖ ^ 2 =
+      1 / η_y * ‖y - yStar‖ ^ 2 := by ring
+  have hz_half : 1 / η_z * bregmanDivergence f z zStar + 1 / η_z * bregmanDivergence f z zStar =
+      2 / η_z * bregmanDivergence f z zStar := by ring
+  rw [lyapunovPsi_def]
+  constructor <;>
+    linarith [hy_sgn.1, hy_sgn.2, hz_sgn.1, hz_sgn.2, hsum_abs, hx_half, hy_half, hz_half]
+
+end LyapunovPsiSection
+
+end ACVAndAPDTRAlgorithms
+
+end Papers.arxiv_2605_26985

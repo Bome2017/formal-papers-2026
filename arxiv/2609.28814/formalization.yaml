@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.28814"
+  description: "Lean 4 formalization of \"Wiman-Valiron inequalities in the unit disk outside sets of finite logarithmic measure\" (arXiv:2609.28814)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Wiman-Valiron inequalities in the unit disk outside sets of finite logarithmic measure"
+    authors:
+      - "Víctor J. Maciá"
+    id: "https://arxiv.org/abs/2609.28814"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.28814"
+    source_category: "arxiv"
+    arxiv: "2609.28814"
+    arxiv_version: "v3"
+    updated_date: "2026-10-07"
+    venue: "arXiv math.CV (2026)"
+    note: "source_tarball_sha256=3a2e9941970d04850f753ddb95806e667cccb4529ed83ad697fd8806bd513d2c"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

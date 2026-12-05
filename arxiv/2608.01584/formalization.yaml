@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.01584"
+  description: "Lean 4 formalization of \"Convergence and Stability Analysis of a Generalized Proximal Point Algorithm and Its Inexact Version\" (arXiv:2608.01584)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Convergence and Stability Analysis of a Generalized Proximal Point Algorithm and Its Inexact Version"
+    authors:
+      - "Ba Khiet Le"
+      - "Boris S. Mordukhovich"
+      - "Michel A. Thera"
+    id: "https://arxiv.org/abs/2608.01584"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.01584"
+    source_category: "arxiv"
+    arxiv: "2608.01584"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-12"
+    updated_date: "2026-11-13"
+    note: "source_tarball_sha256=b45b9c8f489c5db943bfa418f90c984e584761698466bea51183a6d4e9629719"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

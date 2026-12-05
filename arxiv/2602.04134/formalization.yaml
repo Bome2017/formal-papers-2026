@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.04134"
+  description: "Lean 4 formalization of \"Refined upper bounds for the numerical radius via weighted operator means\" (arXiv:2602.04134)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Refined upper bounds for the numerical radius via weighted operator means"
+    authors:
+      - "Shankhadeep Mondal"
+      - "Ram Narayan Mohapatra"
+      - "Kasun Tharuka Dewage"
+    id: "https://arxiv.org/abs/2602.04134"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.04134"
+    source_category: "arxiv"
+    arxiv: "2602.04134"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-04"
+    updated_date: "2026-09-07"
+    note: "source_tarball_sha256=2ad04bb1d78ff2f7e7f87c4be003f9b788a7ab39952a34daadf8bc633f06b487"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

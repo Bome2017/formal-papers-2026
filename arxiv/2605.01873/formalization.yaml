@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.01873"
+  description: "Lean 4 formalization of \"Threshold Decomposition of Vorticity Stretching and Palinstrophy\" (arXiv:2605.01873)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Threshold Decomposition of Vorticity Stretching and Palinstrophy"
+    authors:
+      - "Rishad Shahmurov"
+    id: "https://arxiv.org/abs/2605.01873"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.01873"
+    source_category: "arxiv"
+    arxiv: "2605.01873"
+    arxiv_version: "v3"
+    submitted_date: "2026-09-10"
+    updated_date: "2026-09-11"
+    note: "source_tarball_sha256=13d3dd943559e8e8f731e732f2c5cf813ad440fe5ca8c17160cd39bd1f9974ae"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

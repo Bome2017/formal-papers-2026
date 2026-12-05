@@ -1,0 +1,110 @@
+# A third-order multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver (`arXiv:2605.04660v1`)
+
+## Formalization Notes
+
+The notes below record mathematical statement discrepancies, missing regularity or positivity hypotheses, and typographical index/sign issues identified while formalizing Zhang, Wang, Shen, and Yang, *"A third-order multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver"* (`main.tex`, `arXiv:2605.04660v1`, `2026-05-06`). Each discrepancy below has been verified against the compiled LaTeX before `\end{document}` (line 3144).
+
+### 1. Discrepancies Verified with Compiling Counterexamples
+
+#### 1.1 Smooth homeomorphism without invertible differential in Lemma 1 (Appendix A) and Appendix B (Lemma 2 and Theorem 2)
+- **Source location**: `main.tex` lines 2443, 2529–2536 (Appendix A, Lemma 1), and lines 2588, 2593–2601 (Appendix B, Lemma 2).
+- **Source statement**: Assumes that the grid map $\boldsymbol{\phi} : \mathbb{R}^2 \to \mathbb{R}^2$ defining $\mathbf{x}_{k,l} = \boldsymbol{\phi}(kh, lh)$ is a "smooth homeomorphism", without requiring an invertible Jacobian $D\boldsymbol{\phi}(p)$ (and without stating positive acoustic impedance $\alpha(\boldsymbol{\phi}(p)) > 0$ in Appendix B).
+- **Note**: A $C^\infty$ homeomorphism $\mathbb{R}^2 \simeq_t \mathbb{R}^2$ can have a singular differential at $p$, causing edge lengths to vanish at higher order than $\mathcal{O}(h)$ and normal vectors along opposite edges to remain at constant non-zero angle as $h \to 0^+$, violating Lemma 1(3) ($\lvert \mathbf{n}_{k+1/2,l+1} - \mathbf{n}_{k+1/2,l}\rvert = \mathcal{O}(h)$).
+- **Lean counterexample**: `Papers.arxiv_2605_04660.LagrangianMCV.not_isBigO_meshEdgeNormalX_diff_cuspHomeo` (via `cuspHomeo` and `cuspHomeoEquiv` in [MeshAsymptotics.lean](Papers/arxiv_2605_04660/MeshAsymptotics.lean)) proves that $\varphi(x, y) = (x^3, y(1 + x^2))$ is a $C^\infty$ homeomorphism $\mathbb{R}^2 \simeq_t \mathbb{R}^2$ satisfying $\lVert \mathbf{n}_{1/2,1}(h) - \mathbf{n}_{1/2,0}(h)\rVert = \sqrt{2 - \sqrt{2}} > 0$ for every $h > 0$.
+- **Formalization repair**: `mesh_edgeNormalX_diff_isBigO`, `mesh_edgeNormalY_diff_isBigO`, `specificVolume_rate_error_isBigO`, `lem_deltaV_properties`, and `theorem_flux_accuracy_meshCell` explicitly require $\det D\varphi(p) \neq 0$ (and $0 < \alpha(\varphi(p))$ where the nodal matrix is inverted).
+
+#### 1.2 Multiplicative `(1 + O(h^2))` factors around `w` and `P` in Appendix B (Lemmas 2 and 3)
+- **Source location**: `main.tex` lines 2683, 2687, 2691 (proof of Lemma 2), and lines 2762–2763, 2797 (proof of Lemma 3).
+- **Source statement**: Writes $\mathbf{n}_{k+1/2,l} \cdot (\delta\tilde{\mathbf{v}}^\star_{k,l} + \delta\tilde{\mathbf{v}}^\star_{k+1,l}) = 2 w_{k+1/2,l}(1 + \mathcal{O}(h^2))$, and analogously factors $(1 + \mathcal{O}(h^2))$ outside $w^i_{r+1/2}$ and $P^i_{r+1/2}$ in Lemma 3.
+- **Note**: Any multiplicative factor $2 w_{k+1/2,l}(1 + \mathcal{O}(h^2))$ collapses to $0$ wherever $w_{k+1/2,l} = 0$, whereas neighboring curvature terms $w_{k-1/2,l}, w_{k+3/2,l}$ and the $\mathcal{O}(h^4)$ difference need not vanish when $w_{k+1/2,l} = 0$ (and likewise when $P^i_{r+1/2} = 0$).
+- **Lean counterexample**: `Papers.arxiv_2605_04660.LagrangianMCV.multiplicative_w_erratum_counterexample` ([DeltaVelocityAsymptotics.lean](Papers/arxiv_2605_04660/DeltaVelocityAsymptotics.lean)) takes smooth diffeomorphism $\varphi(x, y) = (x + y^2, y)$, smooth velocity $\mathbf{v}(x, y) = (0, y^2)$, and $P \equiv \alpha \equiv 1$, proving $w_{1/2,0}(h) = 0$ identically while $\langle \mathbf{n}_{1/2,0}, \delta\tilde{\mathbf{v}}_{0,0} + \delta\tilde{\mathbf{v}}_{1,0}\rangle = h^4 / (3(\sqrt{1 + h^2} + h^2)) > 0$ for all $h > 0$, disproving any multiplicative $(1 + \mathcal{O}(h^2))$ representation.
+- **Formalization repair**: Both `lem_deltaV_properties` and `flux_accuracy_from_deltaV` ([FourthOrderFluxAccuracy.lean](Papers/arxiv_2605_04660/FourthOrderFluxAccuracy.lean)) use additive midpoint-remainder identities that hold without requiring $w \neq 0$ or $P \neq 0$.
+
+#### 1.3 Local Lax–Friedrichs PV evolution dissipation factor (Eq. 19)
+- **Source location**: `main.tex` lines 625–632 (Section 3.4, Eq. (19)).
+- **Source statement**: Prints $(\mathbf{U}^i_r)_t + \frac{1}{2}[\mathbb{A}\hat{\mathbf{U}}_x - S_{\mathbb{A}}(\hat{\mathbf{U}}_{x,R} - \hat{\mathbf{U}}_{x,L})] + \frac{1}{2}[\mathbb{B}\hat{\mathbf{U}}_y - S_{\mathbb{B}}(\hat{\mathbf{U}}_{y,R} - \hat{\mathbf{U}}_{y,L})] = \mathbf{0}$.
+- **Note**: Placing $\frac{1}{2}$ outside the entire bracket multiplies the physical advection-flux term $\mathbb{A}\hat{\mathbf{U}}_x + \mathbb{B}\hat{\mathbf{U}}_y$ by $\frac{1}{2}$, so on smooth fields ($\hat{\mathbf{U}}_{x,R} = \hat{\mathbf{U}}_{x,L}$) the formula yields half of the PDE right-hand side of Eqs. (17)–(18).
+- **Lean counterexample**: `Papers.arxiv_2605_04660.LagrangianMCV.pvNumericalRHS_line625_erratum_counterexample` ([CellEvolutionAndHLLC.lean](Papers/arxiv_2605_04660/CellEvolutionAndHLLC.lean)) exhibits an explicit non-degenerate state and smooth gradient where the literal Eq. (19) expression equals $\frac{1}{2}\text{pvLinearRHS} \neq \text{pvLinearRHS}$.
+- **Formalization repair**: `pvNumericalRHS` applies $\frac{1}{2}$ solely to the Lax–Friedrichs jump dissipation $S_{\mathbb{A}}(\hat{\mathbf{U}}_{x,R} - \hat{\mathbf{U}}_{x,L})$ and $S_{\mathbb{B}}(\hat{\mathbf{U}}_{y,R} - \hat{\mathbf{U}}_{y,L})$, matching `pvLinearRHS` smoothly (`pvNumericalRHS_smooth`).
+
+#### 1.4 Nodal pressure endpoint velocity index in Eq. (32)
+- **Source location**: `main.tex` line 1003 (Section 4.4, Eq. (32)).
+- **Source statement**: Writes $\tilde{P}^i_{r+1} = P^i_{r+1} - \alpha^i_{r+1}(\tilde{\mathbf{v}}^i_r - \mathbf{v}^i_{r+1})\cdot \mathbf{n}^i_{r,r+1}$.
+- **Note**: Uses the left-endpoint nodal velocity $\tilde{\mathbf{v}}^i_r$ instead of the right-endpoint nodal velocity $\tilde{\mathbf{v}}^i_{r+1}$, contradicting Simpson pressure assignment Eq. (33) and the symmetric right half-edge pressure Eq. (37).
+- **Lean counterexample**: `Papers.arxiv_2605_04660.LagrangianMCV.ans_line1003_erratum_counterexample` ([NodalSolver.lean](Papers/arxiv_2605_04660/NodalSolver.lean)) shows that when $\tilde{\mathbf{v}}^i_{r+1} \neq \tilde{\mathbf{v}}^i_r$, the literal Eq. (32) expression violates Eq. (33).
+- **Formalization repair**: `ansPointPressureRight` uses $\tilde{\mathbf{v}}^i_{r+1}$, under which `ans_simpson_pressure_identity` holds identically.
+
+#### 1.5 Midpoint pressure-splitting signs in Eqs. (35)–(36)
+- **Source location**: `main.tex` lines 1215, 1217, 1224, and 1226 (Section 4.4, Eq. (35), Eq. (36), and the inline formula immediately following Eq. (36)).
+- **Source statement**: Eq. (35) subtracts $\frac{2}{3}[\alpha^i_{r+1/2}(\mathbf{v}^i_{r+1/2}-\mathbf{v}^i_r)\cdot\mathbf{n}^i_{r,r+1} + \delta\tilde{P}^i_{r+1/2}]$ (and the corresponding right bracket), while the inline formula immediately following Eq. (36) sets $\delta\tilde{P}^i_{r+1/2} = \frac{1}{2}\alpha^i_{r+1/2}(\mathbf{v}^i_r - \mathbf{v}^i_{r+1})\cdot \mathbf{n}^i_{r,r+1}$.
+- **Note**: Substituting that expression literally into Eq. (35) yields $-\alpha^i_{r+1/2} w^i_{r+1/2}$ rather than $+\alpha^i_{r+1/2} w^i_{r+1/2}$ as stated in Eq. (37).
+- **Lean counterexample**: `Papers.arxiv_2605_04660.LagrangianMCV.ans_line1215_line1226_erratum_counterexample` ([NodalSolver.lean](Papers/arxiv_2605_04660/NodalSolver.lean)) checks this exact sign reversal against Eq. (37).
+- **Formalization repair**: `ansDeltaP` and `ansHalfPressure_eq_raw_of_deltaP` reverse the outer splitting sign and $\delta\tilde{P}$ sign consistently with Eqs. (34) and (37).
+
+#### 1.6 Right-cell piecewise Riemann pressure signs and velocity index in Section 5.1
+- **Source location**: `main.tex` lines 1598 and 1600 (Section 5.1).
+- **Source statement**: On $I_1 = [0, 1/6]$, line 1598 prints $\tilde{P}^j_R(\zeta) = P^j_k + \alpha^j_k(\tilde{u}^j_k - u^j_k)$; on $I_3 = (1/2, 5/6]$, line 1600 prints $P^j_{k-1/2} - \alpha^j_{k-1/2}(\tilde{u}^j_k - u^j_{k-1/2}) - \delta\tilde{P}^j_{k-1/2}$.
+- **Note**: Using $-\mathbf{n}_e$ as the outward normal of $\omega^j$ (consistent with lines 1599 and 1601), the plus sign in line 1598 is opposite to both the Rankine–Hugoniot right-wave jump relation in Section 5.1 (`main.tex` line 1492) and Eq. (37); likewise, line 1600 repeats $\tilde{u}^j_k$ instead of $\tilde{u}^j_{k-1}$ on $I_3$.
+- **Lean counterexamples**: `Papers.arxiv_2605_04660.LagrangianMCV.riemannStarPressureRight_line1598_erratum_counterexample` and `riemannStarPressureRight_line1600_erratum_counterexample` ([RiemannWaveStructure.lean](Papers/arxiv_2605_04660/RiemannWaveStructure.lean)) prove that both literal expressions violate both the half-edge pressure integral equivalence to Eq. (37) and the right Rankine–Hugoniot relation in Section 5.1 (`main.tex` line 1492).
+- **Formalization repair**: `riemannStarPressureRight` uses $-\alpha^j_k(\tilde{u}^j_k - u^j_k)$ on $I_1$ and $\tilde{u}^j_{k-1}$ on $I_3$.
+
+### 2. Typographical and Hypothesis-Explicitness Notes
+
+- **Pullback VIA normalization (`main.tex` line 440)**: Prints $\frac{1}{|\Omega|}\int_\Omega \mathbf{U}^i(\boldsymbol{\xi}) J\,\mathrm{d}\Omega$ instead of dividing by $|\omega^i| = \int_\Omega J\,\mathrm{d}\Omega = 4 J^i_c$; Eq. (10) (`main.tex` line 477) and `mcvCenterFromVIA_integral_recovery` ([IsoparametricReconstruction.lean](Papers/arxiv_2605_04660/IsoparametricReconstruction.lean)) use the exact $1/(4 J^i_c)$ normalization.
+- **Section 5.1 edge parameterization and $\delta\mathbf{F}^j_{k-1/2}$ superscripts (`main.tex` lines 1475–1476, 1573–1574, 1579)**: Lines 1475–1476 write $\zeta\mathbf{x}^i_r + (1-\zeta)\mathbf{x}^i_{r+1}$ (which maps $\zeta=0$ to $\mathbf{x}^i_{r+1}$), opposite to the interval assignment $I_1 \leftrightarrow \mathbf{x}^i_r$, $I_4 \leftrightarrow \mathbf{x}^i_{r+1}$ in lines 1509–1604 (matching $(1-\zeta)\mathbf{x}^i_r + \zeta\mathbf{x}^i_{r+1}$); lines 1573–1574 and 1579 print $\delta\mathbf{F}^i_{k-1/2}$ instead of $\delta\mathbf{F}^j_{k-1/2}$ in $\mathbf{F}^j_R(\zeta)$ (cf. `main.tex` line 1581).
+- **Section 7.1 reference average normalization (`main.tex` line 1919)**: Writes $\varphi^i_{\mathrm{ref}} = \int_{\omega^i} \varphi_{\mathrm{ref}}\,\mathrm{d}\mathbf{x}$ omitting division by $|\omega^i|$ matching $\varphi^i_{\mathrm{avg}}$; [BenchmarkInitializations.lean](Papers/arxiv_2605_04660/BenchmarkInitializations.lean) also states Shu (1997)'s explicit temperature profile $T(x)$ (`isentropicVortexTemp`) left implicit in lines 1922–1925.
+- **Section 7.3 Gresho symbol overloading (`main.tex` lines 2059–2062)**: Overloads $P_0$ for both the initial pressure field and background constant $P_0 = 5$ (separated as `p₀` and `greshoPressure` in [AnalyticalBenchmarks.lean](Papers/arxiv_2605_04660/AnalyticalBenchmarks.lean)).
+- **Appendix A cell-mass lower bound (`main.tex` line 2558)**: Writes $m_i = \int_{\omega^i} \rho\,\mathrm{d}\omega = \mathcal{O}(h^2)$ when dividing an $\mathcal{O}(h^4)$ flux error by $m_i$ to conclude $\mathcal{O}(h^2)$; bounding the quotient requires a lower bound $c h^2 \le \lvert m_i(h)\rvert$ (`c > 0`), taken explicitly in `specificVolume_rate_error_isBigO` and proved for every constant positive density $\rho_0 > 0$ via `eventually_mul_sq_le_abs_signedArea_meshCell` in `specificVolume_rate_error_isBigO_constDensity` ([SpecificVolumeAccuracy.lean](Papers/arxiv_2605_04660/SpecificVolumeAccuracy.lean)).
+- **Appendix B energy proof indices (`main.tex` lines 2783–2786)**: Repeats $\delta\tilde{\mathbf{v}}^i_r$ twice instead of $\delta\tilde{\mathbf{v}}^i_r + \delta\tilde{\mathbf{v}}^i_{r+1}$ and $\tilde{\mathbf{v}}^i_r$ twice instead of $\tilde{\mathbf{v}}^i_r + \tilde{\mathbf{v}}^i_{r+1}$; `flux_accuracy_from_deltaV` ([FourthOrderFluxAccuracy.lean](Papers/arxiv_2605_04660/FourthOrderFluxAccuracy.lean)) formally tracks the full symmetric/antisymmetric algebraic splitting including the antisymmetric energy cross-term $(A_r a - A_{r+1} b)(\tilde{\mathbf{v}}_r - \tilde{\mathbf{v}}_{r+1}) = \mathcal{O}(h^3)\cdot \mathcal{O}(h) = \mathcal{O}(h^4)$.
+
+## Source & Attribution
+
+- **Title**: *A third-order multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver*
+- **Author(s)**: Xiaoteng Zhang, Xun Wang, Zhijun Shen, Chao Yang
+- **Copyright**: Copyright © 2026 Xiaoteng Zhang, Xun Wang, Zhijun Shen, Chao Yang (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2605.04660 (`arXiv:2605.04660v1`, `2026-05-06`); arXiv math.NA (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Formalization Code License**: Apache License 2.0 (`Apache-2.0`; see `formalization.yaml`).
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Source checked**: `main.tex` (`arXiv:2605.04660v1`, `2026-05-06`, 3,144 compiled lines terminating at `\end{document}` on line 3144).
+- **Formalized mathematical scope**:
+  - **2D compressible Euler equations & Lagrangian moving flux (Sec. 2, 3.4, 4.3)**: ideal-gas state, equation of state, flux vectors, Jacobians, eigenstructure and linear independence of right eigenvectors, spectral radii, and moving-frame flux compatibility.
+  - **Quadrilateral geometry, $Q_1$ map, 9-DOF MCV reconstruction & discrete GCL (Sec. 3.1–3.4, App. C)**: modeled on canonical `PaperLib.Geometry.Polygon.Quadrilateral.QuadCell`, $Q_2$ reproduction, 5-point reference quadrature and VIA-to-center recovery, least-squares linear/quadratic Taylor fits, pullback edge/center derivatives, and Appendix C one-sided derivatives.
+  - **VIA/PV evolution, 1D HLLC, 2D nodal solvers & conservation (Sec. 3.3–3.4, 4.1–4.4)**: semi-discrete VIA/PV right-hand sides, 1D HLLC solver with Rankine–Hugoniot uniqueness and bridge to `PaperLib.NumericalAnalysis.FiniteVolume.RiemannSolver`, Maire and augmented 2D nodal solvers (`ansVel`, least-squares optimality, smooth non-equality witness), and Theorem 1 global momentum and energy conservation on closed quadrilateral meshes (`ClosedQuadMesh` + $2 \times 2$ periodic witness).
+  - **Riemann wave structure & variational characterization (Sec. 5.1–5.2)**: 4-interval piecewise 1D Riemann fan, Rankine–Hugoniot jump relations, Simpson integral equivalence to VIA RHS, algebraic splitting, and unique variational minimization characterization of `ansVel`.
+  - **Limiters, SSP-RK3 & CFL (Sec. 6.1–6.2)**: TBV smoothness indicator, Michalak–Gooch limiter regularity/monotonicity, MLP discrete maximum principle, conservative linear reconstruction, 3-stage SSP-RK3 bridged to `PaperLib.NumericalAnalysis.TimeIntegration.RungeKutta`, and Simpson-impedance CFL bound.
+  - **Specific volume accuracy (App. A)**: Lemma 1 (mesh geometric asymptotics), edge trapezoidal expansion, $O(h^4)$ cell-flux cancellation, and $O(h^2)$ specific volume rate accuracy with exact $O(h^2)$ sharpness.
+  - **Fourth-order flux accuracy (Sec. 4.4, App. B)**: Lemma 2 ($\delta\tilde{\mathbf{v}}^\star$ asymptotics), Lemma 3 (flux accuracy from $\delta\tilde{\mathbf{v}}$), and Theorem 2 on curved `warpDiffeo` meshes.
+  - **Analytical benchmark properties (Sec. 7)**: Shu isentropic vortex exact steady verification, Taylor–Green steady vortex, Gresho radial pressure-gradient equilibrium, Noh and Saltzman primary/reflected Rankine–Hugoniot relations, Saltzman initial mesh Jacobian positivity, Sod/Sedov/triple-point initializations, Dukowicz impedance positivity, flow-aligned orthonormal basis, and discrete weighted $L_2$ error functional.
+- **Outside mathematical formalization scope**: Numerical simulation plots and empirical convergence tables reported from solver code runs in Section 7 (`Fig. 6`–`Fig. 15`, `Table 1`–`Table 4`) are empirical computational experiments rather than mathematical theorems; the analytical PDE identities, initial conditions, and error functionals are formalized, while runtime solver trajectories are not simulated.
+- **Hypothesis & formula adjustments**: Several printed formulas and hypotheses in `main.tex` require strengthened hypotheses (such as invertible differential $\det D\varphi(p) \neq 0$, positive acoustic impedance $\alpha(\varphi(p)) > 0$, positive cell-mass lower bound $c h^2 \le \lvert m_i(h)\rvert$, and nonzero-$h$ filter $\mathcal{N}_{\neq}(0)$) or sign/index corrections; see `## Formalization Notes` for exact citations and compiling Lean counterexamples.
+
+## Modules
+
+All declarations are isolated inside `namespace Papers.arxiv_2605_04660` and exported via [Papers/arxiv_2605_04660.lean](Papers/arxiv_2605_04660/):
+
+| Module | Sections / Topics | Key Formalized Results |
+|:--- |:--- |:--- |
+| [EulerGoverning.lean](Papers/arxiv_2605_04660/EulerGoverning.lean) | Sec. 2, 3.4, 4.3 | Ideal-gas Euler state/fluxes, Jacobians, `linearIndependent_eulerRightEigenvectors`, `eulerFluxNormal_sub_smul_eulerConservative` |
+| [AnalyticalBenchmarks.lean](Papers/arxiv_2605_04660/AnalyticalBenchmarks.lean) | Sec. 7.2, 7.3, 7.5, 7.6 | `taylorGreen_steady_deriv`, `gradient_greshoPressure`, `noh_rankine_hugoniot`, `saltzman_primary_rankine_hugoniot`, `saltzman_reflected_rankine_hugoniot` |
+| [BenchmarkInitializations.lean](Papers/arxiv_2605_04660/BenchmarkInitializations.lean) | Sec. 7.1, 7.4–7.7 | `isentropicVortex_steady_benchmark`, `saltzmanJacobian_det_pos`, `dukowiczImpedance_pos_iff`, Sod/Sedov/triple-point states |
+| [IsoparametricCell.lean](Papers/arxiv_2605_04660/IsoparametricCell.lean) | Sec. 3.1, 3.3 | `QuadCell`, $Q_1$ `isoMap`, `integral_isoJacobianDet_eq_signedArea`, `hasDerivAt_signedArea` (discrete GCL) |
+| [IsoparametricReconstruction.lean](Papers/arxiv_2605_04660/IsoparametricReconstruction.lean) | Sec. 3.2, 6.1, App. C | `mcvReconstruct_q2Eval`, `mcvCenterFromVIA_integral_recovery`, `linearLSQObj_affine_min`, `quadTaylorLSQObj_quadratic_min`, one-sided derivatives |
+| [PullbackAndSpectral.lean](Papers/arxiv_2605_04660/PullbackAndSpectral.lean) | Sec. 3.2, 3.4 | `fivePointVIA_eq_fivePointRefAvg`, `mcvReconstruct_centerDeriv_p2`, `abs_eigenvalue_le_eulerMovingSpectralRadius` |
+| [LimitersAndTimeStepping.lean](Papers/arxiv_2605_04660/LimitersAndTimeStepping.lean) | Sec. 6.1, 6.2 | `tbvSmoothnessIndicator_smooth_bound`, `contDiff_michalakGoochLimiter`, `mlp_discrete_maximum_principle`, `lmcvSSPRK3_strong_stability`, `lmcvCFLBound_pos` |
+| [TBVBasisAndL2Error.lean](Papers/arxiv_2605_04660/TBVBasisAndL2Error.lean) | Sec. 6.1, 7 | `edgeJumpAvg_eq_div_length`, `orthonormal_flowAlignedBasis`, `discreteWeightedL2Error_eq_zero_iff` |
+| [CellEvolutionAndHLLC.lean](Papers/arxiv_2605_04660/CellEvolutionAndHLLC.lean) | Sec. 3.3, 3.4, 4.1 | `viaVolRHS_specificVolume_hasDerivAt`, `pvLinearRHS_eq_neg_fderiv`, `eq_hllc1D_of_rankineHugoniot`, `hllc1DStarFlux_eq_paperLib` |
+| [NodalSolver.lean](Papers/arxiv_2605_04660/NodalSolver.lean) | Sec. 4.2, 4.4 | `nodalSystemMatrix_posDef`, `maireBalance_iff_maireVel`, `ansBalance_iff_ansVel`, `ansVel_lsq_min`, `ansVel_smooth_ne_witness` |
+| [GlobalConservation.lean](Papers/arxiv_2605_04660/GlobalConservation.lean) | Sec. 4.4 (Theorem 1) | `ClosedQuadMesh`, `globalMomRHS_eq_zero`, `globalEnergyRHS_eq_zero`, `periodicTwoByTwoMesh_ans_conservation` |
+| [RiemannWaveStructure.lean](Papers/arxiv_2605_04660/RiemannWaveStructure.lean) | Sec. 5.1 | `riemann_rankineHugoniot_*`, `viaVolRHS_eq_sum_integral_riemannContactVel`, `viaMomRHS_eq_sum_integral_riemannStarPressure`, `viaEnergyRHS_eq_sum_integral_riemannStarEnergyFlux` |
+| [NodalVelocityVariational.lean](Papers/arxiv_2605_04660/NodalVelocityVariational.lean) | Sec. 5.2 | `uncoupledLinearGlobalVelObj_unique_minimizer_iff_ansVel`, `uncoupledLinearGlobalVelObj_ansVel_witness` |
+| [MeshGeometry.lean](Papers/arxiv_2605_04660/MeshGeometry.lean) | App. A | `rotNeg90`, `rot90`, `meshNode`, `meshCell`, `meshCell_signedArea_eq_cross` |
+| [MeshAsymptotics.lean](Papers/arxiv_2605_04660/MeshAsymptotics.lean) | App. A (Lemma 1) | `mesh_edgeVecX_isBigO`, `mesh_edgeLenX_diff_isBigO`, `mesh_edgeNormalX_diff_isBigO`, `not_isBigO_meshEdgeNormalX_diff_cuspHomeo` |
+| [EdgeTrapezoidal.lean](Papers/arxiv_2605_04660/EdgeTrapezoidal.lean) | App. A | `edgeTrapLeadingCoeff`, `edge_trap_asymptotic` |
+| [SpecificVolumeAccuracy.lean](Papers/arxiv_2605_04660/SpecificVolumeAccuracy.lean) | App. A | `cellExactAreaFlux_sub_trap_isBigO`, `specificVolume_rate_error_isBigO_constDensity`, `warpDiffeo_mesh_geo_witness`, `specificVolume_order_two_sharp` |
+| [DeltaVelocityAsymptotics.lean](Papers/arxiv_2605_04660/DeltaVelocityAsymptotics.lean) | App. B (Lemma 2) | `lem_deltaV_properties`, `warpDiffeo_deltaVel_witness`, `multiplicative_w_erratum_counterexample` |
+| [FourthOrderFluxAccuracy.lean](Papers/arxiv_2605_04660/FourthOrderFluxAccuracy.lean) | Sec. 4.4 (Theorem 2), App. B (Lemma 3) | `sum_ansEdgeFlux_eq_neg_viaRHS`, `flux_accuracy_from_deltaV`, `theorem_flux_accuracy_meshCell`, `warpDiffeo_flux_accuracy_witness` |

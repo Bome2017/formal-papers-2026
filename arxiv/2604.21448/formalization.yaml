@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.21448"
+  description: "Lean 4 formalization of \"Continuum granular flow model with restitution-derived viscoelastic damping\" (arXiv:2604.21448)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Continuum granular flow model with restitution-derived viscoelastic damping"
+    authors:
+      - "Bodhinanda Chandra"
+      - "Sachith Dunatunga"
+      - "Ken Kamrin"
+    id: "https://arxiv.org/abs/2604.21448"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.21448"
+    source_category: "arxiv"
+    arxiv: "2604.21448"
+    arxiv_version: "v3"
+    updated_date: "2026-08-25"
+    doi: "10.1103/gcml-wkmk"
+    venue: "Phys. Rev. Fluids, 11 (2026)"
+    note: "source_tarball_sha256=2c1a3b952811466ca96219376e75564af8bff725ff9e65e66c756cfd86c56099"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

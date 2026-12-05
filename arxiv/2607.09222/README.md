@@ -1,0 +1,82 @@
+# Formalization of *Polyhedral extended formulations that approximate the Gomory closure for packing problems* (`arXiv:2607.09222v1`)
+
+Lean 4 formalization of Friedrich Eisenbrand, Samuel Fiorini, Lars Rohwedder, and Jiaye Wei, *"Polyhedral extended formulations that approximate the Gomory closure for packing problems"* (`arXiv:2607.09222v1`, 2026).
+
+## Source & Attribution
+
+- **Title**: *Polyhedral extended formulations that approximate the Gomory closure for packing problems*
+- **Author(s)**: Friedrich Eisenbrand, Samuel Fiorini, Lars Rohwedder, Jiaye Wei
+- **Copyright**: Copyright © 2026 Friedrich Eisenbrand, Samuel Fiorini, Lars Rohwedder, Jiaye Wei (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2607.09222 (`arXiv:2607.09222v1`); arXiv math.OC (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Canonical Carriers
+
+- **Canonical shared carriers**: Packing/covering polyhedra, elementary/iterated Chvátal–Gomory closures, integer hulls, and affine Farkas duality reuse `PaperLib.Optimization.IntegerProgramming.ChvatalRank`; probability simplices reuse Mathlib's `Convexity.StdSimplex` (`Mathlib.Geometry.Convex.ConvexSpace.Defs`); uniform hypergraphs and hypergraph matchings reuse `TauCeti.UniformHypergraph` (`TauCeti.Combinatorics.Hypergraph.Basic`) and `TauCeti.UniformHypergraph.IsMatching` (`PaperLib.Combinatorics.RandomHypergraph.Basic`); deterministic two-party communication protocol trees reuse `CommunicationComplexity.CommTree` (`PaperLib.Computability.CommunicationComplexity.TreeProtocol`).
+- **Normalized matrix & nonempty rows for Lemma 5**: Lemma 5 (`exists_row_prob_of_elementary_cg_cut`, along with `exists_derivationDAG_of_elementary_cg_cut` and `exists_row_prob_of_nonHeavy_derivationDAG`) explicitly takes the paper's WLOG normalized regime `A i j ≤ 1` (`0 ≤ A i j`) and `[Nonempty m]`; general packing matrices with entries `> 1` are reduced to this regime via column pruning upstream in `MainTheorems.lean`.
+- **Source refinements**: Five edge-case, constant, and sign refinements in `arXiv:2607.09222v1` are formalized with explicit counterexample theorems and repaired statements under `## Formalization Notes` below.
+
+## Source-to-Lean Correspondence (`arXiv:2607.09222v1`)
+
+| Source item (`file.tex:line`) | Mathematical content | Primary Lean declaration(s) |
+| :--- | :--- | :--- |
+| `main/introduction.tex:64-72` (`thm:main-1`), `main/proof_main_theorem_1.tex:1-54` | Fixed-rank `(1 + ε)^t`-approximation of `P^(t)` of size `(nm)^((1/ε)^O(t))` (Theorem 1) | `exists_polyhedral_cgClosure_approx_ef_of_two_le_mul`, `exists_polyhedral_cgClosure_approx_ef`, `not_exists_polyhedral_cgClosure_approx_ef_one_by_one` |
+| `main/introduction.tex:75-77`, `main/appendix.tex:3-10` (`appendix:approx-factor`) | `(1 + ε_tilde)` reparameterization with size `(nm)^((t/ε_tilde)^(32t))` | `one_add_rpow_inv_sub_one_pow_eq`, `approx_factor_reparam_of_lt_half`, `exists_polyhedral_cgClosure_approx_ef_reparam` |
+| `main/introduction.tex:96-98`, `main/hypergraph_matching.tex:2-56` (`thm:hyper`) | `O(log k)` Chvátal–Gomory rounds reduce `k`-uniform hypergraph matching integrality gap to `(k + 1) / 2` (Theorem 2) | `matchingLPRelaxation`, `cliqueLP`, `sum_le_matchingNumber_of_mem_cliqueLP`, `iteratedCGClosure_subset_cliqueLP`, `hypergraph_matching_cgClosure_integrality_gap` |
+| `main/introduction.tex:130-135`, `main/extended_formulations_small_rhs.tex:65-82` (`thm:main-2`) | Depth-independent `(1 + ε)^t`-approximation of size `m + n^((2/ε) log₂ n)` (Theorem 3) | `exists_depth_indep_cgClosure_approx_ef` |
+| `main/overview.tex:90-152` | Rank-`1` binary packing Chvátal–Gomory approximation + `ZMod 13` unshifted-`r` sharpness witness | `subset_one_add_smul_elemCGClosure_of_binary`, `not_forall_subset_one_add_smul_elemCGClosure_of_unshifted_r` |
+| `main/r_neighborhood_exact_relaxations.tex:69-104` (`lem:r-nbh-exact-equivalence`) | Equivalence of `r`-neighborhood exactness, support-restricted cuts, and local binary convex-hull projections | `IsNeighborhoodExact`, `isNeighborhoodExact_tfae` |
+| `main/r_neighborhood_exact_relaxations.tex:108-144` (`lem:construction-r-neighborhood-exact-relaxation`) | Extended formulation of size `O(m^r n^(1 + r/τ))` for an `r`-neighborhood-exact relaxation | `LinearExtendedFormulation`, `exists_r_neighborhood_exact_ef` |
+| `main/averaging_lemma.tex:5-22` (`lem:induction`) | Reduction of `(1 + ε)^t`-approximation of `P^(t)` to cuts with `⌊δ⌋ < 1/ε` | `subset_smul_iteratedCGClosure_of_small_rhs` |
+| `main/averaging_lemma.tex:34-84` (`lem:averaging`) | Probabilistic row averaging from `γ`-covering distributions (`1 + ε` and `(1 + ε)^t` forms) | `valid_approx_cut_of_row_distribution`, `valid_pow_approx_cut_of_row_distribution` |
+| `main/averaging_lemma.tex:89-94` (`lem:distribution`), `main/sampling_distributions.tex:244-286` | Existence of row distribution covering `supp(c)` with probability `≥ ε^t (1 - ε)^(2t-1) - τ` (under normalized `0 ≤ A i j ≤ 1` and `[Nonempty m]`) | `exists_row_prob_of_elementary_cg_cut` |
+| `main/sampling_distributions.tex:30-86` (`lem:decomposition_into_paths`) | Derivation DAGs and path-weight decomposition of fractional cuts | `DerivationDAG`, `DerivationDAG.fracC_eq_sum_pathsTo`, `DerivationDAG.fracDelta_eq_sum_pathsTo` |
+| `main/sampling_distributions.tex:89-242` (`fig:heavy-node-removal`, `lem:loss_control`) | Elimination of heavy intermediate nodes (`δ_v ≥ 1/ε`) and `(1 - ε)^(d(v)-1)` loss control | `DerivationDAG.reducedDAG`, `DerivationDAG.not_isHeavy_reducedDAG`, `DerivationDAG.δ_reducedDAG`, `DerivationDAG.pow_smul_fracC_le_reducedDAG`, `DerivationDAG.pow_smul_c_root_le_fracC_reducedDAG_root` |
+| `main/sampling_distributions.tex:30-63,246-249` | Compactness and affine Farkas construction of rank-`t` derivation DAGs | `nonzero_cut_floor_pos`, `exists_derivationDAG_of_elementary_cg_cut` |
+| `main/extended_formulations_small_rhs.tex:12-63` (`lem:small-rhs`) | Generalized Yannakakis slack protocol, rectangle lifting, and small-RHS extended formulation | `forcingSet`, `IsTightSet`, `commTree_reachLabel_eq_sum_leafRegions`, `yannakakisProtocol`, `yannakakisProtocol_eval_eq_slack`, `yannakakisProtocol_depth_add_three_le_logb`, `yannakakis_ef_of_commTree`, `exists_small_rhs_ef_of_ne_one`, `exists_small_rhs_ef`, `not_exists_small_rhs_ef_of_card_one`, `not_forall_yannakakis_depth_le_one_and_two_log_sq` |
+| `main/appendix.tex:14-30` (`lem:induction-covering`) | Small-RHS inductive lemma for covering Chvátal–Gomory closures (`(1 + ε)^(-t)` repair + `+t` witness) | `smul_subset_iteratedCGClosure_covering_of_small_rhs`, `smul_subset_iteratedCGClosure_coveringPolyhedron_of_small_rhs`, `not_exists_covering_relaxation_with_pos_exp_small_rhs` |
+
+## Module Map
+
+All declarations live strictly in `namespace Papers.arxiv_2607_09222` and are re-exported by [`Papers/arxiv-2607.09222.lean`](Papers/arxiv_2607_09222/).
+
+1. [`Defs.lean`](Papers/arxiv_2607_09222/Defs.lean) — Packing and covering polyhedra, binary points in `[0, 1]^n`, unit-cube column bounds, zero-fixing for coefficients `> 1`, `Convexity.StdSimplex` constructors.
+2. [`MonotoneClosures.lean`](Papers/arxiv_2607_09222/MonotoneClosures.lean) — Downward/upward monotonicity across `elemCGClosure` and `iteratedCGClosure`, row and tuple neighborhoods, `IsNeighborhoodExact`, binomial prefix-sum bounds.
+3. [`Averaging.lean`](Papers/arxiv_2607_09222/Averaging.lean) — `IsNeighborhoodExact` equivalences, inductive small-RHS reductions (packing and covering), probabilistic row averaging, rank-`1` binary approximation (`ZMod 13` counterexample), reparameterization, and covering `+t` witness.
+4. [`HypergraphMatchingLP.lean`](Papers/arxiv_2607_09222/HypergraphMatchingLP.lean) — Uniform hypergraph matchings (`TauCeti.UniformHypergraph.IsMatching`), intersecting families, `k`-element hitting sets, matching LP, integer hull, and Chan–Lau `(k + 1) / 2` clique-LP bound.
+5. [`HypergraphMatching.lean`](Papers/arxiv_2607_09222/HypergraphMatching.lean) — Two-round clique merging, `2 * Nat.clog 2 k` Chvátal–Gomory rank bound (`thm:hyper`), and `K_3` separation witness.
+6. [`DerivationDAG.lean`](Papers/arxiv_2607_09222/DerivationDAG.lean) — Rank-`t` derivation DAGs, fractional cuts, and path-weight decompositions (`lem:decomposition_into_paths`).
+7. [`HeavyElimination.lean`](Papers/arxiv_2607_09222/HeavyElimination.lean) — Heavy-node elimination and rank-wise loss control (`lem:loss_control`).
+8. [`DerivationDAGExistence.lean`](Papers/arxiv_2607_09222/DerivationDAGExistence.lean) — Compactness and affine Farkas duality construction of rank-`t` derivation DAGs for elementary cuts.
+9. [`Distribution.lean`](Papers/arxiv_2607_09222/Distribution.lean) — Random-walk row sampling distribution on reduced DAGs (`lem:distribution`).
+10. [`SmallRhsProtocol.lean`](Papers/arxiv_2607_09222/SmallRhsProtocol.lean) — Forcing sets, tight sets, `CommunicationComplexity.CommTree` combinatorial rectangle decomposition (`commTree_reachLabel_eq_sum_leafRegions`), and Rules 1–4 of `yannakakisProtocol`.
+11. [`SmallRhsCorrectness.lean`](Papers/arxiv_2607_09222/SmallRhsCorrectness.lean) — Slack evaluation correctness, logarithmic depth upper bounds, and depth-constant refutations.
+12. [`ExtendedFormulation.lean`](Papers/arxiv_2607_09222/ExtendedFormulation.lean) — `LinearExtendedFormulation` API, finite convex-hull formulations (`n ≤ 2` and general), rank-reduced Yannakakis protocol lifting (`yannakakis_ef_of_commTree`), and `r`-neighborhood-exact extended formulations.
+13. [`SmallRhsFormulation.lean`](Papers/arxiv_2607_09222/SmallRhsFormulation.lean) — Matrix normalization, small-RHS extended formulation (`lem:small-rhs`), `n = 1` boundary refutation, and Theorem 3 (`thm:main-2`).
+14. [`MainTheorems.lean`](Papers/arxiv_2607_09222/MainTheorems.lean) — Theorem 1 (`thm:main-1`), `m = n = 1` unit-base refutation, `(1 + ε_tilde)` reparameterization corollary, and joint $K_3$ and column-pruning witnesses (`joint_witness_main_theorems_triangle`, `witness_main_theorem_1_column_pruning`).
+
+## Formalization Notes
+
+All counterexample and boundary-refutation theorems below are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2607_09222`.
+
+1. **Tuple length `r` in the rank-`1` binary overview (`main/overview.tex:93-94,151`, `arXiv:2607.09222v1`)**: `main/overview.tex` (lines 93–94) states that for `r = ln(1 + 1 / ε) / ε`, an `r`-neighborhood-exact relaxation `Q` of a binary packing polytope `P` satisfies `x / (1 + ε) ∈ P'` for every `x ∈ Q` (line 151 uses `δ ≤ 1 / ε` rather than `⌊δ⌋ < 1 / ε`, i.e., `δ < (1 + ε) / ε`).
+   - *Counterexample*: `Papers.arxiv_2607_09222.not_forall_subset_one_add_smul_elemCGClosure_of_unshifted_r` (`Averaging.lean`). At `ε = 5 / 6`, `⌈ln(1 + 1 / ε) / ε⌉₊ = 1`. Taking `A` to be the `13 × 13` circulant `7`-regular binary matrix on `ZMod 13`, the canonical `1`-neighborhood-exact relaxation `Q` contains `x₀ = fun _ ↦ 1 / 7`, whereas `∑ j, z j ≤ ⌊13 / 7⌋ = 1` is valid on `elemCGClosure (packingPolytope A)`, giving `∑ j, x₀ j = 13 / 7 > 11 / 6 = 1 + ε`.
+   - *Sharp repair*: `Papers.arxiv_2607_09222.subset_one_add_smul_elemCGClosure_of_binary` (`Averaging.lean`) uses `r = ⌈(1 + ε) / ε * Real.log (1 + 1 / ε)⌉₊`, matching `⌊δ⌋ < 1 / ε ⟹ δ < (1 + ε) / ε`.
+
+2. **Sign of exponent in the covering inductive appendix lemma (`main/appendix.tex:19,25`, `lem:induction-covering`, `arXiv:2607.09222v1`)**: Condition `(ii)` in `main/appendix.tex` (line 19, `lem:induction-covering`) states `cᵀ x ≥ (1 + ε)^t ⌈δ⌉` on `Q` (with positive exponent `+t`), and line 25 of the proof writes `(1 + ε)^(-t) ⌊δ⌋` instead of `(1 + ε)^(-t) ⌈δ⌉` before concluding `cᵀ x ≥ (1 + ε)^(-t) ⌈δ⌉` on line 29.
+   - *Counterexample*: `Papers.arxiv_2607_09222.not_exists_covering_relaxation_with_pos_exp_small_rhs` (`Averaging.lean`). For the `1`-dimensional covering polyhedron `P = {x : Fin 1 → ℝ | 0 ≤ x ∧ 1 ≤ x 0} = integerHull P = iteratedCGClosure t P`, the point `x = 1 ∈ integerHull P ⊆ Q` violates `(1 + ε)^t * 1 ≤ 1` for every `ε > 0` and `t ≥ 1`.
+   - *Sharp repair*: `Papers.arxiv_2607_09222.smul_subset_iteratedCGClosure_covering_of_small_rhs` and `Papers.arxiv_2607_09222.smul_subset_iteratedCGClosure_coveringPolyhedron_of_small_rhs` (`Averaging.lean`) replace the positive exponent by `((1 + ε) ^ t)⁻¹ * ⌈δ⌉ ≤ c_ℝ ⬝ᵥ x`.
+
+3. **Unit-base `n = 1` size bound in `lem:small-rhs` (`main/extended_formulations_small_rhs.tex:12-15`, `arXiv:2607.09222v1`)**: `main/extended_formulations_small_rhs.tex` (lines 12–15, `lem:small-rhs`) asserts an extended-formulation size bound `n ^ (2 * δ_max * log₂ n)` for all dimensions `n`. When `n = 1`, `log₂ 1 = 0`, so the formula evaluates to `1 ^ 0 = 1`.
+   - *Counterexample*: `Papers.arxiv_2607_09222.not_exists_small_rhs_ef_of_card_one` (`SmallRhsFormulation.lean`). For `P = {x : Fin 1 → ℝ | 0 ≤ x ∧ 1 *ᵥ x ≤ 1} = [0, 1]` and any `δ_max ≥ 1`, any linear extended formulation containing `integerHull P` and capturing `0 ≤ x 0` and `x 0 ≤ 1` requires `E.size ≥ 2 > 1`.
+   - *Sharp repair*: `Papers.arxiv_2607_09222.exists_small_rhs_ef_of_ne_one` (`SmallRhsFormulation.lean`) assumes `Fintype.card n ≠ 1`, and `Papers.arxiv_2607_09222.exists_small_rhs_ef` gives the unconditional bound `max 2 ((Fintype.card n : ℝ) ^ (2 * δ_max * Real.logb 2 (Fintype.card n : ℝ)))` across all dimensions.
+
+4. **Exact constants in the protocol depth analysis (`main/extended_formulations_small_rhs.tex:54,62`, `arXiv:2607.09222v1`)**: `main/extended_formulations_small_rhs.tex` states `f(1, δ) = 1` (line 54) and `f(n, δ) ≤ 2 δ log₂² n` for `n ≥ 2` and `δ ≥ 1` (line 62).
+   - *Counterexample*: `Papers.arxiv_2607_09222.not_forall_yannakakis_depth_le_one_and_two_log_sq` (`SmallRhsCorrectness.lean`). For `n = 1, δ_max = 2`, the slack function takes `3` distinct values `{0, 1, 2}` so any binary communication tree has at least `3` leaves and depth `≥ 2 > 1`; for `n = 2, δ_max = 1`, the slack matrix requires at least `5` combinatorial rectangle leaves, forcing depth `≥ 3 > 2 = 2 * 1 * (log₂ 2)²`.
+   - *Sharp repair*: `Papers.arxiv_2607_09222.yannakakisProtocol_depth_le_two_mul_clog_sq`, `yannakakisProtocol_depth_le_two_mul_clog_sq_of_five_le`, and `yannakakisProtocol_depth_add_three_le_logb` (`SmallRhsCorrectness.lean`) establish sharp logarithmic depth bounds (`depth + 3 ≤ 2 δ_max (log₂ n)²` for `33 ≤ n`), which suffice unconditionally for the asymptotic size bound in `lem:small-rhs` (`n ≠ 1`).
+
+5. **Unit-base `m = n = 1` size bound in `thm:main-1` (`main/introduction.tex:64-68`, `main/proof_main_theorem_1.tex:35`, `arXiv:2607.09222v1`)**: `main/introduction.tex` (lines 64–68, `thm:main-1`) and `main/proof_main_theorem_1.tex` (line 35) express the extended-formulation size as `(nm)^((1/ε)^O(t))` by absorbing `O(m^r n^(1 + r/τ))` into `(nm)^((1/ε)^O(t))` under the implicit asymptotic condition `nm ≥ 2`. At `m = n = 1`, `(1 * 1) ^ p = 1` for every real exponent `p`.
+   - *Counterexample*: `Papers.arxiv_2607_09222.not_exists_polyhedral_cgClosure_approx_ef_one_by_one` (`MainTheorems.lean`). For `A = (1 : Matrix (Fin 1) (Fin 1) ℝ)` (`P = [0, 1]`), every extended formulation with `integerHull P ⊆ E.proj` and `E.proj ⊆ (1 + ε)^t • iteratedCGClosure t P` must satisfy `E.size ≥ 2 > 1`.
+   - *Sharp repair*: `Papers.arxiv_2607_09222.exists_polyhedral_cgClosure_approx_ef_of_two_le_mul` (`MainTheorems.lean`) establishes the literal power bound `(n * m) ^ ((1 / ε) ^ (16 * t))` for `Fintype.card n = 0 ∨ 2 ≤ Fintype.card n * Fintype.card m`, and `Papers.arxiv_2607_09222.exists_polyhedral_cgClosure_approx_ef` holds unconditionally across all dimensions with bound `max 2 ((n * m) ^ ((1 / ε) ^ (16 * t)))`.

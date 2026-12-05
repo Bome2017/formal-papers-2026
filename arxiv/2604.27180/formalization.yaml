@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.27180"
+  description: "Lean 4 formalization of \"Efficient Graph Partitioning under Resource Constraints: A Cutting-Plane Framework for Distribution Grids\" (arXiv:2604.27180)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Efficient Graph Partitioning under Resource Constraints: A Cutting-Plane Framework for Distribution Grids"
+    authors:
+      - "Duong Thuy Anh Nguyen"
+      - "Harsha Nagarajan"
+      - "Robert Ferrando"
+      - "Russell Bent"
+      - "David Fobes"
+    id: "https://arxiv.org/abs/2604.27180"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.27180"
+    source_category: "arxiv"
+    arxiv: "2604.27180"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-20"
+    updated_date: "2026-09-22"
+    note: "source_tarball_sha256=c34da20d48240edfd7f5405e5718d3a283b50f3f708318f09b766b591ae79eee"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.SY"
+    - "eess.SY"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

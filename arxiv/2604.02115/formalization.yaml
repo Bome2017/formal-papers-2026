@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.02115"
+  description: "Lean 4 formalization of \"Complete Resolution of the Butler-Costello-Graham Conjecture on Monochromatic Constellations\" (arXiv:2604.02115)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Complete Resolution of the Butler-Costello-Graham Conjecture on Monochromatic Constellations"
+    authors:
+      - "Gang Yang"
+      - "Yaping Mao"
+    id: "https://arxiv.org/abs/2604.02115"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.02115"
+    source_category: "arxiv"
+    arxiv: "2604.02115"
+    arxiv_version: "v3"
+    submitted_date: "2026-05-03"
+    updated_date: "2026-05-05"
+    note: "source_tarball_sha256=dc0e2c06fd3185bb993582b6332ec34961b3d47f30121e1717fb0c876d9cdce5"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

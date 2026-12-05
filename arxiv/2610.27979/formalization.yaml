@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.27979"
+  description: "Lean 4 formalization of \"Fer expansion of driven spins: closed-form recursion and no-go theorems for termination\" (arXiv:2610.27979)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fer expansion of driven spins: closed-form recursion and no-go theorems for termination"
+    authors:
+      - "Lorenzo Bagnasacco"
+      - "Daniel Burgarth"
+      - "Vittorio Giovannetti"
+      - "Kazuya Yuasa"
+    id: "https://arxiv.org/abs/2610.27979"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.27979"
+    source_category: "arxiv"
+    arxiv: "2610.27979"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-13"
+    updated_date: "2026-11-16"
+    note: "source_tarball_sha256=7ddc016abec6e7934c07171e1eac84ca61c41da9ce5056b6682d9ba2cd59bb92"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

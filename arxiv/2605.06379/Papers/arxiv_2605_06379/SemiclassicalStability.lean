@@ -1,0 +1,1093 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yu-Xuan Zhang, Jing-Ling Chen, "Systematic
+   Extraction of Exact Yang-Mills Solutions via Algebraic Tensor Ring Decomposition",
+   arXiv:2605.06379 (v1), https://arxiv.org/abs/2605.06379. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md. -/
+
+public import Papers.arxiv_2605_06379.LieSu2
+public import Papers.arxiv_2605_06379.LieSu3
+public import Papers.arxiv_2605_06379.TensorRingAlgebra
+public import Papers.arxiv_2605_06379.YangMillsDefs
+public import Papers.arxiv_2605_06379.ColorWaves
+public import Papers.arxiv_2605_06379.HelicalFluxTubes
+public import Papers.arxiv_2605_06379.Su3Dynamics
+public import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Bounds
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.PosDef
+
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Module
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Semiclassical Quantization, Mass Generation, and Structural Stability
+
+Formalization of Section VI (`\label{sec:discussion}`) of `Ring-Method-v4.tex` and Sections IV–V
+(`\label{sec:sm_stability}`) of `R-M-SM-v2.tex` (`arXiv:2605.06379v1`):
+
+1. Timelike dispersion (`m_eff² = ω² - k² > 0`), lightcone cutoff `|k| = |ω|`, spacelike tachyonic
+   region `|ω| < |k|`, quantum pole mass `M_Q = g √⟨Ā²⟩`, and Branch B first-integral scaling.
+2. One-loop background gluon mass-squared matrix `ymGluonMassMatrix`, symmetry, and general
+   positive semi-definiteness for purely spatial backgrounds (`A 0 = 0`).
+3. Exact `SU(2)` diagonalization `g² f² diag(κ², 1, 1 + κ²)` and positive-definite period average
+   over `[0, T]` via `zero_lt_intervalIntegral_sq_ellipticWaveProfile`.
+4. `SU(3)` spatial mass matrix `PosSemidef` and Branch B adjoint Casimir trace
+   `3 g² (c₁² + c₂² + K₁² + K₂²)`.
+5. Spin-magnetic coupling matrix `spinMagneticMatrix`, explicit Savvidy tachyonic witness with
+   eigenvalue `-2 g B` and `¬ PosSemidef`, vanishing period averages for `SU(2)` Branch A and the
+   linearized `R-M-SM-v2` Eq. (560) matrix (together with the exact non-vanishing `α f²` period
+   integral in Branches B/C), vanishing period average for `SU(3)` resonances with constant `θ_V`,
+   and cylindrical flux tube asymptotic eigenvalues `μ_±²(r) → M² > 0` as `r → ∞`.
+
+## Source discrepancy note (`R-M-SM-v2.tex` Sec. V.A)
+
+In `R-M-SM-v2.tex` Section V.A (Eqs. 554–569), substituting `Ω(v) = α f(v)` into `F_{0x}² = -Ω f`
+yields `-α f(v)²` rather than `-α f(v)`. For Branch A (`α = 0`, main text Sec. VI.B item 1) and
+for the linearized matrix of Eq. (560), every entry of the spin-magnetic coupling matrix has
+vanishing period integral over `[0, T]`; for the exact nonlinear `α f(v)²` term in Branches B and
+C (`α ≠ 0`, `g ≠ 0`), `intervalIntegral_su2Wave_exactRay_spinMagnetic_02_ne_zero` records the
+non-zero period integral `-2 g α ∫₀ᵀ f(v)² dv ≠ 0`.
+-/
+
+public section
+
+namespace Papers.arxiv_2605_06379
+
+open Filter LieAlgebra.Unitary
+open scoped Matrix Topology Papers.arxiv_2605_06379
+
+/-! ### Timelike dispersion and quantum pole mass -/
+
+/-- Effective squared mass parameter `m_eff² = ω² - k²` governing wave dispersion. -/
+def effectiveMassSq (ω k : ℝ) : ℝ := ω ^ 2 - k ^ 2
+
+theorem effectiveMassSq_def (ω k : ℝ) : effectiveMassSq ω k = ω ^ 2 - k ^ 2 := by
+  unfold effectiveMassSq; rfl
+
+@[simp] theorem effectiveMassSq_apply (ω k : ℝ) : effectiveMassSq ω k = ω ^ 2 - k ^ 2 := by
+  rw [effectiveMassSq_def]
+
+/-- Timelike dispersion (`|k| < |ω|`) characterizes strict positivity `0 < m_eff²`. -/
+theorem effectiveMassSq_pos_iff (ω k : ℝ) : 0 < effectiveMassSq ω k ↔ |k| < |ω| := by
+  rw [effectiveMassSq_apply, sub_pos, sq_lt_sq]
+
+/-- Lightcone boundary (`|k| = |ω|`) characterizes vanishing `m_eff² = 0`. -/
+theorem effectiveMassSq_eq_zero_iff (ω k : ℝ) : effectiveMassSq ω k = 0 ↔ |k| = |ω| := by
+  rw [effectiveMassSq_apply, sub_eq_zero, sq_eq_sq_iff_abs_eq_abs, eq_comm]
+
+/-- Spacelike region (`|ω| < |k|`) characterizes tachyonic `m_eff² < 0`. -/
+theorem effectiveMassSq_neg_iff (ω k : ℝ) : effectiveMassSq ω k < 0 ↔ |ω| < |k| := by
+  rw [effectiveMassSq_apply, sub_neg, sq_lt_sq]
+
+/-- Quantum gluon pole mass `M_Q = g * √⟨Ā²⟩` generated by the background condensate `vev`. -/
+def quantumPoleMass (g vev : ℝ) : ℝ := g * vev
+
+theorem quantumPoleMass_def (g vev : ℝ) : quantumPoleMass g vev = g * vev := by
+  unfold quantumPoleMass; rfl
+
+@[simp] theorem quantumPoleMass_apply (g vev : ℝ) : quantumPoleMass g vev = g * vev := by
+  rw [quantumPoleMass_def]
+
+/-- Relativistic massive dispersion curve `ω = √(k² + M_Q²)` satisfies `m_eff² = M_Q²`. -/
+theorem effectiveMassSq_dispersion (k M_Q : ℝ) :
+    effectiveMassSq (Real.sqrt (k ^ 2 + M_Q ^ 2)) k = M_Q ^ 2 := by
+  rw [effectiveMassSq_apply, Real.sq_sqrt (by positivity), add_sub_cancel_left]
+
+/-- For non-zero pole mass `M_Q ≠ 0`, the dispersion curve lies strictly in the timelike region. -/
+theorem effectiveMassSq_dispersion_pos {k M_Q : ℝ} (hMQ : M_Q ≠ 0) :
+    0 < effectiveMassSq (Real.sqrt (k ^ 2 + M_Q ^ 2)) k := by
+  rw [effectiveMassSq_dispersion]; positivity
+
+/-- Branch B first-integral amplitude scaling `A_B⁴ = E₀ * (ω² - k²)` where `E₀ = (λ_B / 2) A_B⁴`
+and `λ_B = 2 / (ω² - k²)`. -/
+theorem branchB_amplitude_scaling {ω k lamB A_B : ℝ}
+    (hwk : k ^ 2 < ω ^ 2) (hlam : lamB = 2 / effectiveMassSq ω k) :
+    A_B ^ 4 = ((lamB / 2) * A_B ^ 4) * effectiveMassSq ω k := by
+  have hpos : 0 < effectiveMassSq ω k := by rw [effectiveMassSq_apply]; linarith
+  rw [hlam]; field_simp [hpos.ne']
+
+/-- Branch B elliptic wave profile first integral scales directly as `A_B⁴ / (ω² - k²)`. -/
+theorem branchB_elliptic_firstIntegral_scaling {ω k lamB A_B : ℝ}
+    (hwk : k ^ 2 < ω ^ 2) (hlam : lamB = 2 / effectiveMassSq ω k) (v : ℝ) :
+    (deriv (ellipticWaveProfile lamB A_B) v ^ 2 +
+        (lamB / 2) * ellipticWaveProfile lamB A_B v ^ 4) * effectiveMassSq ω k = A_B ^ 4 := by
+  have hpos : 0 < effectiveMassSq ω k := by rw [effectiveMassSq_apply]; linarith
+  have hlam0 : 0 ≤ lamB := by rw [hlam]; positivity
+  rw [deriv_sq_ellipticWaveProfile_eq hlam0 A_B v]
+  exact (branchB_amplitude_scaling hwk hlam).symm
+
+/-! ### One-loop background gluon mass-squared matrix -/
+
+/-- One-loop background gluon mass-squared matrix
+`(M²)ᵃᵇ = -g² ∑_{e,ρ,c,d'} η_{ρρ} f^{eac} f^{ebd'} A_ρ^c A_ρ^{d'}`. -/
+noncomputable def ymGluonMassMatrix {d : ℕ} (fstr : Fin d → Fin d → Fin d → ℝ)
+    (g : ℝ) (A : Fin 4 → Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
+  Matrix.of fun a b ↦
+    -g ^ 2 * ∑ e : Fin d, ∑ ρ : Fin 4,
+      minkowskiEta ρ ρ * (∑ c : Fin d, fstr e a c * A ρ c) *
+        (∑ d' : Fin d, fstr e b d' * A ρ d')
+
+theorem ymGluonMassMatrix_def {d : ℕ} (fstr : Fin d → Fin d → Fin d → ℝ)
+    (g : ℝ) (A : Fin 4 → Fin d → ℝ) :
+    ymGluonMassMatrix fstr g A = Matrix.of fun a b ↦
+      -g ^ 2 * ∑ e : Fin d, ∑ ρ : Fin 4,
+        minkowskiEta ρ ρ * (∑ c : Fin d, fstr e a c * A ρ c) *
+          (∑ d' : Fin d, fstr e b d' * A ρ d') := by
+  unfold ymGluonMassMatrix; rfl
+
+@[simp] theorem ymGluonMassMatrix_apply {d : ℕ} (fstr : Fin d → Fin d → Fin d → ℝ)
+    (g : ℝ) (A : Fin 4 → Fin d → ℝ) (a b : Fin d) :
+    ymGluonMassMatrix fstr g A a b =
+      -g ^ 2 * ∑ e : Fin d, ∑ ρ : Fin 4,
+        minkowskiEta ρ ρ * (∑ c : Fin d, fstr e a c * A ρ c) *
+          (∑ d' : Fin d, fstr e b d' * A ρ d') := by
+  rw [ymGluonMassMatrix_def, Matrix.of_apply]
+
+/-- Symmetry of the one-loop background gluon mass-squared matrix. -/
+theorem ymGluonMassMatrix_isSymm {d : ℕ} (fstr : Fin d → Fin d → Fin d → ℝ)
+    (g : ℝ) (A : Fin 4 → Fin d → ℝ) :
+    (ymGluonMassMatrix fstr g A).IsSymm := by
+  ext a b
+  simp only [Matrix.transpose_apply, ymGluonMassMatrix_apply]
+  congr 2; ext e; congr 1; ext ρ; ring
+
+/-- Hermitian property of the real symmetric gluon mass-squared matrix. -/
+theorem ymGluonMassMatrix_isHermitian {d : ℕ} (fstr : Fin d → Fin d → Fin d → ℝ)
+    (g : ℝ) (A : Fin 4 → Fin d → ℝ) :
+    (ymGluonMassMatrix fstr g A).IsHermitian :=
+  Matrix.isHermitian_iff_isSymm.mpr (ymGluonMassMatrix_isSymm fstr g A)
+
+private lemma sum_swap_four {d : ℕ} (F : Fin d → Fin d → Fin d → Fin 4 → ℝ) :
+    (∑ a : Fin d, ∑ b : Fin d, ∑ e : Fin d, ∑ ρ : Fin 4, F a b e ρ) =
+      ∑ e : Fin d, ∑ ρ : Fin 4, ∑ a : Fin d, ∑ b : Fin d, F a b e ρ := by
+  calc (∑ a, ∑ b, ∑ e, ∑ ρ, F a b e ρ)
+      = ∑ a, ∑ e, ∑ b, ∑ ρ, F a b e ρ := Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+    _ = ∑ e, ∑ a, ∑ b, ∑ ρ, F a b e ρ := Finset.sum_comm
+    _ = ∑ e, ∑ a, ∑ ρ, ∑ b, F a b e ρ :=
+        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+    _ = ∑ e, ∑ ρ, ∑ a, ∑ b, F a b e ρ := Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+
+/-- Sum-of-squares quadratic form identity for any purely spatial background `A 0 = 0`. -/
+theorem dotProduct_mulVec_ymGluonMassMatrix_of_spatial {d : ℕ}
+    (fstr : Fin d → Fin d → Fin d → ℝ) (g : ℝ) {A : Fin 4 → Fin d → ℝ}
+    (hA0 : A 0 = 0) (v : Fin d → ℝ) :
+    star v ⬝ᵥ (ymGluonMassMatrix fstr g A *ᵥ v) =
+      g ^ 2 * ∑ e : Fin d, ∑ i : Fin 3,
+        (∑ a : Fin d, ∑ c : Fin d, fstr e a c * v a * A i.succ c) ^ 2 := by
+  let S (e : Fin d) (ρ : Fin 4) (a : Fin d) : ℝ := ∑ c : Fin d, fstr e a c * v a * A ρ c
+  have hterm (a b : Fin d) :
+      v a * (ymGluonMassMatrix fstr g A a b * v b) =
+        ∑ e : Fin d, ∑ ρ : Fin 4, (-g ^ 2 * minkowskiEta ρ ρ) * (S e ρ a * S e ρ b) := by
+    rw [ymGluonMassMatrix_apply]
+    have hs (x e : Fin d) (ρ : Fin 4) :
+        v x * (∑ c : Fin d, fstr e x c * A ρ c) = S e ρ x := by
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun c _ ↦ by ring
+    have pull (T : Fin d → Fin 4 → ℝ) :
+        v a * ((-g ^ 2 * ∑ e : Fin d, ∑ ρ : Fin 4, T e ρ) * v b) =
+          ∑ e : Fin d, ∑ ρ : Fin 4, (-g ^ 2 * v a * v b) * T e ρ := by
+      rw [show v a * ((-g ^ 2 * ∑ e, ∑ ρ, T e ρ) * v b) =
+          (-g ^ 2 * v a * v b) * ∑ e, ∑ ρ, T e ρ by ring, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.mul_sum ..
+    rw [pull]
+    refine Finset.sum_congr rfl fun e _ ↦ Finset.sum_congr rfl fun ρ _ ↦ ?_
+    rw [← hs a e ρ, ← hs b e ρ]; ring
+  have hquad : star v ⬝ᵥ (ymGluonMassMatrix fstr g A *ᵥ v) =
+      ∑ e : Fin d, ∑ ρ : Fin 4, (-g ^ 2 * minkowskiEta ρ ρ) * (∑ a : Fin d, S e ρ a) ^ 2 := by
+    simp only [star_trivial, dotProduct, Matrix.mulVec, Finset.mul_sum]
+    simp_rw [hterm]
+    rw [sum_swap_four]
+    refine Finset.sum_congr rfl fun e _ ↦ Finset.sum_congr rfl fun ρ _ ↦ ?_
+    have hsum : (∑ a : Fin d, ∑ b : Fin d, S e ρ a * S e ρ b) = (∑ a : Fin d, S e ρ a) ^ 2 := by
+      rw [sq, Finset.sum_mul]
+      exact Finset.sum_congr rfl fun a _ ↦ (Finset.mul_sum ..).symm
+    rw [← hsum, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun a _ ↦ (Finset.mul_sum ..).symm
+  rw [hquad]
+  have he (e : Fin d) :
+      (∑ ρ : Fin 4, (-g ^ 2 * minkowskiEta ρ ρ) * (∑ a : Fin d, S e ρ a) ^ 2) =
+        g ^ 2 * ∑ i : Fin 3, (∑ a : Fin d, S e i.succ a) ^ 2 := by
+    rw [Fin.sum_univ_succ]
+    have hz : (∑ a : Fin d, S e 0 a) = 0 := by simp [S, hA0]
+    rw [hz, zero_pow two_ne_zero, mul_zero, zero_add, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [minkowskiEta_diag_ne_zero (Fin.succ_ne_zero i)]; ring
+  simp_rw [he, ← Finset.mul_sum]
+  rfl
+
+/-- Any purely spatial gauge background (`A 0 = 0`) produces a positive semi-definite one-loop
+gluon mass-squared matrix. -/
+theorem ymGluonMassMatrix_posSemidef_of_spatial {d : ℕ}
+    (fstr : Fin d → Fin d → Fin d → ℝ) (g : ℝ) {A : Fin 4 → Fin d → ℝ}
+    (hA0 : A 0 = 0) :
+    (ymGluonMassMatrix fstr g A).PosSemidef :=
+  Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (ymGluonMassMatrix_isHermitian fstr g A) fun v ↦ by
+    rw [dotProduct_mulVec_ymGluonMassMatrix_of_spatial fstr g hA0 v]
+    positivity
+
+/-! ### `SU(2)` mass matrix diagonalization and positive-definite period average -/
+
+private lemma su2StructureConst_eval (a b c : Fin 3) :
+    su2StructureConst a b c =
+      match a, b, c with
+      | 0, 1, 2 => 1
+      | 1, 2, 0 => 1
+      | 2, 0, 1 => 1
+      | 1, 0, 2 => -1
+      | 2, 1, 0 => -1
+      | 0, 2, 1 => -1
+      | _, _, _ => 0 := by
+  rw [su2StructureConst_def]
+  fin_cases a <;> fin_cases b <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+  · rw [lie_self, ZeroMemClass.coe_zero, map_zero, mul_zero]
+  · rw [su2Gen_bracket_zero_one, traceBilinForm_su2Gen]; fin_cases c <;> simp
+  · rw [su2Gen_bracket_zero_two, NegMemClass.coe_neg, map_neg, traceBilinForm_su2Gen]
+    fin_cases c <;> simp
+  · rw [su2Gen_bracket_one_zero, NegMemClass.coe_neg, map_neg, traceBilinForm_su2Gen]
+    fin_cases c <;> simp
+  · rw [lie_self, ZeroMemClass.coe_zero, map_zero, mul_zero]
+  · rw [su2Gen_bracket_one_two, traceBilinForm_su2Gen]; fin_cases c <;> simp
+  · rw [su2Gen_bracket_two_zero, traceBilinForm_su2Gen]; fin_cases c <;> simp
+  · rw [su2Gen_bracket_two_one, NegMemClass.coe_neg, map_neg, traceBilinForm_su2Gen]
+    fin_cases c <;> simp
+  · rw [lie_self, ZeroMemClass.coe_zero, map_zero, mul_zero]
+
+private lemma posDef_smul_diagonal {n : Type*} [Finite n] [DecidableEq n]
+    {c : ℝ} {d : n → ℝ} (hc : 0 < c) (hd : ∀ i, 0 < d i) :
+    (c • Matrix.diagonal d).PosDef := by
+  have : Fintype n := Fintype.ofFinite n
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ fun x hx ↦ ?_
+  · rw [Matrix.isHermitian_iff_isSymm]
+    ext i j
+    by_cases h : i = j
+    · subst h; simp
+    · simp [h, Ne.symm h]
+  · have hquad : star x ⬝ᵥ ((c • Matrix.diagonal d) *ᵥ x) = c * ∑ i : n, d i * x i ^ 2 := by
+      simp only [star_trivial, dotProduct, Matrix.mulVec, Matrix.smul_apply, smul_eq_mul,
+        Matrix.diagonal_apply, mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
+        Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ ↦ by ring
+    rw [hquad]
+    obtain ⟨i₀, hi₀⟩ : ∃ i₀ : n, x i₀ ≠ 0 := by
+      by_contra h
+      push Not at h
+      exact hx (funext h)
+    exact mul_pos hc <| lt_of_lt_of_le (mul_pos (hd i₀) (sq_pos_of_ne_zero hi₀))
+      (Finset.single_le_sum (fun i _ ↦ mul_nonneg (hd i).le (sq_nonneg _)) (Finset.mem_univ i₀))
+
+/-- Transverse spatial `su(2)` background components `A_x¹ = fval`, `A_y² = κ * fval`. -/
+def su2MassBg (κ fval : ℝ) : Fin 4 → Fin 3 → ℝ :=
+  fun μ a ↦ if μ = 1 ∧ a = 0 then fval else if μ = 2 ∧ a = 1 then κ * fval else 0
+
+theorem su2MassBg_def (κ fval : ℝ) :
+    su2MassBg κ fval = fun μ a ↦
+      if μ = 1 ∧ a = 0 then fval else if μ = 2 ∧ a = 1 then κ * fval else 0 := by
+  unfold su2MassBg; rfl
+
+@[simp] theorem su2MassBg_apply (κ fval : ℝ) (μ : Fin 4) (a : Fin 3) :
+    su2MassBg κ fval μ a =
+      if μ = 1 ∧ a = 0 then fval else if μ = 2 ∧ a = 1 then κ * fval else 0 := by
+  rw [su2MassBg_def]
+
+/-- Connection between `su2WaveEllipticRayAnsatz` transverse spatial gauge components (`μ = 1, 2`)
+and `su2MassBg` in the rotated frame `su2RotT1`, `su2RotT2`. -/
+theorem su2WaveEllipticRayAnsatz_transverse_eq (ω k lam κ α A : ℝ) (x : Fin 4 → ℝ) :
+    su2WaveEllipticRayAnsatz ω k lam κ α A 1 x =
+      su2MassBg κ (ellipticWaveProfile lam A (su2WavePhase ω k x)) 1 0 •
+        su2RotT1 (su2WavePhase ω k x) ∧
+    su2WaveEllipticRayAnsatz ω k lam κ α A 2 x =
+      su2MassBg κ (ellipticWaveProfile lam A (su2WavePhase ω k x)) 2 1 •
+        su2RotT2 (su2WavePhase ω k x) := by
+  simp [su2WaveAnsatz_one, su2WaveAnsatz_two]
+
+/-- Exact diagonalization of the `SU(2)` background gluon mass-squared matrix:
+`M² = g² f² diag(κ², 1, 1 + κ²)`. -/
+theorem su2MassMatrix_eq_diagonal (g κ fval : ℝ) :
+    ymGluonMassMatrix su2StructureConst g (su2MassBg κ fval) =
+      (g ^ 2 * fval ^ 2) • Matrix.diagonal ![κ ^ 2, 1, 1 + κ ^ 2] := by
+  ext a b
+  rw [ymGluonMassMatrix_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply]
+  fin_cases a <;> fin_cases b <;>
+    (conv_lhs => simp [Fin.sum_univ_four, Fin.sum_univ_three, minkowskiEta_def,
+      su2StructureConst_eval]) <;>
+    (conv_rhs => simp) <;>
+    ring
+
+/-- Pointwise positive semi-definiteness of `su2MassMatrix`. -/
+theorem su2MassMatrix_posSemidef (g κ fval : ℝ) :
+    (ymGluonMassMatrix su2StructureConst g (su2MassBg κ fval)).PosSemidef := by
+  refine ymGluonMassMatrix_posSemidef_of_spatial su2StructureConst g ?_
+  ext a; simp
+
+/-- Pointwise positive definiteness of `su2MassMatrix` whenever `g ≠ 0`, `κ ≠ 0`, `fval ≠ 0`. -/
+theorem su2MassMatrix_posDef {g κ fval : ℝ} (hg : g ≠ 0) (hκ : κ ≠ 0) (hf : fval ≠ 0) :
+    (ymGluonMassMatrix su2StructureConst g (su2MassBg κ fval)).PosDef := by
+  rw [su2MassMatrix_eq_diagonal]
+  refine posDef_smul_diagonal (by positivity) fun i ↦ ?_
+  fin_cases i
+  · change 0 < κ ^ 2; positivity
+  · change 0 < (1 : ℝ); exact one_pos
+  · change 0 < 1 + κ ^ 2; positivity
+
+/-- Period-averaged `SU(2)` background gluon mass-squared matrix over one wave period `[0, T]`. -/
+noncomputable def su2PeriodAvgMassMatrix (g κ lam A : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  (ellipticWavePeriod lam A)⁻¹ • Matrix.of fun a b ↦
+    ∫ v in (0 : ℝ)..ellipticWavePeriod lam A,
+      ymGluonMassMatrix su2StructureConst g (su2MassBg κ (ellipticWaveProfile lam A v)) a b
+
+theorem su2PeriodAvgMassMatrix_def (g κ lam A : ℝ) :
+    su2PeriodAvgMassMatrix g κ lam A =
+      (ellipticWavePeriod lam A)⁻¹ • Matrix.of fun a b ↦
+        ∫ v in (0 : ℝ)..ellipticWavePeriod lam A,
+          ymGluonMassMatrix su2StructureConst g
+            (su2MassBg κ (ellipticWaveProfile lam A v)) a b := by
+  unfold su2PeriodAvgMassMatrix; rfl
+
+@[simp] theorem su2PeriodAvgMassMatrix_apply (g κ lam A : ℝ) (a b : Fin 3) :
+    su2PeriodAvgMassMatrix g κ lam A a b =
+      (ellipticWavePeriod lam A)⁻¹ *
+        ((g ^ 2 * ∫ v in (0 : ℝ)..ellipticWavePeriod lam A, ellipticWaveProfile lam A v ^ 2) *
+          if a = b then ![κ ^ 2, 1, 1 + κ ^ 2] a else 0) := by
+  rw [su2PeriodAvgMassMatrix_def, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply]
+  have hent (v : ℝ) :
+      ymGluonMassMatrix su2StructureConst g (su2MassBg κ (ellipticWaveProfile lam A v)) a b =
+        (g ^ 2 * (if a = b then ![κ ^ 2, 1, 1 + κ ^ 2] a else 0)) *
+          ellipticWaveProfile lam A v ^ 2 := by
+    rw [su2MassMatrix_eq_diagonal, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply]
+    ring
+  simp_rw [hent, intervalIntegral.integral_const_mul]
+  ring
+
+/-- Explicit diagonal form of the period-averaged `SU(2)` mass-squared matrix. -/
+theorem su2PeriodAvgMassMatrix_eq_diagonal (g κ lam A : ℝ) :
+    su2PeriodAvgMassMatrix g κ lam A =
+      ((ellipticWavePeriod lam A)⁻¹ * g ^ 2 *
+        ∫ v in (0 : ℝ)..ellipticWavePeriod lam A, ellipticWaveProfile lam A v ^ 2) •
+        Matrix.diagonal ![κ ^ 2, 1, 1 + κ ^ 2] := by
+  ext a b
+  rw [su2PeriodAvgMassMatrix_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply]
+  ring
+
+/-- Strict positive definiteness of the period-averaged `SU(2)` gluon mass-squared matrix whenever
+`g ≠ 0`, `κ ≠ 0`, `0 < λ`, and `0 < A`. -/
+theorem su2PeriodAvgMassMatrix_posDef {g κ lam A : ℝ}
+    (hg : g ≠ 0) (hκ : κ ≠ 0) (hlam : 0 < lam) (hA : 0 < A) :
+    (su2PeriodAvgMassMatrix g κ lam A).PosDef := by
+  rw [su2PeriodAvgMassMatrix_eq_diagonal]
+  have hT : 0 < ellipticWavePeriod lam A := ellipticWavePeriod_pos hlam hA
+  have hint : 0 < ∫ v in (0 : ℝ)..ellipticWavePeriod lam A, ellipticWaveProfile lam A v ^ 2 :=
+    zero_lt_intervalIntegral_sq_ellipticWaveProfile hlam hA
+  refine posDef_smul_diagonal (by positivity) fun i ↦ ?_
+  fin_cases i
+  · change 0 < κ ^ 2; positivity
+  · change 0 < (1 : ℝ); exact one_pos
+  · change 0 < 1 + κ ^ 2; positivity
+
+/-- Specialization to Branch B (`κ = 1`, `λ = 2 / (ω² - k²)` in the timelike region `k² < ω²`). -/
+theorem su2BranchBPeriodAvgMassMatrix_posDef {g ω k A : ℝ}
+    (hg : g ≠ 0) (hwk : k ^ 2 < ω ^ 2) (hA : 0 < A) :
+    (su2PeriodAvgMassMatrix g 1 (2 / effectiveMassSq ω k) A).PosDef :=
+  su2PeriodAvgMassMatrix_posDef hg one_ne_zero
+    (div_pos two_pos (by rw [effectiveMassSq_apply]; linarith)) hA
+
+/-! ### `SU(3)` background mass matrix and adjoint Casimir trace -/
+
+/-- Any purely spatial `su(3)` background (`A 0 = 0`) yields a positive semi-definite one-loop
+gluon mass-squared matrix. -/
+theorem su3SpatialMassMatrix_posSemidef (g : ℝ) {A : Fin 4 → Fin 8 → ℝ} (hA0 : A 0 = 0) :
+    (ymGluonMassMatrix su3StructureConst g A).PosSemidef :=
+  ymGluonMassMatrix_posSemidef_of_spatial su3StructureConst g hA0
+
+/-- Spatial `su(3)` Branch B background (`A_x^{4,5} = c₁, c₂`, `A_z^{3,8} = K₁, K₂`, 0-based
+indices `1 ↦ (3, 4)` and `3 ↦ (2, 7)`). -/
+def su3BranchBMassBg (c1 c2 K1 K2 : ℝ) : Fin 4 → Fin 8 → ℝ :=
+  fun μ a ↦
+    if μ = 1 ∧ a = 3 then c1
+    else if μ = 1 ∧ a = 4 then c2
+    else if μ = 3 ∧ a = 2 then K1
+    else if μ = 3 ∧ a = 7 then K2
+    else 0
+
+theorem su3BranchBMassBg_def (c1 c2 K1 K2 : ℝ) :
+    su3BranchBMassBg c1 c2 K1 K2 = fun μ a ↦
+      if μ = 1 ∧ a = 3 then c1
+      else if μ = 1 ∧ a = 4 then c2
+      else if μ = 3 ∧ a = 2 then K1
+      else if μ = 3 ∧ a = 7 then K2
+      else 0 := by
+  unfold su3BranchBMassBg; rfl
+
+@[simp] theorem su3BranchBMassBg_apply (c1 c2 K1 K2 : ℝ) (μ : Fin 4) (a : Fin 8) :
+    su3BranchBMassBg c1 c2 K1 K2 μ a =
+      if μ = 1 ∧ a = 3 then c1
+      else if μ = 1 ∧ a = 4 then c2
+      else if μ = 3 ∧ a = 2 then K1
+      else if μ = 3 ∧ a = 7 then K2
+      else 0 := by
+  rw [su3BranchBMassBg_def]
+
+/-- Exact match between the spatial components (`μ = 1, 2, 3`) of `su3TimeAnsatz` (for Branch B
+with `c₃ = c₄ = 0`) and `su3BranchBMassBg`. -/
+theorem su3TimeAnsatz_spatial_eq_su3BranchBMassBg (c0 Γ c1 c2 K1 K2 : ℝ → ℝ)
+    (x : Fin 4 → ℝ) (i : Fin 3) :
+    su3TimeAnsatz c0 Γ c1 c2 0 0 K1 K2 i.succ x =
+      ∑ a : Fin 8, su3BranchBMassBg (c1 (x 0)) (c2 (x 0)) (K1 (x 0)) (K2 (x 0)) i.succ a •
+        su3Gen a := by
+  fin_cases i <;> simp [su3TimeAnsatz_apply, Fin.sum_univ_eight]
+
+/-- Positive semi-definiteness of the `SU(3)` Branch B background gluon mass-squared matrix. -/
+theorem su3BranchBMassMatrix_posSemidef (g c1 c2 K1 K2 : ℝ) :
+    (ymGluonMassMatrix su3StructureConst g (su3BranchBMassBg c1 c2 K1 K2)).PosSemidef := by
+  refine su3SpatialMassMatrix_posSemidef g ?_
+  ext a; simp
+
+private lemma coe_sum_su3 (f : Fin 8 → ℝ) :
+    ((∑ i : Fin 8, f i • su3Gen i : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ) =
+      ∑ i : Fin 8, f i • (su3Gen i : Matrix (Fin 3) (Fin 3) ℂ) := by
+  simp [Fin.sum_univ_eight, AddMemClass.coe_add, SetLike.val_smul]
+
+private lemma sum_sq_traceBilinForm_su3Gen (Y : su (Fin 3)) :
+    (∑ a : Fin 8,
+        (2 * traceBilinForm (Fin 3)
+          (su3Gen a : Matrix (Fin 3) (Fin 3) ℂ) (Y : Matrix (Fin 3) (Fin 3) ℂ)) ^ 2) =
+      2 * traceBilinForm (Fin 3)
+        (Y : Matrix (Fin 3) (Fin 3) ℂ) (Y : Matrix (Fin 3) (Fin 3) ℂ) := by
+  set coeff : Fin 8 → ℝ := fun a ↦
+    2 * traceBilinForm (Fin 3)
+      (su3Gen a : Matrix (Fin 3) (Fin 3) ℂ) (Y : Matrix (Fin 3) (Fin 3) ℂ)
+  have hY : (Y : Matrix (Fin 3) (Fin 3) ℂ) =
+      ∑ a : Fin 8, coeff a • (su3Gen a : Matrix (Fin 3) (Fin 3) ℂ) := by
+    conv_lhs => rw [su3_eq_sum_traceBilinForm Y]
+    rw [coe_sum_su3]
+  conv_rhs => rw [hY]
+  simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
+    traceBilinForm_su3Gen, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ ↦ by ring
+
+private lemma su3StructureConst_eq_neg_bracket (e a c : Fin 8) :
+    su3StructureConst e a c =
+      -(2 * traceBilinForm (Fin 3)
+        (su3Gen a : Matrix (Fin 3) (Fin 3) ℂ)
+        ((⁅su3Gen e, su3Gen c⁆ : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ)) := by
+  rw [su3StructureConst_swap_right, su3StructureConst_def]
+
+private lemma two_mul_traceBilinForm_single (a : Fin 8) (x : ℝ) :
+    2 * traceBilinForm (Fin 3)
+      ((x • su3Gen a : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ)
+      ((x • su3Gen a : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ) = x ^ 2 := by
+  simp only [SetLike.val_smul, map_smul, LinearMap.smul_apply, smul_eq_mul,
+    traceBilinForm_su3Gen, ↓reduceIte]
+  ring
+
+private lemma two_mul_traceBilinForm_pair {a b : Fin 8} (hab : a ≠ b) (x y : ℝ) :
+    2 * traceBilinForm (Fin 3)
+      ((x • su3Gen a + y • su3Gen b : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ)
+      ((x • su3Gen a + y • su3Gen b : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ) =
+      x ^ 2 + y ^ 2 := by
+  simp only [AddMemClass.coe_add, SetLike.val_smul, map_add, map_smul, LinearMap.add_apply,
+    LinearMap.smul_apply, smul_eq_mul, traceBilinForm_su3Gen, ↓reduceIte,
+    eq_false hab, eq_false hab.symm]
+  ring
+
+private lemma two_mul_traceBilinForm_su3YV (x : ℝ) :
+    2 * traceBilinForm (Fin 3)
+      ((x • su3YV : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ)
+      ((x • su3YV : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ) = x ^ 2 := by
+  rw [su3YV_def]
+  simp only [smul_add, smul_smul]
+  rw [two_mul_traceBilinForm_pair (by decide : (2 : Fin 8) ≠ 7)]
+  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  linear_combination (x ^ 2 / 4) * h3
+
+private lemma traceBilinForm_bracket_vspin_sum (c1 c2 : ℝ) :
+    (∑ e : Fin 8, 2 * traceBilinForm (Fin 3)
+      ((⁅su3Gen e, c1 • su3Gen 3 + c2 • su3Gen 4⁆ : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ)
+      ((⁅su3Gen e, c1 • su3Gen 3 + c2 • su3Gen 4⁆ : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ)) =
+      3 * (c1 ^ 2 + c2 ^ 2) := by
+  rw [Fin.sum_univ_eight]
+  have h0 : ⁅su3Gen 0, c1 • su3Gen 3 + c2 • su3Gen 4⁆ =
+      ((1 / 2) * c1) • su3Gen 6 + (-(1 / 2) * c2) • su3Gen 5 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_0_3, su3Gen_bracket_0_4]; module
+  have h1 : ⁅su3Gen 1, c1 • su3Gen 3 + c2 • su3Gen 4⁆ =
+      ((1 / 2) * c1) • su3Gen 5 + ((1 / 2) * c2) • su3Gen 6 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_1_3, su3Gen_bracket_1_4]; module
+  have h2 : ⁅su3Gen 2, c1 • su3Gen 3 + c2 • su3Gen 4⁆ =
+      ((1 / 2) * c1) • su3Gen 4 + (-(1 / 2) * c2) • su3Gen 3 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_2_3, su3Gen_bracket_2_4]; module
+  have h3 : ⁅su3Gen 3, c1 • su3Gen 3 + c2 • su3Gen 4⁆ = c2 • su3YV := by
+    simp only [lie_add, lie_smul, lie_self, su3Gen_bracket_3_4, smul_zero, zero_add]
+  have h4 : ⁅su3Gen 4, c1 • su3Gen 3 + c2 • su3Gen 4⁆ = (-c1) • su3YV := by
+    simp only [lie_add, lie_smul, lie_self, su3Gen_bracket_4_3, smul_zero, add_zero, smul_neg,
+      neg_smul]
+  have h5 : ⁅su3Gen 5, c1 • su3Gen 3 + c2 • su3Gen 4⁆ =
+      (-(1 / 2) * c1) • su3Gen 1 + ((1 / 2) * c2) • su3Gen 0 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_5_3, su3Gen_bracket_5_4]; module
+  have h6 : ⁅su3Gen 6, c1 • su3Gen 3 + c2 • su3Gen 4⁆ =
+      (-(1 / 2) * c1) • su3Gen 0 + (-(1 / 2) * c2) • su3Gen 1 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_6_3, su3Gen_bracket_6_4]; module
+  have h7 : ⁅su3Gen 7, c1 • su3Gen 3 + c2 • su3Gen 4⁆ =
+      ((Real.sqrt 3 / 2) * c1) • su3Gen 4 + (-(Real.sqrt 3 / 2) * c2) • su3Gen 3 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_7_3, su3Gen_bracket_7_4]; module
+  rw [h0, h1, h2, h3, h4, h5, h6, h7,
+    two_mul_traceBilinForm_pair (by decide), two_mul_traceBilinForm_pair (by decide),
+    two_mul_traceBilinForm_pair (by decide), two_mul_traceBilinForm_su3YV,
+    two_mul_traceBilinForm_su3YV, two_mul_traceBilinForm_pair (by decide),
+    two_mul_traceBilinForm_pair (by decide), two_mul_traceBilinForm_pair (by decide)]
+  have hs : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  linear_combination ((c1 ^ 2 + c2 ^ 2) / 4) * hs
+
+private lemma traceBilinForm_bracket_cartan_sum (K1 K2 : ℝ) :
+    (∑ e : Fin 8, 2 * traceBilinForm (Fin 3)
+      ((⁅su3Gen e, K1 • su3Gen 2 + K2 • su3Gen 7⁆ : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ)
+      ((⁅su3Gen e, K1 • su3Gen 2 + K2 • su3Gen 7⁆ : su (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ)) =
+      3 * (K1 ^ 2 + K2 ^ 2) := by
+  rw [Fin.sum_univ_eight]
+  have h0 : ⁅su3Gen 0, K1 • su3Gen 2 + K2 • su3Gen 7⁆ = (-K1) • su3Gen 1 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_0_2, su3Gen_bracket_0_7, smul_zero, add_zero,
+      smul_neg, neg_smul]
+  have h1 : ⁅su3Gen 1, K1 • su3Gen 2 + K2 • su3Gen 7⁆ = K1 • su3Gen 0 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_1_2, su3Gen_bracket_1_7, smul_zero, add_zero]
+  have h2 : ⁅su3Gen 2, K1 • su3Gen 2 + K2 • su3Gen 7⁆ = 0 := by
+    simp only [lie_add, lie_smul, lie_self, su3Gen_bracket_2_7, smul_zero, add_zero]
+  have h3 : ⁅su3Gen 3, K1 • su3Gen 2 + K2 • su3Gen 7⁆ =
+      (-(1 / 2) * K1 - (Real.sqrt 3 / 2) * K2) • su3Gen 4 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_3_2, su3Gen_bracket_3_7]; module
+  have h4 : ⁅su3Gen 4, K1 • su3Gen 2 + K2 • su3Gen 7⁆ =
+      ((1 / 2) * K1 + (Real.sqrt 3 / 2) * K2) • su3Gen 3 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_4_2, su3Gen_bracket_4_7]; module
+  have h5 : ⁅su3Gen 5, K1 • su3Gen 2 + K2 • su3Gen 7⁆ =
+      ((1 / 2) * K1 - (Real.sqrt 3 / 2) * K2) • su3Gen 6 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_5_2, su3Gen_bracket_5_7]; module
+  have h6 : ⁅su3Gen 6, K1 • su3Gen 2 + K2 • su3Gen 7⁆ =
+      (-(1 / 2) * K1 + (Real.sqrt 3 / 2) * K2) • su3Gen 5 := by
+    simp only [lie_add, lie_smul, su3Gen_bracket_6_2, su3Gen_bracket_6_7]; module
+  have h7 : ⁅su3Gen 7, K1 • su3Gen 2 + K2 • su3Gen 7⁆ = 0 := by
+    simp only [lie_add, lie_smul, lie_self, su3Gen_bracket_7_2, smul_zero, add_zero]
+  rw [h0, h1, h2, h3, h4, h5, h6, h7]
+  simp only [ZeroMemClass.coe_zero, map_zero, mul_zero]
+  rw [two_mul_traceBilinForm_single, two_mul_traceBilinForm_single,
+    two_mul_traceBilinForm_single, two_mul_traceBilinForm_single,
+    two_mul_traceBilinForm_single, two_mul_traceBilinForm_single]
+  have hs : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  linear_combination K2 ^ 2 * hs
+
+/-- Exact trace of the `SU(3)` Branch B gluon mass-squared matrix, reflecting the adjoint Casimir
+`C₂(adj) = 3`: `tr(M²) = 3 g² (c₁² + c₂² + K₁² + K₂²)`. -/
+theorem trace_su3BranchBMassMatrix_eq (g c1 c2 K1 K2 : ℝ) :
+    Matrix.trace (ymGluonMassMatrix su3StructureConst g (su3BranchBMassBg c1 c2 K1 K2)) =
+      3 * g ^ 2 * (c1 ^ 2 + c2 ^ 2 + K1 ^ 2 + K2 ^ 2) := by
+  rw [Matrix.trace]
+  simp only [Matrix.diag_apply, ymGluonMassMatrix_apply]
+  have hrow (a : Fin 8) :
+      (-g ^ 2 * ∑ e : Fin 8, ∑ ρ : Fin 4,
+        minkowskiEta ρ ρ *
+          (∑ c : Fin 8, su3StructureConst e a c * su3BranchBMassBg c1 c2 K1 K2 ρ c) *
+          (∑ d' : Fin 8, su3StructureConst e a d' * su3BranchBMassBg c1 c2 K1 K2 ρ d')) =
+      g ^ 2 * ((∑ e : Fin 8, (su3StructureConst e a 3 * c1 + su3StructureConst e a 4 * c2) ^ 2) +
+        (∑ e : Fin 8, (su3StructureConst e a 2 * K1 + su3StructureConst e a 7 * K2) ^ 2)) := by
+    have hρ (e : Fin 8) :
+        (∑ ρ : Fin 4, minkowskiEta ρ ρ *
+          (∑ c : Fin 8, su3StructureConst e a c * su3BranchBMassBg c1 c2 K1 K2 ρ c) *
+          (∑ d' : Fin 8, su3StructureConst e a d' * su3BranchBMassBg c1 c2 K1 K2 ρ d')) =
+        -((su3StructureConst e a 3 * c1 + su3StructureConst e a 4 * c2) ^ 2 +
+          (su3StructureConst e a 2 * K1 + su3StructureConst e a 7 * K2) ^ 2) := by
+      rw [Fin.sum_univ_four]
+      simp [Fin.sum_univ_eight, minkowskiEta_def]; ring
+    simp_rw [hρ, Finset.sum_neg_distrib, Finset.sum_add_distrib]
+    ring
+  simp_rw [hrow, ← Finset.mul_sum, Finset.sum_add_distrib]
+  have hv : (∑ a : Fin 8, ∑ e : Fin 8,
+      (su3StructureConst e a 3 * c1 + su3StructureConst e a 4 * c2) ^ 2) =
+      3 * (c1 ^ 2 + c2 ^ 2) := by
+    rw [Finset.sum_comm]
+    have hsq (e a : Fin 8) :
+        (su3StructureConst e a 3 * c1 + su3StructureConst e a 4 * c2) ^ 2 =
+        (2 * traceBilinForm (Fin 3)
+          (su3Gen a : Matrix (Fin 3) (Fin 3) ℂ)
+          ((⁅su3Gen e, c1 • su3Gen 3 + c2 • su3Gen 4⁆ : su (Fin 3)) :
+            Matrix (Fin 3) (Fin 3) ℂ)) ^ 2 := by
+      rw [su3StructureConst_eq_neg_bracket e a 3, su3StructureConst_eq_neg_bracket e a 4]
+      simp only [lie_add, lie_smul, AddMemClass.coe_add, SetLike.val_smul,
+        map_add, map_smul, smul_eq_mul]
+      ring
+    simp_rw [hsq, sum_sq_traceBilinForm_su3Gen]
+    exact traceBilinForm_bracket_vspin_sum c1 c2
+  have hk : (∑ a : Fin 8, ∑ e : Fin 8,
+      (su3StructureConst e a 2 * K1 + su3StructureConst e a 7 * K2) ^ 2) =
+      3 * (K1 ^ 2 + K2 ^ 2) := by
+    rw [Finset.sum_comm]
+    have hsq (e a : Fin 8) :
+        (su3StructureConst e a 2 * K1 + su3StructureConst e a 7 * K2) ^ 2 =
+        (2 * traceBilinForm (Fin 3)
+          (su3Gen a : Matrix (Fin 3) (Fin 3) ℂ)
+          ((⁅su3Gen e, K1 • su3Gen 2 + K2 • su3Gen 7⁆ : su (Fin 3)) :
+            Matrix (Fin 3) (Fin 3) ℂ)) ^ 2 := by
+      rw [su3StructureConst_eq_neg_bracket e a 2, su3StructureConst_eq_neg_bracket e a 7]
+      simp only [lie_add, lie_smul, AddMemClass.coe_add, SetLike.val_smul,
+        map_add, map_smul, smul_eq_mul]
+      ring
+    simp_rw [hsq, sum_sq_traceBilinForm_su3Gen]
+    exact traceBilinForm_bracket_cartan_sum K1 K2
+  rw [hv, hk]; ring
+
+/-- Strictly positive trace of the `SU(3)` Branch B gluon mass-squared matrix when `g ≠ 0` and
+the spatial background is non-trivial. -/
+theorem trace_su3BranchBMassMatrix_pos {g c1 c2 K1 K2 : ℝ}
+    (hg : g ≠ 0) (hne : c1 ^ 2 + c2 ^ 2 + K1 ^ 2 + K2 ^ 2 ≠ 0) :
+    0 < Matrix.trace (ymGluonMassMatrix su3StructureConst g (su3BranchBMassBg c1 c2 K1 K2)) := by
+  rw [trace_su3BranchBMassMatrix_eq]
+  have hsum : 0 < c1 ^ 2 + c2 ^ 2 + K1 ^ 2 + K2 ^ 2 :=
+    lt_of_le_of_ne (by positivity) hne.symm
+  positivity
+
+/-! ### Spin-magnetic coupling matrix and Savvidy tachyonic instability -/
+
+/-- Spin-magnetic coupling matrix `S^{ab} = -2 g ∑_c f^{abc} F^c` for fixed Lorentz indices. -/
+def spinMagneticMatrix {d : ℕ} (fstr : Fin d → Fin d → Fin d → ℝ)
+    (g : ℝ) (F : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
+  Matrix.of fun a b ↦ -2 * g * ∑ c : Fin d, fstr a b c * F c
+
+theorem spinMagneticMatrix_def {d : ℕ} (fstr : Fin d → Fin d → Fin d → ℝ)
+    (g : ℝ) (F : Fin d → ℝ) :
+    spinMagneticMatrix fstr g F =
+      Matrix.of fun a b ↦ -2 * g * ∑ c : Fin d, fstr a b c * F c := by
+  unfold spinMagneticMatrix; rfl
+
+@[simp] theorem spinMagneticMatrix_apply {d : ℕ} (fstr : Fin d → Fin d → Fin d → ℝ)
+    (g : ℝ) (F : Fin d → ℝ) (a b : Fin d) :
+    spinMagneticMatrix fstr g F a b = -2 * g * ∑ c : Fin d, fstr a b c * F c := by
+  rw [spinMagneticMatrix_def, Matrix.of_apply]
+
+/-- Explicit `3 × 3` matrix form of `spinMagneticMatrix` in `su(2)`. -/
+theorem spinMagneticMatrix_su2_eq (g : ℝ) (F : Fin 3 → ℝ) :
+    spinMagneticMatrix su2StructureConst g F =
+      (-2 * g) • !![0, F 2, -F 1; -F 2, 0, F 0; F 1, -F 0, 0] := by
+  ext a b
+  rw [spinMagneticMatrix_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_three]
+  fin_cases a <;> fin_cases b <;>
+    (conv_lhs => simp [su2StructureConst_eval]) <;>
+    (conv_rhs => simp)
+
+/-- Spin-magnetic color block for the constant Savvidy magnetic background `F = (0, 0, B)`. -/
+theorem savvidy_spinMagnetic_su2_eq (g B : ℝ) :
+    spinMagneticMatrix su2StructureConst g ![0, 0, B] =
+      (-2 * g * B) • !![0, 1, 0; -1, 0, 0; 0, 0, 0] := by
+  rw [spinMagneticMatrix_su2_eq]
+  ext a b; fin_cases a <;> fin_cases b <;> (conv_lhs => simp) <;> (conv_rhs => simp)
+
+/-- Coupled Lorentz`(x, y)` `⊗` color`(1, 2)` spin-magnetic block for the Savvidy constant
+magnetic background `F_{12} = B T₃`. -/
+noncomputable def savvidyLorentzColorMatrix (g B : ℝ) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
+  Matrix.of fun p q ↦
+    spinMagneticMatrix su2StructureConst g
+      (if p.1 = q.1 then 0 else if p.1 < q.1 then ![0, 0, B] else ![0, 0, -B])
+      p.2.castSucc q.2.castSucc
+
+theorem savvidyLorentzColorMatrix_def (g B : ℝ) :
+    savvidyLorentzColorMatrix g B = Matrix.of fun p q ↦
+      spinMagneticMatrix su2StructureConst g
+        (if p.1 = q.1 then 0 else if p.1 < q.1 then ![0, 0, B] else ![0, 0, -B])
+        p.2.castSucc q.2.castSucc := by
+  unfold savvidyLorentzColorMatrix; rfl
+
+@[simp] theorem savvidyLorentzColorMatrix_apply (g B : ℝ) (p q : Fin 2 × Fin 2) :
+    savvidyLorentzColorMatrix g B p q =
+      if p.1 = q.1 ∨ p.2 = q.2 then 0
+      else if (p.1 = 0 ∧ p.2 = 0) ∨ (p.1 = 1 ∧ p.2 = 1) then -(2 * g * B)
+      else 2 * g * B := by
+  rw [savvidyLorentzColorMatrix_def, Matrix.of_apply, spinMagneticMatrix_su2_eq,
+    Matrix.smul_apply, smul_eq_mul]
+  rcases p with ⟨p1, p2⟩; rcases q with ⟨q1, q2⟩
+  fin_cases p1 <;> fin_cases p2 <;> fin_cases q1 <;> fin_cases q2 <;>
+    (conv_lhs => simp) <;> (conv_rhs => simp)
+
+/-- Symmetry of the Savvidy Lorentz-color spin-magnetic operator. -/
+theorem savvidyLorentzColorMatrix_isSymm (g B : ℝ) :
+    (savvidyLorentzColorMatrix g B).IsSymm := by
+  ext p q
+  rcases p with ⟨p1, p2⟩; rcases q with ⟨q1, q2⟩
+  fin_cases p1 <;> fin_cases p2 <;> fin_cases q1 <;> fin_cases q2 <;> simp
+
+/-- Hermitian property of the Savvidy Lorentz-color spin-magnetic operator. -/
+theorem savvidyLorentzColorMatrix_isHermitian (g B : ℝ) :
+    (savvidyLorentzColorMatrix g B).IsHermitian :=
+  Matrix.isHermitian_iff_isSymm.mpr (savvidyLorentzColorMatrix_isSymm g B)
+
+/-- Tachyonic Savvidy eigenvector `v = (1, 0; 0, 1)` with eigenvalue `-2 g B`. -/
+theorem savvidyLorentzColorMatrix_eigenvector (g B : ℝ) :
+    let v : Fin 2 × Fin 2 → ℝ := fun p ↦ if p.1 = p.2 then 1 else 0
+    v ≠ 0 ∧ savvidyLorentzColorMatrix g B *ᵥ v = (-2 * g * B) • v := by
+  intro v
+  refine ⟨fun h ↦ by simpa [v] using congr_fun h (0, 0), ?_⟩
+  ext p; rcases p with ⟨p1, p2⟩
+  simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, Fintype.sum_prod_type,
+    Fin.sum_univ_two, v]
+  fin_cases p1 <;> fin_cases p2 <;> (conv_lhs => simp) <;> (conv_rhs => simp)
+
+/-- Negative quadratic form `v⋆ M v = -4 g B` on the Savvidy tachyonic mode. -/
+theorem savvidyLorentzColorMatrix_quadratic_eq (g B : ℝ) :
+    let v : Fin 2 × Fin 2 → ℝ := fun p ↦ if p.1 = p.2 then 1 else 0
+    star v ⬝ᵥ (savvidyLorentzColorMatrix g B *ᵥ v) = -4 * g * B := by
+  intro v
+  have hv := (savvidyLorentzColorMatrix_eigenvector g B).2
+  rw [hv]
+  simp only [star_trivial, dotProduct, Pi.smul_apply, smul_eq_mul, Fintype.sum_prod_type,
+    Fin.sum_univ_two, v]
+  norm_num; ring
+
+/-- The constant-field Savvidy spin-magnetic operator fails positive semi-definiteness whenever
+`0 < g * B`. -/
+theorem savvidyLorentzColorMatrix_not_posSemidef {g B : ℝ} (hgB : 0 < g * B) :
+    ¬ (savvidyLorentzColorMatrix g B).PosSemidef := by
+  intro hpsd
+  have hnonneg := hpsd.dotProduct_mulVec_nonneg (fun p : Fin 2 × Fin 2 ↦ if p.1 = p.2 then 1 else 0)
+  rw [savvidyLorentzColorMatrix_quadratic_eq g B] at hnonneg
+  linarith
+
+/-! ### `SU(2)` color waves and `SU(3)` resonances: spin-magnetic averages -/
+
+/-- Explicit `SU(2)` spin-magnetic matrix for `F_{0x} = (ω f', -Ω f, 0)`. -/
+theorem su2Wave_spinMagnetic_eq (g ω : ℝ) (Ω f : ℝ → ℝ) (v : ℝ) :
+    spinMagneticMatrix su2StructureConst g ![ω * deriv f v, -Ω v * f v, 0] =
+      (-2 * g) •
+        !![0, 0, Ω v * f v; 0, 0, ω * deriv f v; -(Ω v * f v), -(ω * deriv f v), 0] := by
+  rw [spinMagneticMatrix_su2_eq]
+  ext a b; fin_cases a <;> fin_cases b <;> (conv_lhs => simp) <;> (conv_rhs => simp)
+
+/-- Exact rotated-frame `F_{01}` (`F_{tx}`) field strength for `su2WaveEllipticRayAnsatz`:
+`F_{01} = (-ω f'(v)) T₁(v) + (α f(v)²) T₂(v)`. -/
+theorem ymFieldStrength_su2WaveEllipticRayAnsatz_01 (ω k lam κ α A : ℝ) (x : Fin 4 → ℝ) :
+    ymFieldStrength (su2WaveEllipticRayAnsatz ω k lam κ α A) 0 1 x =
+      (-ω * deriv (ellipticWaveProfile lam A) (su2WavePhase ω k x)) •
+          su2RotT1 (su2WavePhase ω k x) +
+        (α * ellipticWaveProfile lam A (su2WavePhase ω k x) ^ 2) •
+          su2RotT2 (su2WavePhase ω k x) := by
+  rw [su2WaveEllipticRayAnsatz_def,
+    ymFieldStrength_su2WaveAnsatz_01 ω k _ _ _ _ x
+      ((differentiable_ellipticWaveProfile lam A).differentiableAt),
+    su2WaveOmega_apply]
+  congr 1
+  ring_nf
+
+/-- For Branch A (`Ω = 0`), every entry of the `SU(2)` wave spin-magnetic matrix has vanishing
+period integral over `[0, T]`. -/
+theorem intervalIntegral_su2Wave_branchA_spinMagnetic_eq_zero (g ω : ℝ) {lam A : ℝ}
+    (hlam : 0 < lam) (hA : A ≠ 0) (i j : Fin 3) :
+    ∫ v in (0 : ℝ)..ellipticWavePeriod lam A,
+      spinMagneticMatrix su2StructureConst g
+        ![ω * deriv (ellipticWaveProfile lam A) v, 0, 0] i j = 0 := by
+  have hint_df : ∫ v in (0 : ℝ)..ellipticWavePeriod lam A,
+      deriv (ellipticWaveProfile lam A) v = 0 :=
+    intervalIntegral_deriv_ellipticWaveProfile_eq_zero hlam hA
+  simp_rw [spinMagneticMatrix_su2_eq, Matrix.smul_apply, smul_eq_mul]
+  fin_cases i <;> fin_cases j
+  all_goals simp [intervalIntegral.integral_const_mul, hint_df]
+
+/-- For the linearized `R-M-SM-v2` Eq. (560) spin-magnetic matrix (`-α f(v)` linear in `f`),
+every entry integrates to `0` over `[0, T]`. -/
+theorem intervalIntegral_su2Wave_linearizedSM_spinMagnetic_eq_zero (g ω α : ℝ) {lam A : ℝ}
+    (hlam : 0 < lam) (hA : A ≠ 0) (i j : Fin 3) :
+    ∫ v in (0 : ℝ)..ellipticWavePeriod lam A,
+      spinMagneticMatrix su2StructureConst g
+        ![ω * deriv (ellipticWaveProfile lam A) v, -(α * ellipticWaveProfile lam A v), 0] i j =
+      0 := by
+  have hint_f : ∫ v in (0 : ℝ)..ellipticWavePeriod lam A, ellipticWaveProfile lam A v = 0 :=
+    intervalIntegral_ellipticWaveProfile_eq_zero hlam hA
+  have hint_df : ∫ v in (0 : ℝ)..ellipticWavePeriod lam A,
+      deriv (ellipticWaveProfile lam A) v = 0 :=
+    intervalIntegral_deriv_ellipticWaveProfile_eq_zero hlam hA
+  simp_rw [spinMagneticMatrix_su2_eq, Matrix.smul_apply, smul_eq_mul]
+  fin_cases i <;> fin_cases j
+  all_goals simp [intervalIntegral.integral_const_mul, hint_df, hint_f]
+
+/-- Exact `(0, 2)` period integral for the true nonlinear `Ω(v) f(v) = α f(v)²` term in
+`spinMagneticMatrix` when `Ω v = α * ellipticWaveProfile lam A v`. -/
+theorem intervalIntegral_su2Wave_exactRay_spinMagnetic_02_eq (g ω α lam A : ℝ) :
+    ∫ v in (0 : ℝ)..ellipticWavePeriod lam A,
+      spinMagneticMatrix su2StructureConst g
+        ![ω * deriv (ellipticWaveProfile lam A) v,
+          -(α * ellipticWaveProfile lam A v) * ellipticWaveProfile lam A v, 0] 0 2 =
+      -2 * g * α *
+        ∫ v in (0 : ℝ)..ellipticWavePeriod lam A, ellipticWaveProfile lam A v ^ 2 := by
+  have h02 (v : ℝ) :
+      spinMagneticMatrix su2StructureConst g
+        ![ω * deriv (ellipticWaveProfile lam A) v,
+          -(α * ellipticWaveProfile lam A v) * ellipticWaveProfile lam A v, 0] 0 2 =
+        (-2 * g * α) * ellipticWaveProfile lam A v ^ 2 := by
+    rw [spinMagneticMatrix_su2_eq]; simp; ring
+  simp_rw [h02, intervalIntegral.integral_const_mul]
+
+/-- Non-vanishing `(0, 2)` period integral for the exact nonlinear `α f(v)²` coupling when
+`g ≠ 0`, `α ≠ 0`, `0 < λ`, `0 < A`. -/
+theorem intervalIntegral_su2Wave_exactRay_spinMagnetic_02_ne_zero {g ω α lam A : ℝ}
+    (hg : g ≠ 0) (hα : α ≠ 0) (hlam : 0 < lam) (hA : 0 < A) :
+    ∫ v in (0 : ℝ)..ellipticWavePeriod lam A,
+      spinMagneticMatrix su2StructureConst g
+        ![ω * deriv (ellipticWaveProfile lam A) v,
+          -(α * ellipticWaveProfile lam A v) * ellipticWaveProfile lam A v, 0] 0 2 ≠ 0 := by
+  rw [intervalIntegral_su2Wave_exactRay_spinMagnetic_02_eq]
+  have hint := (zero_lt_intervalIntegral_sq_ellipticWaveProfile hlam hA).ne'
+  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hg) hα) hint
+
+/-- Color components of `F_{tx}` for the `SU(3)` Branch B resonance under kinetic cancellation. -/
+noncomputable def su3ResonanceFtx (R_V θ_V : ℝ → ℝ) (t : ℝ) : Fin 8 → ℝ :=
+  fun a ↦
+    if a = 3 then deriv R_V t * Real.cos (θ_V t)
+    else if a = 4 then deriv R_V t * Real.sin (θ_V t)
+    else 0
+
+theorem su3ResonanceFtx_def (R_V θ_V : ℝ → ℝ) (t : ℝ) :
+    su3ResonanceFtx R_V θ_V t = fun a ↦
+      if a = 3 then deriv R_V t * Real.cos (θ_V t)
+      else if a = 4 then deriv R_V t * Real.sin (θ_V t)
+      else 0 := by
+  unfold su3ResonanceFtx; rfl
+
+@[simp] theorem su3ResonanceFtx_apply (R_V θ_V : ℝ → ℝ) (t : ℝ) (a : Fin 8) :
+    su3ResonanceFtx R_V θ_V t a =
+      if a = 3 then deriv R_V t * Real.cos (θ_V t)
+      else if a = 4 then deriv R_V t * Real.sin (θ_V t)
+      else 0 := by
+  rw [su3ResonanceFtx_def]
+
+/-- Wiring of `ymFieldStrength (su3PolarAnsatz ...)` under kinetic cancellation
+`c̃_V = -θ̇_V` to `su3ResonanceFtx`. -/
+theorem ymFieldStrength_su3PolarAnsatz_01_eq_su3ResonanceFtx
+    (c0 Γ R_V θ_V θ_U K1 K2 : ℝ → ℝ) {x : Fin 4 → ℝ}
+    (hRV : DifferentiableAt ℝ R_V (x 0)) (hθV : DifferentiableAt ℝ θ_V (x 0))
+    (hlock : su3TildeCV c0 Γ (x 0) = -deriv θ_V (x 0)) :
+    ymFieldStrength (su3PolarAnsatz c0 Γ R_V θ_V 0 θ_U K1 K2) 0 1 x =
+      ∑ a : Fin 8, su3ResonanceFtx R_V θ_V (x 0) a • su3Gen a := by
+  rw [su3_kinetic_cancellation_F01 c0 Γ R_V θ_V 0 θ_U K1 K2 hRV hθV hlock]
+  simp [Fin.sum_univ_eight]
+
+/-- General entry formula for
+`spinMagneticMatrix su3StructureConst g (su3ResonanceFtx R_V θ_V t)`. -/
+theorem su3Resonance_spinMagnetic_eq (g : ℝ) (R_V θ_V : ℝ → ℝ) (t : ℝ) (a b : Fin 8) :
+    spinMagneticMatrix su3StructureConst g (su3ResonanceFtx R_V θ_V t) a b =
+      (-2 * g * (su3StructureConst a b 3 * Real.cos (θ_V t) +
+        su3StructureConst a b 4 * Real.sin (θ_V t))) * deriv R_V t := by
+  rw [spinMagneticMatrix_apply, Fin.sum_univ_eight]
+  simp; ring
+
+/-- Explicit `S_{tx}^{35}`, `S_{tx}^{34}`, `S_{tx}^{85}`, `S_{tx}^{84}` entries (0-based indices
+`(2,4)`, `(2,3)`, `(7,4)`, `(7,3)`). -/
+theorem su3Resonance_spinMagnetic_cartan_vspin (g : ℝ) (R_V θ_V : ℝ → ℝ) (t : ℝ) :
+    spinMagneticMatrix su3StructureConst g (su3ResonanceFtx R_V θ_V t) 2 4 =
+      g * deriv R_V t * Real.cos (θ_V t) ∧
+    spinMagneticMatrix su3StructureConst g (su3ResonanceFtx R_V θ_V t) 2 3 =
+      -g * deriv R_V t * Real.sin (θ_V t) ∧
+    spinMagneticMatrix su3StructureConst g (su3ResonanceFtx R_V θ_V t) 7 4 =
+      Real.sqrt 3 * g * deriv R_V t * Real.cos (θ_V t) ∧
+    spinMagneticMatrix su3StructureConst g (su3ResonanceFtx R_V θ_V t) 7 3 =
+      -(Real.sqrt 3 * g * deriv R_V t * Real.sin (θ_V t)) := by
+  simp only [su3Resonance_spinMagnetic_eq, su3StructureConst_243, su3StructureConst_self_right,
+    su3StructureConst_234, su3StructureConst_743, su3StructureConst_734]
+  refine ⟨by ring, by ring, by ring, by ring⟩
+
+/-- Fundamental theorem of calculus for any `T`-periodic `C¹` function: `∫₀ᵀ R_V'(t) dt = 0`. -/
+theorem intervalIntegral_deriv_periodic_eq_zero {R_V : ℝ → ℝ} {T : ℝ}
+    (hC1 : ContDiff ℝ 1 R_V) (hper : Function.Periodic R_V T) :
+    ∫ t in (0 : ℝ)..T, deriv R_V t = 0 := by
+  have hdiff : ∀ x ∈ Set.uIcc 0 T, DifferentiableAt ℝ R_V x :=
+    fun x _ ↦ (hC1.differentiable one_ne_zero).differentiableAt
+  have hint : IntervalIntegrable (deriv R_V) MeasureTheory.volume 0 T :=
+    (hC1.continuous_deriv le_rfl).intervalIntegrable 0 T
+  rw [intervalIntegral.integral_deriv_eq_sub hdiff hint]
+  have hT : R_V T = R_V 0 := by simpa using hper 0
+  linarith
+
+/-- For any `T`-periodic `C¹` amplitude `R_V` and constant phase `θ_V`, every entry `(i, j)` of the
+`SU(3)` resonance spin-magnetic matrix integrates to `0` over `[0, T]`. -/
+theorem intervalIntegral_su3Resonance_spinMagnetic_eq_zero (g θ0 : ℝ) {R_V : ℝ → ℝ} {T : ℝ}
+    (hC1 : ContDiff ℝ 1 R_V) (hper : Function.Periodic R_V T) (i j : Fin 8) :
+    ∫ t in (0 : ℝ)..T,
+      spinMagneticMatrix su3StructureConst g (su3ResonanceFtx R_V (fun _ ↦ θ0) t) i j = 0 := by
+  simp_rw [su3Resonance_spinMagnetic_eq, intervalIntegral.integral_const_mul,
+    intervalIntegral_deriv_periodic_eq_zero hC1 hper, mul_zero]
+
+/-! ### Cylindrical flux tube asymptotic eigenvalues (`SM Sec. V.C`) -/
+
+/-- In Branch C (`Φ = const n`, `c₂ = 0`), cylindrical `F_{12}` (`F_{rφ}`) reduces purely to
+`(r c₁)'(r) T₁(θ)`. -/
+theorem cylFieldStrength_helicalFluxAnsatz_12_branchC (n k ω : ℝ) {K W c1 : ℝ → ℝ}
+    {x : Fin 4 → ℝ} (hc1 : DifferentiableAt ℝ c1 (x 1)) :
+    cylFieldStrength (helicalFluxAnsatz n k ω K (fun _ ↦ n) W c1 0) 1 2 x =
+      deriv (fun s ↦ s * c1 s) (x 1) • su2RotT1 (helicalPhase n k ω x) := by
+  rw [cylFieldStrength_helicalFluxAnsatz_12 n k ω (differentiableAt_const n) hc1]
+  have hphi : helicalPhiTilde n (fun _ ↦ n) = fun _ ↦ 0 := by
+    ext r; simp [helicalPhiTilde_apply]
+  rw [hphi, deriv_const', zero_smul, zero_add]
+
+/-- Explicit `SU(2)` spin-magnetic matrix for the flux-tube field `F_{rφ} = (r c₁)' T₁`. -/
+theorem fluxTube_spinMagnetic_eq (g d_rc1 : ℝ) :
+    spinMagneticMatrix su2StructureConst g ![d_rc1, 0, 0] =
+      (-2 * g * d_rc1) • !![0, 0, 0; 0, 0, 1; 0, -1, 0] := by
+  rw [spinMagneticMatrix_su2_eq]
+  ext a b; fin_cases a <;> fin_cases b <;> (conv_lhs => simp) <;> (conv_rhs => simp)
+
+/-- Coupled Lorentz`(r, φ)` `⊗` color`(2, 3)` spin-magnetic operator for the cylindrical flux
+tube. -/
+noncomputable def fluxTubeLorentzColorMatrix (g d_rc1 : ℝ) :
+    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
+  Matrix.of fun p q ↦
+    spinMagneticMatrix su2StructureConst g
+      (if p.1 = q.1 then 0 else if p.1 < q.1 then ![d_rc1, 0, 0] else ![-d_rc1, 0, 0])
+      p.2.succ q.2.succ
+
+theorem fluxTubeLorentzColorMatrix_def (g d_rc1 : ℝ) :
+    fluxTubeLorentzColorMatrix g d_rc1 = Matrix.of fun p q ↦
+      spinMagneticMatrix su2StructureConst g
+        (if p.1 = q.1 then 0 else if p.1 < q.1 then ![d_rc1, 0, 0] else ![-d_rc1, 0, 0])
+        p.2.succ q.2.succ := by
+  unfold fluxTubeLorentzColorMatrix; rfl
+
+@[simp] theorem fluxTubeLorentzColorMatrix_apply (g d_rc1 : ℝ) (p q : Fin 2 × Fin 2) :
+    fluxTubeLorentzColorMatrix g d_rc1 p q =
+      if p.1 = q.1 ∨ p.2 = q.2 then 0
+      else if (p.1 = 0 ∧ p.2 = 0) ∨ (p.1 = 1 ∧ p.2 = 1) then -(2 * g * d_rc1)
+      else 2 * g * d_rc1 := by
+  rw [fluxTubeLorentzColorMatrix_def, Matrix.of_apply, spinMagneticMatrix_su2_eq,
+    Matrix.smul_apply, smul_eq_mul]
+  rcases p with ⟨p1, p2⟩; rcases q with ⟨q1, q2⟩
+  fin_cases p1 <;> fin_cases p2 <;> fin_cases q1 <;> fin_cases q2 <;>
+    (conv_lhs => simp) <;> (conv_rhs => simp)
+
+/-- Symmetry of the cylindrical flux-tube Lorentz-color spin-magnetic operator. -/
+theorem fluxTubeLorentzColorMatrix_isSymm (g d_rc1 : ℝ) :
+    (fluxTubeLorentzColorMatrix g d_rc1).IsSymm := by
+  ext p q
+  rcases p with ⟨p1, p2⟩; rcases q with ⟨q1, q2⟩
+  fin_cases p1 <;> fin_cases p2 <;> fin_cases q1 <;> fin_cases q2 <;> simp
+
+/-- Hermitian property of the cylindrical flux-tube Lorentz-color spin-magnetic operator. -/
+theorem fluxTubeLorentzColorMatrix_isHermitian (g d_rc1 : ℝ) :
+    (fluxTubeLorentzColorMatrix g d_rc1).IsHermitian :=
+  Matrix.isHermitian_iff_isSymm.mpr (fluxTubeLorentzColorMatrix_isSymm g d_rc1)
+
+/-- Real eigenvector of `fluxTubeLorentzColorMatrix g d_rc1` with eigenvalue `+2 g d_rc1`. -/
+theorem fluxTubeLorentzColorMatrix_eigenvector_pos (g d_rc1 : ℝ) :
+    let v : Fin 2 × Fin 2 → ℝ := fun p ↦ if p.1 ≠ p.2 then 1 else 0
+    v ≠ 0 ∧ fluxTubeLorentzColorMatrix g d_rc1 *ᵥ v = (2 * g * d_rc1) • v := by
+  intro v
+  refine ⟨fun h ↦ by simpa [v] using congr_fun h (0, 1), ?_⟩
+  ext p; rcases p with ⟨p1, p2⟩
+  simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, Fintype.sum_prod_type,
+    Fin.sum_univ_two, v]
+  fin_cases p1 <;> fin_cases p2 <;> (conv_lhs => simp) <;> (conv_rhs => simp)
+
+/-- Real eigenvector of `fluxTubeLorentzColorMatrix g d_rc1` with eigenvalue `-2 g d_rc1`. -/
+theorem fluxTubeLorentzColorMatrix_eigenvector_neg (g d_rc1 : ℝ) :
+    let v : Fin 2 × Fin 2 → ℝ := fun p ↦ if p.1 = p.2 then 1 else 0
+    v ≠ 0 ∧ fluxTubeLorentzColorMatrix g d_rc1 *ᵥ v = (-2 * g * d_rc1) • v := by
+  intro v
+  refine ⟨fun h ↦ by simpa [v] using congr_fun h (0, 0), ?_⟩
+  ext p; rcases p with ⟨p1, p2⟩
+  simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, Fintype.sum_prod_type,
+    Fin.sum_univ_two, v]
+  fin_cases p1 <;> fin_cases p2 <;> (conv_lhs => simp) <;> (conv_rhs => simp)
+
+/-- Exact Bessel derivative identity `(r · C K₁(M r))' = -C M r K₀(M r)` for `0 < M`, `0 < r`. -/
+theorem deriv_mul_besselK_one (C : ℝ) {M r : ℝ} (hM : 0 < M) (hr : 0 < r) :
+    deriv (fun s ↦ s * (C * Real.besselK 1 (M * s))) r =
+      -C * M * r * Real.besselK 0 (M * r) := by
+  have hx : 0 < M * r := mul_pos hM hr
+  have hlin : HasDerivAt (fun s : ℝ ↦ M * s) M r := by
+    simpa using (hasDerivAt_id r).const_mul M
+  have hk1 : HasDerivAt (fun s : ℝ ↦ C * Real.besselK 1 (M * s))
+      (C * (-(Real.besselK (1 - 1) (M * r) + Real.besselK (1 + 1) (M * r)) / 2 * M)) r :=
+    ((Real.hasDerivAt_besselK 1 hx).comp r hlin).const_mul C
+  have hprod : HasDerivAt (fun s : ℝ ↦ s * (C * Real.besselK 1 (M * s)))
+      (1 * (C * Real.besselK 1 (M * r)) +
+        r * (C * (-(Real.besselK (1 - 1) (M * r) + Real.besselK (1 + 1) (M * r)) / 2 * M))) r :=
+    (hasDerivAt_id r).mul hk1
+  have hrec := Real.besselK_add_one_sub_besselK_sub_one 1 hx
+  norm_num at hrec
+  rw [hprod.deriv]
+  have h10 : (1 - 1 : ℝ) = 0 := by norm_num
+  have h11 : (1 + 1 : ℝ) = 2 := by norm_num
+  rw [h10, h11]
+  have hk2 : Real.besselK 2 (M * r) =
+      Real.besselK 0 (M * r) + 2 / (M * r) * Real.besselK 1 (M * r) := by linarith
+  rw [hk2]
+  field_simp [hM.ne', hr.ne']
+  ring
+
+/-- Upper effective squared mass eigenvalue `μ_+²(r) = M² + 2 g (r c₁)'` in Branch C. -/
+noncomputable def fluxTubeEffMassPlus (C g M r : ℝ) : ℝ :=
+  M ^ 2 + 2 * g * deriv (fun s ↦ s * (C * Real.besselK 1 (M * s))) r
+
+theorem fluxTubeEffMassPlus_def (C g M : ℝ) :
+    fluxTubeEffMassPlus C g M = fun r ↦
+      M ^ 2 + 2 * g * deriv (fun s ↦ s * (C * Real.besselK 1 (M * s))) r := by
+  unfold fluxTubeEffMassPlus; rfl
+
+@[simp] theorem fluxTubeEffMassPlus_apply (C g M r : ℝ) :
+    fluxTubeEffMassPlus C g M r =
+      M ^ 2 + 2 * g * deriv (fun s ↦ s * (C * Real.besselK 1 (M * s))) r := by
+  rw [fluxTubeEffMassPlus_def]
+
+/-- Lower effective squared mass eigenvalue `μ_-²(r) = M² - 2 g (r c₁)'` in Branch C. -/
+noncomputable def fluxTubeEffMassMinus (C g M r : ℝ) : ℝ :=
+  M ^ 2 - 2 * g * deriv (fun s ↦ s * (C * Real.besselK 1 (M * s))) r
+
+theorem fluxTubeEffMassMinus_def (C g M : ℝ) :
+    fluxTubeEffMassMinus C g M = fun r ↦
+      M ^ 2 - 2 * g * deriv (fun s ↦ s * (C * Real.besselK 1 (M * s))) r := by
+  unfold fluxTubeEffMassMinus; rfl
+
+@[simp] theorem fluxTubeEffMassMinus_apply (C g M r : ℝ) :
+    fluxTubeEffMassMinus C g M r =
+      M ^ 2 - 2 * g * deriv (fun s ↦ s * (C * Real.besselK 1 (M * s))) r := by
+  rw [fluxTubeEffMassMinus_def]
+
+private lemma tendsto_deriv_mul_besselK_one_atTop (C : ℝ) {M : ℝ} (hM : 0 < M) :
+    Tendsto (fun r ↦ deriv (fun s ↦ s * (C * Real.besselK 1 (M * s))) r) atTop (𝓝 0) := by
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  have hexp : Tendsto (fun r : ℝ ↦ |C| * Real.sqrt 2 * ((M * r) ^ 1 * Real.exp (-(M * r))))
+      atTop (𝓝 0) := by
+    have h1 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
+      (tendsto_id.const_mul_atTop hM)
+    simpa using h1.const_mul (|C| * Real.sqrt 2)
+  refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ hexp
+  filter_upwards [eventually_ge_atTop (1 / M)] with r hr
+  have hMr : 1 ≤ M * r := (div_le_iff₀' hM).mp hr
+  have hMr0 : 0 < M * r := zero_lt_one.trans_le hMr
+  have hr0 : 0 < r := (div_pos one_pos hM).trans_le hr
+  rw [deriv_mul_besselK_one C hM hr0, Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_neg,
+    abs_of_pos hM, abs_of_pos hr0, abs_of_pos (Real.besselK_pos 0 hMr0)]
+  have hb : Real.besselK 0 (M * r) ≤ Real.sqrt 2 * Real.exp (-(M * r)) :=
+    (Real.besselK_zero_le_sqrt_two_div_mul_exp_neg hMr0).trans
+      (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (div_le_self two_pos.le hMr))
+        (Real.exp_pos _).le)
+  calc |C| * M * r * Real.besselK 0 (M * r)
+      ≤ |C| * M * r * (Real.sqrt 2 * Real.exp (-(M * r))) := by gcongr
+    _ = |C| * Real.sqrt 2 * ((M * r) ^ 1 * Real.exp (-(M * r))) := by ring
+
+/-- Asymptotic convergence `μ_+²(r) → M²` as `r → ∞` for any `0 < M`. -/
+theorem tendsto_fluxTubeEffMassPlus_atTop (C g : ℝ) {M : ℝ} (hM : 0 < M) :
+    Tendsto (fluxTubeEffMassPlus C g M) atTop (𝓝 (M ^ 2)) := by
+  rw [fluxTubeEffMassPlus_def]
+  simpa using tendsto_const_nhds.add ((tendsto_deriv_mul_besselK_one_atTop C hM).const_mul (2 * g))
+
+/-- Asymptotic convergence `μ_-²(r) → M²` as `r → ∞` for any `0 < M`. -/
+theorem tendsto_fluxTubeEffMassMinus_atTop (C g : ℝ) {M : ℝ} (hM : 0 < M) :
+    Tendsto (fluxTubeEffMassMinus C g M) atTop (𝓝 (M ^ 2)) := by
+  rw [fluxTubeEffMassMinus_def]
+  simpa using tendsto_const_nhds.sub ((tendsto_deriv_mul_besselK_one_atTop C hM).const_mul (2 * g))
+
+end Papers.arxiv_2605_06379

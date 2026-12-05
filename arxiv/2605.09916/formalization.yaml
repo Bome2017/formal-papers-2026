@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.09916"
+  description: "Lean 4 formalization of \"The Observable Wasserstein Distance\" (arXiv:2605.09916)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Observable Wasserstein Distance"
+    authors:
+      - "Edivaldo Lopes dos Santos"
+      - "Leandro Vicente Mauri"
+      - "Washington Mio"
+      - "Tom Needham"
+    id: "https://arxiv.org/abs/2605.09916"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.09916"
+    source_category: "arxiv"
+    arxiv: "2605.09916"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-14"
+    updated_date: "2026-08-18"
+    note: "source_tarball_sha256=bfe5e427efeaedfd6771819b4a9997a1c5024ba37e810a881f14a347e40929bc"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "cs.LG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

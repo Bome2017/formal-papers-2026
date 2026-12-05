@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.00047"
+  description: "Lean 4 formalization of \"A revised and extended version of McShane-Whitney extensions for fuzzy Lipschitz maps\" (arXiv:2605.00047)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A revised and extended version of McShane-Whitney extensions for fuzzy Lipschitz maps"
+    authors:
+      - "Eduardo Jiménez-Fernández"
+      - "Jesús Rodríguez-López"
+      - "Aurora Sánchez-Martín-Orozco"
+      - "Enrique A. Sánchez-Pérez"
+    id: "https://arxiv.org/abs/2605.00047"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.00047"
+    source_category: "arxiv"
+    arxiv: "2605.00047"
+    arxiv_version: "v1"
+    submitted_date: "2026-04-29"
+    updated_date: "2026-05-04"
+    doi: "10.1016/j.fss.2025.109731"
+    venue: "Fuzzy Sets and Systems 529 (2026) 109731"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

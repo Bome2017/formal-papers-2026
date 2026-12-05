@@ -1,0 +1,171 @@
+# Morrey's Derivation of Hydrodynamics from Statistical Mechanics: A Modern Exposition (`arXiv:2608.10612v1`)
+
+Lean 4 formalization of Yuyang Wang, *"Morrey's Derivation of Hydrodynamics from Statistical Mechanics: A Modern Exposition"* (`arXiv:2608.10612v1`, `https://arxiv.org/abs/2608.10612`), in `namespace Papers.arxiv_2608_10612` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Scope Overview
+
+This formalization covers all mathematical definitions, structural assumptions, lemmas, theorems, balance laws, Mayer cluster-expansion estimates, hydrodynamic entropy identities, and appendix *a priori* bounds in `main.tex` (`arXiv:2608.10612v1`) under standard Lean axioms:
+
+- **Proved from the paper's structural assumptions (`HasMorreyScaling`, `HasMorreyPairPotential`, `IsCellDecomposition`)**: *a priori* pair-sum, virial-force, energy, and second-moment bounds (Appendix A, Lemmas 7–8 and Theorems 5–6); Liouville equation, BBGKY marginals, relative-coordinate hierarchy, and microscopic balance laws for mass, momentum, potential energy, and total energy (Sections 1–2); coarea construction of the microcanonical cell-constrained phase-space measures, discrete Fourier evolution identities, and Arzelà–Ascoli compactness Theorem 2 (Sections 3–4); exact intra-cell momentum spherical-shell integration and configuration factorization (Section 5); partition-integral lower/upper bounds, log-convexity, density/temperature derivatives, compact-uniform subsequential limits, and shifted-temperature power-ratio asymptotics Lemmas 1–4 (Section 6.1); limiting hierarchy equivalence Theorem 4, Mayer cluster recursion Lemma 5, Ursell tree-graph bounds, Lagrange–Bürmann activity inversion, and low-density power-series convergence for $g_l$ (Section 7); equilibrium stress isotropy Lemma 6, virial equation of state, Gibbs entropy differential, and adiabatic entropy transport along smooth Euler solutions (Section 8).
+- **Theorems conditioned on the paper's explicitly stated hypotheses and open conjectures**:
+  - **Theorem 1 (`EulerClosureWitness`, `WeakEulerBalance`)**: conditioned on `IsLocalEquilibrium` (Definition 1), accompanied by a concrete non-vacuous constant-state Poisson–Maxwellian local-equilibrium witness (`IdealGasMeasure`, `IdealGasLiouville`, `IdealGasWitness`). Note that Theorem 1 is formalized for smooth finite-range pair potentials (`IsFiniteRangeSmoothPotential`, instantiated on both `Φ = 0` and the nontrivial cubic bump `isFiniteRangeSmoothPotential_cubicBump`), matching the De Masi–Ianiro–Pellegrinotti–Presutti (1984) formulation cited in Section 1.2 (`main.tex:285–376`).
+  - **Theorem 3 (`OneCellGibbsLimit`)**: conditioned on the subsequential partition limit `C_fam`, `C_fam 0 ρ₀ B₀ > 0`, differentiability in $b$ at $B_0$, and the correlation bound `(6.3)` (`OneCellCorrelationBound`, explicitly noted as unproved in the paper's Remark at `main.tex:1754`). Both the fixed-$x \in \mathrm{int}\,R$ convergence (`theorem_6_1_oneCell_gibbs_limit_at_x`, matching Remark `main.tex:1686` without Conjecture 4) and the joint $(x, u, \xi, v)$ convergence on compact $R' \subset \mathrm{int}\,R$ (`theorem_6_1_oneCell_gibbs_limit_joint`, additionally assuming Open Conjecture 4 `DiffXBoundedConjecture` at `main.tex:2520–2522`) are formalized.
+  - **Open Conjectures 1–4 (`main.tex:1018, 1023, 1595, 2520`)**: highlighted in the paper's roadmap (`main.tex:3174–3445`, Figure 1) as open problems in Morrey's program and formalized as explicit `Prop` definitions (`FourierEnergyCompactnessConjecture`, `ConstrainedMarginalBalanceConjecture`, `OneCellLimitConjecture`, `DiffXBoundedConjecture`).
+- **Statement discrepancies and repairs**: Local sign, exponent, prefactor, and shift discrepancies in compiled display equations of `arXiv:2608.10612v1` are accompanied by machine-checked counterexamples and repaired statements under standard Lean axioms; see [Formalization Notes](#formalization-notes).
+
+## Source & Attribution
+
+- **Title**: *Morrey's Derivation of Hydrodynamics from Statistical Mechanics: A Modern Exposition*
+- **Author / Creator**: Yuyang Wang
+- **Source**: `https://arxiv.org/abs/2608.10612` (`arXiv:2608.10612v1`, category `math.AP`)
+- **Copyright**: Copyright © 2026 Yuyang Wang (the author(s)).
+- **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical summary `https://creativecommons.org/licenses/by/4.0/`, full legal code `https://creativecommons.org/licenses/by/4.0/legalcode`.
+- **Disclaimer of Warranties**: The original work is licensed "as-is" without warranties or conditions of any kind (see Section 5 of CC BY 4.0 at `https://creativecommons.org/licenses/by/4.0/legalcode`).
+- **Modifications / Adaptation Notice**: This directory and umbrella file (`Papers/arxiv-2608.10612.lean` and `Papers/arxiv-2608.10612/**`) constitute an adapted work (AI-generated Lean 4 formalization and accompanying Markdown documentation) translated and adapted from the preprint `arXiv:2608.10612v1`, including formal counterexamples and repaired statements for local formula discrepancies documented in [Formalization Notes](#formalization-notes).
+- **Non-Endorsement**: Nothing in this adaptation constitutes or implies permission to assert or imply that the original author or licensor endorses this formalization or its use.
+
+## Module Architecture (51 Submodules + Umbrella)
+
+| Module | Lines | Main Contents |
+| :--- | ---: | :--- |
+| `Defs.lean` | 853 | `Space3`, `Config3`, `Phase3`, `HasMorreyScaling` `(1.1)`, `HasMorreyPairPotential` (`(1.2)`, Assumption 1), Newtonian flow `(1.3)`, Koopman/Liouville `(1.7)`–`(1.8)`, Gibbs & `IsLocalEquilibrium` `(1.9)`–`(1.12)`, `IsCellDecomposition` `(3.0)`–`(3.6)`, `FourierEnergyCompactnessConjecture` (Conjecture 1) |
+| `BallObservables.lean` | 227 | `PhaseConfig`, `IsSpatiallyLocallyFinite`, spatial shifts `phaseConfigShift`, `ℝ≥0∞`-valued `ballParticleCount` and `ballKineticEnergy` `(1.12)` |
+| `BallMeasurability.lean` | 74 | Giry measurability `measurable_ballParticleCount` and `measurable_ballKineticEnergy` |
+| `BallLatticeBounds.lean` | 305 | Spatial local finiteness from finite lattice counts, unit-ball `ℝ≥0∞`/`.toReal` identities, and lattice `L²` moment domination |
+| `MicroscopicObservables.lean` | 1,292 | `IsFiniteRangeSmoothPotential` (plus `isFiniteRangeSmoothPotential_cubicBump`), `1`-/`2`-body observables, `phaseConfigLiouville`, and Irving–Kirkwood identities |
+| `LocalEquilibriumEuler.lean` | 1,042 | 3D Maxwellian moments, `O(3)`-isotropic virial expectations, `IsGibbsPhaseMeasure`, and bump-localized expectations |
+| `SmoothObservables.lean` | 495 | Smooth compactly supported test functions and smeared microscopic observable pairings |
+| `SmearedObservables.lean` | 1,214 | Rescaled Koopman–Liouville integral identities and `isLocalEquilibrium_L2_locFin` for smeared observables |
+| `ShiftedBounds.lean` | 763 | Uniform $L^2$ integrability bounds from `(1.12)` under macroscopic lattice translations |
+| `SmearedConvergence.lean` | 909 | Weak convergence `(1.11)` + uniform square-integrability `(1.12)` $\Rightarrow$ hydrodynamic limit of smeared expectations |
+| `WeakEulerHelpers.lean` | 729 | Integration-by-parts and divergence-form helpers for weak Euler balance laws |
+| `WeakEulerBalance.lean` | 1,327 | Derivation of weak compressible Euler mass, momentum, and total-energy equations (`localEquilibrium_weak_euler`) |
+| `EulerClosureWitness.lean` | 1,110 | Theorem 1 (`localEquilibrium_strong_euler`, `theorem_1_1_euler_closure`) and `(1.13c)` counterexample `errata_1_13c_counterexample` |
+| `IdealGasMeasure.lean` | 1,188 | Constant-state Poisson–Maxwellian Gibbs equilibrium measure `idealGasGibbsMeasure`, Mecke expectations, and free-flow preservation |
+| `IdealGasLiouville.lean` | 1,456 | Free-transport Liouville identity `(1.10)`, weak local-Gibbs limit `(1.11)`, and $L^2$ moment bound `(1.12)` |
+| `IdealGasWitness.lean` | 217 | Joint non-vacuity witness `idealGas_localEquilibrium_euler_witness` at `(ρ = 1, u = 0, e = 3/2)` for `IsLocalEquilibrium` and Theorem 1.1 |
+| `LiouvilleBalance.lean` | 1,159 | $N$-particle Liouville continuity PDE `(1.8)`, symmetry preservation, and marginal BBGKY hierarchy `(2.1)` |
+| `RenormalizedBBGKY.lean` | 901 | Rescaled $l$-particle densities $p_{Nl}$, hierarchy `(2.2)` (`bbgky_p_hierarchy`), and `errata_2_2_counterexample` |
+| `LocalHierarchy.lean` | 958 | Relative-coordinate density $\phi_{Nl}$ `(2.3)`–`(2.4)`, repaired hierarchy `(2.5)` (`bbgky_phi_local_hierarchy`), force identity `(2.6)`, and `errata_2_6_counterexample` |
+| `MacroscopicBalance.lean` | 1,233 | Macroscopic density/velocity/stress definitions `(2.7)`–`(2.11)`, mass continuity `(2.9)`, momentum balance `(2.12)`–`(2.15)` |
+| `MacroscopicEnergyBalance.lean` | 1,488 | Exchange-symmetrized two-particle hierarchy `(2.16)`–`(2.17)`, potential-energy balance `(2.18)`, and `errata_2_13_2_15_counterexample` |
+| `MacroscopicTotalEnergy.lean` | 595 | Kinetic-energy and conservative total-energy microscopic balance equations `(2.19)` (`macroTotalEnergy_balance_eq`) |
+| `APrioriBounds.lean` | 1,295 | Appendix A: lower-bound functions Lemma 7, pair-sum lower bounds `(A.1)` (Lemma 8) + Lennard-Jones mask counterexamples, weighted virial Theorem 5, energy & second-moment propagation Theorem 6 |
+| `ConstrainedMeasure.lean` | 686 | Cell-partition observables `(3.1)`, degenerate $5\nu_N$ Jacobian proof, and coarea microcanonical piece measures $M_{J_N}$ `(3.2)`–`(3.3)` |
+| `CellDecompositionWitness.lean` | 600 | Constructive lattice-cube non-vacuity witness `exists_isCellDecomposition_witness` for Assumption 2 (`IsCellDecomposition`) |
+| `FourierTransforms.lean` | 1,027 | Discrete Fourier transforms $F(D_N^{1..5})$ `(3.6)`, time/frequency derivatives `(3.7)`, `errata_3_7_sign_counterexample`, and `ErgodicHypothesis` (Assumption 3) |
+| `FourierCompactness.lean` | 879 | Theorem 2 (`fourier_compactness_subsequence`), constrained marginals `(3.4)`, and Open Conjecture 2 (`ConstrainedMarginalBalanceConjecture`) |
+| `PolarBetaHelper.lean` | 136 | Positive part `posPart` and 1D Beta–Gamma integral identities on `(0, 1)` |
+| `PolarBetaBase.lean` | 193 | General $d$-dimensional Euclidean ball polar-Beta integration identity `(5.14)`–`(5.16)` |
+| `PolarBetaIntegrals.lean` | 155 | Full-space `Space3` polar-Beta integrals and open-disk `-1/2` integrals `(5.13)`–`(5.16)` |
+| `CellJacobian.lean` | 352 | Intra-cell center-of-mass/spherical `4 × 4` Jacobian `(5.11)`–`(5.12)` and telescoping velocity identity `(5.15)` |
+| `OneCellFactorization.lean` | 897 | Multi-cell marginal formula `(5.15)`–`(5.17)`, repaired prefactor $\hat{K}_{c,l} \to 1$ + `(5.16)` counterexamples, Open Conjecture 3 (`OneCellLimitConjecture`), one-cell representation `(5.20)`–`(5.22)` |
+| `PartitionIntegrals.lean` | 1,428 | $D_{Nkl}$, $C_{Nkl}$, $g_{Nkl}$ `(5.18)`–`(5.22)`, upper bounds `(6.6)`–`(6.7)`, spherical bounds `(6.9)`–`(6.12)`, rescaling `(6.15)`/`(6.24)` + `not_C_Nkl_eq_zero_rescaled_without_factor` |
+| `PartitionLowerBounds.lean` | 1,023 | Lemma 1 lower bounds `(6.6)`–`(6.7)` (`\ge \frac{1}{12}[1 - \frac{2}{3}\phi(h)]^n` for $0 \le k \le n$) and `errata_6_6_neg_k_counterexample` |
+| `PartitionConvexity.lean` | 856 | Lemma 2 convexity in $b$, $b$-derivative identities `(6.17a)`–`(6.17b)`, and `errata_6_17_exponent_counterexample` |
+| `PartitionDensityDerivative.lean` | 827 | Lemma 2 density derivative `(6.17c)` and rescaled virial representation `(6.21)` (`rho_deriv_C_Nkl_pow_eq`) |
+| `PartitionLimit.lean` | 1,178 | Lemma 4: equicontinuity and Arzelà–Ascoli compact-uniform subsequential convergence of $C_{Nkl}(\rho, b) \to C(\rho, b)$, $(k, l)$-independence `(6.24)`–`(6.29)` |
+| `PartitionLimitRatios.lean` | 1,169 | Lemma 4: uniform $k$-shift `(6.22)` and temperature-shift `(6.23)` power-ratio limits + `errata_6_23_factor_discrepancy` |
+| `CorrelationCluster.lean` | 908 | Limiting Gibbs densities `(6.1)` (`gibbsLocalPhi`), Theorem 4 (`(7.1) \Leftrightarrow (7.3)`), Ursell cluster transforms |
+| `GibbsLimit.lean` | 1,102 | Dressed inverse temperature $A_0$ `(6.5)` (`dressedTempInv_pos`), correlation boundary `(6.2)` (`SatisfiesCorrelationBoundary`), Open Conjecture 4 (`DiffXBoundedConjecture`), `(6.30)` and `(5.20)`/`(6.31)` prefactor analysis |
+| `GibbsLimitTheorem.lean` | 1,356 | Repaired finite-$N$ density `phiNl_oneCell_repaired`, uniform $D_{Nkl} \to C(\rho_0, b)$ convergence from `(6.3)`, and `D_{Nkl}` $k$-shift power ratios |
+| `ShiftedPartitionLimit.lean` | 1,459 | Shifted temperature $B'$ asymptotics, uniform difference-quotient convergence $g_{Nkl}(B') - g_{Nkl}(B_0) \to 0$, and `(6.30)`–`(6.31)` on bounded-energy domains |
+| `OneCellExpBound.lean` | 724 | Global uniform exponential decay bound `(6.4)` (`phiNl_oneCell_repaired_exp_bound` for all Morrey potentials; `phiNl_oneCell_exp_bound_nonneg` when $\Phi \ge 0$) |
+| `OneCellDerivativeIdentities.lean` | 941 | Fréchet differentiability under the integral sign for $x' \mapsto D_{Nkl}^{n-k}(x'; b)$ on configuration space |
+| `OneCellDerivativeBounds.lean` | 1,477 | Exact relative-coordinate gradient `(6.32)` (`hasFDerivAt_g_Nkl_xi`), high/low cross-energy split `(6.33)`–`(6.37)`, and uniform $\nabla_\xi g_{N, k_1, l}$ bound (`fderiv_g_Nkl_xi_uniform_bound`) |
+| `OneCellCompactness.lean` | 1,340 | Cantor diagonalization across $l \ge 0$, consistency $C_l(\rho_0, b) = C_0(\rho_0, b)$, spatial shift identity, and Arzelà–Ascoli extraction for $g_{N, k_1, l}$ (`exists_subseq_g_Nkl_at_x`, `exists_subseq_g_Nkl_joint`) |
+| `OneCellGibbsLimit.lean` | 862 | `OneCellCorrelationBound` `(6.3)`, collision-cutoff upgrade via `(6.4)`, and Theorem 3 (`theorem_6_1_oneCell_gibbs_limit_at_x` and `theorem_6_1_oneCell_gibbs_limit_joint`) |
+| `MayerCombinatorics.lean` | 1,106 | Lemma 5 (`lemma7_1_repaired`) Mayer cluster recursion `(7.4)`–`(7.5)`, $h_{lp}$ / $d_{lp}$ cluster integrands, and `(7.4)`–`(7.5)` counterexamples |
+| `MayerClusterExpansion.lean` | 1,478 | Cayley–Penrose tree-graph inequality, absolute integrability of $h_{lp}$ and $d_{lp}$ `(7.6)`–`(7.18)`, Stirling bound `(7.24)`, and `(7.24)`/`(7.26)` counterexamples |
+| `MayerPowerSeries.lean` | 787 | Analytic activity inversion $y G(y; A) = \rho / D$ `(7.19)`–`(7.23)`, absolute uniform convergence of $g_l = \sum_{p=0}^\infty \frac{h_{lp}}{p!} y^p$, cluster decay `(6.2)`, and limiting BBGKY solution `(7.3)` |
+| `HydrodynamicEntropy.lean` | 1,044 | Section 8: stress isotropy Lemma 6, virial pressure law $P_{\mathrm{eq}}(\rho, A)$ `(8.7)`, specific internal energy `(8.4)`, thermodynamic entropy differential `(8.8)` (`morrey_differential_identity_8_8`), and adiabatic entropy transport $\partial_t S + \bar{u} \cdot \nabla S = 0$ `(8.9)` (`morreyEntropy_transport_eq_zero`) |
+
+## Section-by-Section Source Correspondence
+
+1. **Section 1 — Setup, Local Equilibrium, and Theorem 1 (`main.tex:57–434`)**:
+   - Scaling law `(1.1)` (`HasMorreyScaling`), Assumption 1 (`(1.2)`, `HasMorreyPairPotential`, instantiated on inverse-power $r^{-\sigma}$ for $\sigma > 3$ and Lennard-Jones $r^{-6} - 2 r^{-4}$ in `Defs.lean`), Newtonian $N$-body flow `(1.3)` (`IsNewtonFlowSolution`), Liouville equation `(1.7)`–`(1.8)` (`koopmanPullback`, `liouvilleOp`), and grand-canonical Gibbs measures `(1.9)`.
+   - Definition 1 (`(1.10)`–`(1.12)`): `IsLocalEquilibrium` in `Defs.lean`.
+   - Theorem 1 (`main.tex:355–375`): `localEquilibrium_weak_euler` (`WeakEulerBalance.lean`) and `localEquilibrium_strong_euler` / `theorem_1_1_euler_closure` (`EulerClosureWitness.lean`), with non-vacuity proved in `idealGas_localEquilibrium_euler_witness` (`IdealGasWitness.lean`).
+2. **Section 2 — Particle Distributions and Microscopic Balance Laws (`main.tex:435–755`)**:
+   - Raw marginals $\pi_{Nl}$ `(2.1)` (`LiouvilleBalance.lean`), rescaled marginals $p_{Nl}$ `(2.2)` (`bbgky_p_hierarchy` in `RenormalizedBBGKY.lean`), and local relative-coordinate densities $\phi_{Nl}$ `(2.3)`–`(2.6)` (`bbgky_phi_local_hierarchy` in `LocalHierarchy.lean`).
+   - Microscopic hydrodynamic fields `(2.7)`–`(2.11)`, mass balance `(2.9)`, momentum balance `(2.12)`–`(2.15)` (`MacroscopicBalance.lean`), potential-energy balance `(2.16)`–`(2.18)` (`MacroscopicEnergyBalance.lean`), and total-energy balance `(2.19)` (`macroTotalEnergy_balance_eq` in `MacroscopicTotalEnergy.lean`).
+3. **Sections 3–4 — Cell Constraints, Fourier Transforms, and Compactness (`main.tex:756–1045`)**:
+   - Cell decomposition Assumption 2 (`IsCellDecomposition` in `Defs.lean`, witnessed by `exists_isCellDecomposition_witness` in `CellDecompositionWitness.lean`), constraint manifold $M_N$, labeled coarea piece measures $\mu_{J_N}$ `(3.1)`–`(3.4)` (`ConstrainedMeasure.lean`), and ergodic Assumption 3 (`ErgodicHypothesis` in `FourierTransforms.lean`).
+   - Microscopic Fourier transforms $F(D_N^\gamma)$ `(3.6)` and evolution equations `(3.7)` (`FourierTransforms.lean`).
+   - Theorem 2: `fourier_compactness_subsequence` (`FourierCompactness.lean`), plus Open Conjectures 1 (`FourierEnergyCompactnessConjecture` in `Defs.lean`) and 2 (`ConstrainedMarginalBalanceConjecture` in `FourierCompactness.lean`).
+4. **Section 5 — Explicit Finite-$N$ Marginal Formula (`main.tex:1046–1656`)**:
+   - Spherical momentum shell reduction `(5.11)`–`(5.14)` (`PolarBetaHelper.lean`, `PolarBetaBase.lean`, `PolarBetaIntegrals.lean`, `CellJacobian.lean`), multi-cell configuration reduction `(5.15)`–`(5.17)`, normalized prefactor $\hat{K}_{c,l} \to 1$ (`tendsto_hatK_one`), Open Conjecture 3 (`OneCellLimitConjecture`), and one-cell representation `(5.20)`–`(5.22)` (`OneCellFactorization.lean`).
+5. **Section 6 — Subsequential Gibbs Limit (`main.tex:1657–2526`)**:
+   - Lemmas 1–4: `PartitionIntegrals.lean`, `PartitionLowerBounds.lean`, `PartitionConvexity.lean`, `PartitionDensityDerivative.lean`, `PartitionLimit.lean`, and `PartitionLimitRatios.lean`.
+   - Dressed inverse temperature `(6.5)` (`dressedTempInv_pos` in `GibbsLimit.lean`), `D_{Nkl}` power-ratio limits (`GibbsLimitTheorem.lean`), shifted-temperature ratios `(6.30)`–`(6.31)` (`ShiftedPartitionLimit.lean`), global exponential bound `(6.4)` (`OneCellExpBound.lean`), relative-coordinate derivative identity `(6.32)` (`hasFDerivAt_g_Nkl_xi` — with sign $(\xi_i^\alpha - \xi_l^\alpha)/\|\xi_i - \xi_l\|$ matching `(6.37)`) and uniform bound `(6.33)`–`(6.37)` (`OneCellDerivativeBounds.lean`), diagonal Arzelà–Ascoli compactness (`OneCellCompactness.lean`), and Theorem 3 (`theorem_6_1_oneCell_gibbs_limit_at_x` and `theorem_6_1_oneCell_gibbs_limit_joint` in `OneCellGibbsLimit.lean`).
+6. **Section 7 — Mayer Cluster Solution for $g_l$ at Low Density (`main.tex:2529–2852`)**:
+   - Theorem 4 (`(7.1) \Leftrightarrow (7.3)`): `gibbsLocalPhi_satisfiesLimitingHierarchy_iff` (`CorrelationCluster.lean`).
+   - Lemma 5 (`(7.4)`–`(7.5)`): `lemma7_1_repaired` (`MayerCombinatorics.lean`).
+   - Tree-graph integrability bounds `(7.6)`–`(7.18)`, `(7.24)`–`(7.26)` (`MayerClusterExpansion.lean`), activity power-series inversion `(7.19)`–`(7.23)`, absolute convergence of $g_l$, boundary decay `(6.2)`, and limiting BBGKY solution `(7.3)` (`MayerPowerSeries.lean`).
+7. **Section 8 & Appendices A–B — Euler Closure, Entropy, *A Priori* Bounds, and Logical Roadmap (`main.tex:2853–3449`)**:
+   - Lemma 6 (`equilibriumStressTau1_gibbsLocalPhi`, `equilibriumVirialStress_gibbsLocalPhi`), equilibrium pressure $P_{\mathrm{eq}}(\rho, A)$ `(8.7)`, specific internal energy `(8.4)`, entropy differential `(8.8)` (`morrey_differential_identity_8_8`), and adiabatic entropy conservation `(8.9)` (`morreyEntropy_transport_eq_zero`) in `HydrodynamicEntropy.lean`.
+   - Appendix A Lemma 7, Lemma 8 `(A.1)`, Theorem 5 `(A.2)`, and Theorem 6 `(A.6)`–`(A.8)` in `APrioriBounds.lean`.
+   - Appendix B (`main.tex:3164–3446`, Figure 1): logical dependency structure reflected in the separation between unconditional *a priori*/analytic theorems and declarations explicitly parameterized by Conjectures 1–4.
+
+## Formalization Notes
+
+**Paper**: Yuyang Wang, *Morrey's Derivation of Hydrodynamics from Statistical Mechanics: A Modern Exposition*, `arXiv:2608.10612v1` (`https://arxiv.org/abs/2608.10612`), licensed under CC BY 4.0 (`https://creativecommons.org/licenses/by/4.0/`).
+
+All counterexamples and repaired statements below are formalized in `namespace Papers.arxiv_2608_10612` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+---
+
+### 1. Theorem 1 Energy Equation `(1.13c)` and Smooth Potential Hypothesis (`main.tex:365–370`)
+
+- **Statement in `main.tex:368–370` (`arXiv:2608.10612v1`)**: With $e(t, x)$ denoting the total energy density (`main.tex:317, 550`), equation `(1.13c)` writes
+  $$\partial_\tau e = -(u \cdot \nabla) e - P_{\mathrm{eq}}(\nabla \cdot u) - e(\nabla \cdot u) = -\nabla \cdot (e u) - P_{\mathrm{eq}}(\nabla \cdot u)$$
+  (and `(1.13a)` at `main.tex:365` writes $v$ in place of $u$). On total energy density $e$, the pressure-work term $-u \cdot \nabla P_{\mathrm{eq}}$ is missing.
+- **Counterexample**: `Papers.arxiv_2608_10612.errata_1_13c_counterexample` (`EulerClosureWitness.lean`) constructs a smooth compressible Euler solution on $\mathbb{R} \times \mathbb{R}^3$ with monatomic ideal-gas pressure ($\gamma = 5/3$) whose conservative mass, momentum, and total-energy residuals vanish identically while the printed `(1.13c)` expression is nonzero at $(t, x) = (1, 0)$.
+- **Repaired statement**: `Papers.arxiv_2608_10612.localEquilibrium_strong_euler` (`theorem_1_1_euler_closure` in `EulerClosureWitness.lean`, with non-vacuous constant-state Poisson–Maxwellian witness `idealGas_localEquilibrium_euler_witness` in `IdealGasWitness.lean`) proves both conservative total-energy balance $\partial_t e + \nabla \cdot ((e + P_{\mathrm{eq}}) u) = 0$ and internal-energy balance $\partial_t e_{\mathrm{int}} + \nabla \cdot (e_{\mathrm{int}} u) + P_{\mathrm{eq}} \nabla \cdot u = 0$ for $e_{\mathrm{int}} = e - \frac{1}{2} \rho \|u\|^2$.
+- **Smooth finite-range potential hypothesis**: Theorem 1 (`localEquilibrium_weak_euler`, `localEquilibrium_strong_euler`, `theorem_1_1_euler_closure`) is formalized under `IsFiniteRangeSmoothPotential` (matching the smooth finite-range interactions of De Masi–Ianiro–Pellegrinotti–Presutti 1984 cited in Section 1.2, rather than singular Assumption 1 potentials) together with an explicit `IsGibbsPhaseMeasure` hypothesis.
+
+### 2. Renormalized BBGKY Hierarchy `(2.2)` (`main.tex:450–466`)
+
+- **Statement in `main.tex:459–466` (`arXiv:2608.10612v1`)**: After rescaling $p_{Nl} = \frac{m_N^l N!}{(N - l)!} \pi_{Nl}$, the right-hand side of `(2.2)` omits the velocity derivative $\partial_{u_j^\alpha}$ on $p_{N, l+1}$.
+- **Counterexample & repair**: `Papers.arxiv_2608_10612.errata_2_2_counterexample` (`RenormalizedBBGKY.lean`) exhibits a stationary Gaussian phase-space density for which the undifferentiated integral in `(2.2)` does not match the left-hand side; `Papers.arxiv_2608_10612.bbgky_p_hierarchy` proves the exact hierarchy retaining $\partial_{u_j^\alpha} p_{N, l+1}$.
+
+### 3. Relative-Coordinate Hierarchy `(2.5)`–`(2.6)` and `(7.1)` (`main.tex:489–528, 2537–2553`)
+
+- **Statement in `main.tex:492, 500–528, 2538–2553` (`arXiv:2608.10612v1`)**: Under $x_1 = x$, $u_1 = u$, $x_{i+1} = x + \epsilon \xi_i$, $u_{i+1} = u + v_i$, equation `(2.5)` writes $u^\alpha \phi_{Nl, \xi_i^\alpha}$ instead of $v_i^\alpha \phi_{Nl, \xi_i^\alpha}$, $B_{li}^\alpha \phi_{Nl, v_i^\alpha}$ instead of $(B_{li}^\alpha - B_{l0}^\alpha) \phi_{Nl, v_i^\alpha}$, $\Phi_N'$ instead of $\Phi'$, and $\xi_i^\alpha - \xi_1^\alpha$ with opposite sign on the right-hand side (carried over into `(7.1)`, which also omits $K/D$). Equation `(2.6)` (`main.tex:525`) writes $B_{l0}^\alpha + B_{li}^\alpha = -\mathcal{X}_{l, \xi_i^\alpha}$, whereas $-\partial_{\xi_i^\alpha} \mathcal{X}_l = B_{li}^\alpha$.
+- **Counterexample & repair**: `Papers.arxiv_2608_10612.errata_2_6_counterexample` (`LocalHierarchy.lean`) refutes $B_{l0}^\alpha + B_{li}^\alpha = -\partial_{\xi_i^\alpha} \mathcal{X}_l$ for $\Phi(r) = r^{-4}$; `fderiv_relInteractionChi_eq_neg_B_li`, `bbgky_phi_local_hierarchy` (`LocalHierarchy.lean`), and `gibbsLocalPhi_satisfiesLimitingHierarchy_iff` (`CorrelationCluster.lean`) establish the repaired identities and limiting hierarchy equivalence `(7.1) ↔ (7.3)`.
+
+### 4. Two-Particle Exchange Symmetrization `(2.13)`, `(2.15)`–`(2.18)` (`main.tex:625–733`)
+
+- **Statement in `main.tex:628, 647, 679–730` (`arXiv:2608.10612v1`)**: Equation `(2.13)` writes $u^\beta + \frac{1}{2} v_1^{\prime\beta}$ on the right-hand side instead of $u^{\prime\beta} + \frac{1}{2} v_1^{\prime\beta}$ ($u' = u + v_1$). In `(2.15)` (`main.tex:647, 671`), the difference quotient requires $u' = u - v_1$ rather than $u' = u + v_1$ from line 623; in `(2.18)` (`main.tex:729`), symmetrizing $(u^\beta + \frac{1}{2} v_1^\beta) \phi_{N2}$ requires $u' = u$ ($\phi_{N2}(t; x - \epsilon \xi_1, u; \xi_1, v_1)$). In `(2.16)`–`(2.17)`, the relative transport term is $v_1^\alpha \phi_{N2, \xi_1^\alpha}$, the relative force term inside $\epsilon^{-1}[\cdots]$ acts on $v_1^\alpha$, and `(2.17)` retains $\epsilon^{-1}$ on the right-hand side.
+- **Counterexample & repair**: `Papers.arxiv_2608_10612.errata_2_13_2_15_counterexample` (`MacroscopicEnergyBalance.lean`) refutes the printed shifts on a smooth symmetric two-particle density; `phi2_weighted_exchange_symmetry`, `spatialForceDensity_diffQuotient_eq` (`MacroscopicBalance.lean`), `bbgky_phi2_local_hierarchy`, `macroPotentialEnergy_balance_eq` (`MacroscopicEnergyBalance.lean`), and `macroTotalEnergy_balance_eq` (`MacroscopicTotalEnergy.lean`) prove the repaired balance equations.
+
+### 5. Constraint Manifold Dimension, Microscopic Fourier Derivatives, and Theorem 2 / Conjecture 1 Scope (`main.tex:836–840, 898–905, 990–996, 1018–1020`)
+
+- **Section 3.1 (`main.tex:836–840`)**: The cell mass observables $D_N^1(R_{N,p})$ in `(3.1a)` are locally constant step functions off cell boundaries, so the $5\nu_N$-component map has vanishing Jacobian determinant off cell frontiers (`Papers.arxiv_2608_10612.normDet_adjoint_fderiv_cellConstraintEucMap_eq_zero` in `ConstrainedMeasure.lean`). Conditioning on discrete cell counts partitions $M_N$ into $(6N - 4\nu_N)$-dimensional labeled pieces $M_{J_N}$ (`constrainedPieceMeasure_integral_eq_coarea`), matching Section 5.2 `(5.11)`.
+- **Equations `(3.7)` (`main.tex:898–905, 974–979`)**: Both `(3.7)_2` and `(3.7)_3` carry a minus sign before the virial/interaction-work sum (`Papers.arxiv_2608_10612.errata_3_7_sign_counterexample`, `fourierMomentumDiscrete_hasDerivAt`, `fourierEnergyDiscrete_hasDerivAt` in `FourierTransforms.lean`).
+- **Theorem 2 (`main.tex:990–996`)**: Under the repulsive-coupling hypothesis $0 \le K$ (and global Newton flow on `Set.univ`), uniform bounds on total energy $E_N$ and initial position second moment $C_N$ yield subsequential uniform convergence on bounded sets to locally Lipschitz limits $\psi^{1..4}$ together with joint $C^1$ regularity and `(3.7)_1` for $\psi^1$ (`fourier_compactness_subsequence` in `FourierCompactness.lean`); continuous differentiability and `(3.7)_2` for $\psi^{2..4}$ require additional convergence of microscopic momentum-flux distributions.
+- **Conjecture 1 (`FourierEnergyCompactnessConjecture`, `main.tex:1018–1020`)**: Formalized as uniform convergence on bounded sets and local Lipschitz regularity for `fourierEnergyDiscrete` ($\gamma = 5$), omitting the unclosed $C^1$ and `(3.7)_3` parts of the paper's claim that Theorem 2 also holds for $\gamma = 5$.
+
+### 6. Cell Prefactor `(5.16)` and One-Cell Ratio `(5.20)`/`(5.22)` vs `(6.31)` (`main.tex:1338, 1460–1487, 1611–1630, 2392–2396`)
+
+- **Equation `(5.16)` (`main.tex:1338`)**: The denominator of $K_{c,l}$ prints $(3c/2)^{3/2}$ instead of $(3c/2)^{3l/2}$. Without the $l$ exponent, $\hat{K}_{c,0} \neq 1$ and the ratio diverges as $c \to \infty$ for $l \ge 1$ (`Papers.arxiv_2608_10612.hatK_printed_zero_ne_one`, `tendsto_hatK_printed_atTop`, `tendsto_hatK_printed_ratio_atTop` in `OneCellFactorization.lean`), whereas $(3c/2)^{3l/2}$ yields $\hat{K}_{c,l} \to 1$ (`tendsto_hatK_one`).
+- **Equations `(5.20)`/`(5.22)` vs `(6.31)` and Conjecture 3**: Passing from `(5.17)` to `(5.20)`/`(5.22)` omits $C_{N, k_0, l}(B')^{k_0 - k_1}$ (`kappaNl_oneCell_eq` in `OneCellFactorization.lean`), causing the printed `(5.22)` prefactor of $g_{Nkl}$ to converge with $(B_0 / \pi)^{3l/2}$ instead of $(A_0 / \pi)^{3l/2}$ (`Papers.arxiv_2608_10612.errata_5_20_6_31_prefactor_factor` in `GibbsLimit.lean`). Restoring this factor in `phiNl_oneCell_repaired` (`GibbsLimitTheorem.lean`, `OneCellGibbsLimit.lean`) recovers `(6.31)`, `(6.4)`, and the Gibbs form `(6.1)` (`theorem_6_1_oneCell_gibbs_limit_at_x`, `theorem_6_1_oneCell_gibbs_limit_joint`). `OneCellLimitConjecture` (Conjecture 3 in `OneCellFactorization.lean`) is aligned with `phiNl_oneCell_repaired` by including this `(C_{N, k_0, l}(B'))^{k_0 - k_1}` prefactor.
+
+### 7. Partition Integral Bounds and Asymptotics in Section 6.1 (`main.tex:1760–2347`)
+
+- **Lemma 1 (`(6.6)`–`(6.7)`, `main.tex:1761`)**: The lower bound $\frac{1}{12}[1 - \frac{2}{3}\phi(h)]^n$ requires $0 \le k \le n$ and fails for $k < 0$ (`Papers.arxiv_2608_10612.errata_6_6_neg_k_counterexample`, `D_Nkl_pow_ge_one_twelfth`, `C_Nkl_pow_ge_one_twelfth` in `PartitionLowerBounds.lean`).
+- **Equations `(6.15)` and `(6.24)` (`main.tex:1954, 2207`)**: Rescaling $N \mapsto N - l$ scales $b$ by $(1 - l/N)$ as well as $\rho$ (`Papers.arxiv_2608_10612.not_C_Nkl_eq_zero_rescaled_without_factor`, `C_Nkl_eq_zero_rescaled` in `PartitionIntegrals.lean`; `C_Nkl_rho_eq_zero_rescaled` in `PartitionLimit.lean`).
+- **Lemma 2 `(6.17a)`–`(6.17b)` and `(6.21)` (`main.tex:1993, 1997, 2098`)**: In `(6.17a)`–`(6.17b)`, the exponent on $D_{Nkl}$ and $C_{Nkl}$ is $-(n - k)$ rather than $n + k$ (`Papers.arxiv_2608_10612.errata_6_17_exponent_counterexample`, `b_mul_inv_C_Nkl_deriv_eq`, `b_mul_inv_D_Nkl_deriv_eq` in `PartitionConvexity.lean`); `(6.21)` sums over free pairs $l + 1 \le i \neq p \le N$ with factor $K$ and argument $|x_i - x_p|/\epsilon$ (`rho_deriv_C_Nkl_pow_eq` in `PartitionDensityDerivative.lean`).
+- **Lemma 4 `(6.23)` (`main.tex:2172–2187`)**: Under $N(b'_N - b_0) \to \beta$, since $n = 3N/2$, the $(n - k)$-th power ratio converges to $\exp(\frac{3}{2} \frac{\beta}{C} \partial_b C)$, whereas $n(b'_N - b_0) \to \beta$ gives $\exp(\frac{\beta}{C} \partial_b C)$ (`Papers.arxiv_2608_10612.errata_6_23_factor_discrepancy`, `tendsto_C_Nkl_ratio_pow_of_N_sub`, `tendsto_C_Nkl_ratio_pow_of_n_sub` in `PartitionLimitRatios.lean`).
+
+### 8. Mayer Cluster Recursion `(7.4)`–`(7.5)` and Bounds `(7.24)`, `(7.26)` (`main.tex:2596–2636, 2817–2838`)
+
+- **Lemma 5 (`(7.4)`–`(7.5)`, `main.tex:2601–2634`)**: Equation `(7.4)` exchanges the placement of $\partial_{\xi_i^\alpha}$ between the finite sum and the $p$-th remainder and writes $\rho^p / (p! D^p)$ instead of $\rho^q / (q! D^q)$ inside $\sum_{q=1}^p$; `(7.5)` omits the $\xi_0 = 0$ term and coupling $K$ in $h_{l1}$. Refuted in `Papers.arxiv_2608_10612.errata_7_4_spurious_sum` and `Papers.arxiv_2608_10612.errata_7_5_hl1_discrepancy`, and repaired in `lemma7_1_repaired` and `mayerHl1` (`MayerCombinatorics.lean`).
+- **Equations `(7.24)` and `(7.26)` (`main.tex:2818–2838`)**: In `(7.26)` (`main.tex:2835`), omitting the combinatorial/factorial factor $(l + p)^{p-1} / p!$ (or $l^p / p!$) fails as $l = p \to \infty$ on $\Phi(r) = r^{-4}$ (`Papers.arxiv_2608_10612.errata_7_26_missing_lp_factor` in `MayerClusterExpansion.lean`). In `(7.24)` (`main.tex:2818–2824`), for $l \ge 1$ and $|P r y| \le e^{-1}$, the $p = 0$ term of $l \sum_{p=0}^\infty (l + p)^{p-1} (e^{-1})^p / p!$ equals $1$ rather than $l e^{-1}$, and $(1 + l/p)^{p-1} \le e^l$ contributes an exponential factor $e^l$ as $l$ grows (`Papers.arxiv_2608_10612.errata_7_24_constant_discrepancy`, `mayer_cluster_stirling_bound`, and `mayer_series_7_24_repaired` in `MayerClusterExpansion.lean`).
+
+### 9. Virial Force `(8.1b)`, Specific Energy `(8.4)` (`main.tex:2879–2958`), Pair-Sum Mask Bound `(A.1)` (`main.tex:3056–3065`), and Theorem 6 (`main.tex:3124–3140`)
+
+- **Equation `(8.1b)` (`main.tex:2879–2881`)**: Without the rank-2 virial tensor factor $\xi_1^\alpha$ (cf. `main.tex:2911`), the printed $F_1^\beta$ integral vanishes identically on every radial two-particle correlation by odd reflection symmetry (`Papers.arxiv_2608_10612.printed_F1_integrand_eq_zero`, repaired in `equilibriumVirialStress` and `equilibriumVirialStress_gibbsLocalPhi` in `HydrodynamicEntropy.lean`).
+- **Equation `(8.4)` (`main.tex:2950`)**: Evaluating the kinetic specific energy in `(2.7)` on the Gibbs Maxwellian $\phi_1(x, u) = \rho (A/\pi)^{3/2} \exp(-A \|u - \bar{u}\|^2)$ of `(6.1)` yields $\frac{3}{4 A}$ rather than $\frac{3}{4 B}$; since $B = \frac{3}{4 \varepsilon}$ (`main.tex:1332, 2957, 2988`), writing $\frac{3}{4 B}$ in `(8.4)` would force the interaction integral to vanish (`Papers.arxiv_2608_10612.errata_8_4_kinetic_temp_discrepancy` and `gibbsSpecificInternalEnergy_eq_three_div_four_B` in `HydrodynamicEntropy.lean`). The closed pressure law `(8.7)` and entropy differential `(8.8)`–`(8.9)` hold as stated (`morrey_differential_identity_8_8`, `morreyEntropy_transport_eq_zero` in `HydrodynamicEntropy.lean`).
+- **Appendix A Lemma 8 (`(A.1)`, `main.tex:3056–3065`)**: Equation `(A.1)` does not hold for arbitrary symmetric $\{0, 1\}$ masks $\alpha_{ik}$ when $\Phi$ changes sign under Assumption 1 (`Papers.arxiv_2608_10612.lennardJones_pair_sum_alpha_counterexample`, `Papers.arxiv_2608_10612.not_forall_alpha_pair_sum_lower_bound` in `APrioriBounds.lean`), and holds for all-ones, subset-indicator, or nonnegative pair potentials (`pair_sum_lower_bound_all_ones`, `pair_sum_lower_bound_subset`, `pair_sum_lower_bound_of_nonneg`, `morrey_pair_sum_lower_bound`).
+- **Appendix A Theorem 6 (`main.tex:3124–3140`)**: Formalized (`totalEnergy_eq_of_isNewtonFlowSolution`, `kineticEnergy_le_of_totalEnergy`, `positionSecondMoment_le_of_totalEnergy` in `APrioriBounds.lean`) under the repulsive-coupling hypothesis $0 \le K$ (along with $0 < m$, $0 < \varepsilon$, and `Convex ℝ I`), restoring the omitted coupling factor $K$ in $K \cdot L \cdot N \cdot m$.

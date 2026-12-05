@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.20495"
+  description: "Lean 4 formalization of \"Central Products of Cayley-Dickson Loops\" (arXiv:2603.20495)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Central Products of Cayley-Dickson Loops"
+    authors:
+      - "Adam Chapman"
+      - "Ilan Levin"
+    id: "https://arxiv.org/abs/2603.20495"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.20495"
+    source_category: "arxiv"
+    arxiv: "2603.20495"
+    arxiv_version: "v3"
+    updated_date: "2026-07-01"
+    doi: "10.46298/jonas.17802"
+    venue: "JoNAS - Journal of Non-Associative Structures, Volume 1 (2026), Issue 1 (June 29, 2026) jonas:17802"
+    note: "source_tarball_sha256=4671e7baf58e1596533f8e4c76f5db053ed8396d2caa440afa616289fd14fe31"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.26712"
+  description: "Lean 4 formalization of \"Signless Laplacian spectral conditions for rainbow matchings in a collection of bipartite graphs\" (arXiv:2608.26712)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Signless Laplacian spectral conditions for rainbow matchings in a collection of bipartite graphs"
+    authors:
+      - "Zhiwei Guo"
+      - "Nanxi Pan"
+      - "Li Li"
+      - "Yangyang Chen"
+    id: "https://arxiv.org/abs/2608.26712"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.26712"
+    source_category: "arxiv"
+    arxiv: "2608.26712"
+    arxiv_version: "v2"
+    updated_date: "2026-09-09"
+    venue: "arXiv math.CO (2026)"
+    note: "source_tarball_sha256=411275802168a600c9ea6bf5cf164b8cd0f80a7f0856431c00cce45ba5f66e9f"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

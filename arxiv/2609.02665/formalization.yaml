@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.02665"
+  description: "Lean 4 formalization of Denis S. Grebenkov, Survival in a partially reactive wedge (arXiv:2609.02665v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Survival in a partially reactive wedge"
+    authors:
+      - "Denis S. Grebenkov"
+    id: "https://arxiv.org/abs/2609.02665"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.02665"
+    source_category: "arxiv"
+    arxiv: "2609.02665"
+    arxiv_version: "v1"
+    submitted_date: "2026-09-02"
+    language: "en"
+
+classification:
+  arxiv:
+    - "cond-mat.stat-mech"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all analytical definitions, matched-asymptotic derivations, exact integer-ratio harmonic Robin polynomials, classical truncated-sector Robin maximum/minimum principles, exact classical half-plane and quadrant diffusion PDE solutions, conformal and fractional Dirichlet-to-Neumann formulations, boundary local-time distributions, and first-crossing time densities (including counterexamples and sharp repair for the omitted 1/(n-m)! factor in printed Eq. (27), \\label{eq:U_asympt_x0}, wedge_v6.tex:630); the open arbitrary-angle connection conjecture Eq. (16) (\\label{eq:bconjecture}, wedge_v6.tex:387) is formalized as an explicit predicate hypothesis."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "In printed Eq. (27) (Section 3, \\label{eq:U_asympt_x0}, wedge_v6.tex:630), the factorial denominator (n - m)! inside the finite sum is omitted when integrating the regular local-time density in Eq. (24) (\\label{eq:rho_asympt_x0}, wedge_v6.tex:594) over (0, l); both formal counterexamples for n >= 2 and the repaired closed-form theorem are formalized. Table 1 reports finite-element MATLAB PDE Toolbox evaluations; the truncated circular-sector boundary value problem, its classical Robin maximum/minimum principles and finite-radius discrepancy bounds, and exact half-integer Gamma values are formalized analytically."
+
+review:
+  status: "agent-reviewed"

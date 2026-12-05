@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2611.22213"
+  description: "Lean 4 formalization of \"On continuous unitriangular matrices on \\(\\mathbb R^2\\)\" (arXiv:2611.22213)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On continuous unitriangular matrices on \\(\\mathbb R^2\\)"
+    authors:
+      - "Jürgen Leiterer"
+    id: "https://arxiv.org/abs/2611.22213"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.22213"
+    source_category: "arxiv"
+    arxiv: "2611.22213"
+    arxiv_version: "v1"
+    submitted_date: "2026-11-17"
+    updated_date: "2026-11-18"
+    note: "source_tarball_sha256=2f7577f0670f6b29102dde7488c6892ba6a95aa2ce15d415654b11b6d6f6d790"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

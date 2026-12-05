@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.12557"
+  description: "Lean 4 formalization of \"On the number of missing integers in partitions\" (arXiv:2604.12557)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the number of missing integers in partitions"
+    authors:
+      - "Subhash Chand Bhoria"
+      - "Pramod Eyyunni"
+      - "Subhrangsu Santra"
+    id: "https://arxiv.org/abs/2604.12557"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.12557"
+    source_category: "arxiv"
+    arxiv: "2604.12557"
+    arxiv_version: "v1"
+    submitted_date: "2026-04-14"
+    updated_date: "2026-04-14"
+    note: "source_tarball_sha256=1b5025986e61aed50d341d2147d26cf0f7144d54191467a83221ca6087277bf0"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

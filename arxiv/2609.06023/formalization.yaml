@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2609.06023"
+  description: "Complete Lean 4 formalization of Ernesto Ingrosso, 'A Note on Additive Diameter' (arXiv:2609.06023v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "A Note on Additive Diameter"
+    authors:
+      - "Ernesto Ingrosso"
+    id: "https://arxiv.org/abs/2609.06023"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.06023"
+    source_category: "arxiv"
+    arxiv: "2609.06023"
+    arxiv_version: "v1"
+    submitted_date: "2026-09-05"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.RT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      framework: "Lean 4 + Mathlib"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "complete"
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2609_06023.borel_additive_diameter_reduction"
+      file: "Papers/arxiv-2609.06023/BorelReduction.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_06023.exists_card_inter_permMapOffDiagPairs_ge_div"
+      file: "Papers/arxiv-2609.06023/Averaging.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_06023.exists_slConjAddDiam_le_of_isUpperRightBlockClosed"
+      file: "Papers/arxiv-2609.06023/LargeSubspaces.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_06023.exists_slConjAddDiam_le_of_finrank_gt"
+      file: "Papers/arxiv-2609.06023/LargeSubspaces.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2609_06023.groupAddDiam_le_lieAddDiam"
+      file: "Papers/arxiv-2609.06023/LieDiameter.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,1114 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Alejandro Jesús Bermejo Valdés, "Complex
+   slices, inverses, and deformations of a three-dimensional real algebra", arXiv:2610.12483,
+   https://arxiv.org/abs/2610.12483. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Mathlib.Algebra.Lie.Classical
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.RingTheory.TwoSidedIdeal.Basic
+public import Papers.arxiv_2610_12483.Defs
+
+import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import TauCeti.LinearAlgebra.Matrix.Triangular
+
+/-!
+# One-Parameter Deformations `𝒜_t`, Isomorphism Classification, and Symmetries
+
+Formalizes Theorem 9.1 and the ambient structure-constant
+construction of Section 9 (`\section{A nontrivial family of deformations}`) of `arXiv:2610.12483`:
+
+- Lie-admissibility, full multiplication algebra `ℳ(𝒜_t) = End_F(𝒜_t)` (via `det Q(t) = -t^4`
+  for `t ≠ 0` and matrix units at `t = 0`), simplicity, and triviality of the centroid of
+  `AlgAt F t` over every field `F`.
+- Square roots of `-1` across `t ≠ 0` (`0 < t^2 < 8` vs `t^2 ≥ 8`) and `t = 0`, anti-parameter
+  isomorphism `AlgAt ℝ (-t) ≃ₙₐ[ℝ] AlgAt ℝ t`, and isomorphism classification
+  `AlgAt ℝ s ≃ₙₐ[ℝ] AlgAt ℝ t ↔ s^2 = t^2`.
+- Vanishing of derivations and triviality of automorphisms for `t ≠ 0`, identifications
+  `Aut(𝒜_0) ≃* O(2)` and `Der(𝒜_0) ≃ₗ⁅ℝ⁆ so(2)` at `t = 0`, non-cancellation with two-sided
+  inverses in `𝒜_0` (Section 1), and failure of local rigidity of `AlgA ℝ` in the Euclidean space
+  `Fin 12 → ℝ` of unital 3-dimensional Lie-admissible structure constants.
+
+## Source correspondence
+
+- `three_dimensional_lie_admissible_algebra.tex`
+  (`arXiv:2610.12483`):
+  - Section 1 (lines 114–115) — `algAt_zero_elemI_inv_line`
+  -  — `algAt_lieAdmissible`, `algAtMulAlgebra`,
+    `algAtVecNineMatrix_det`, `algAtMulAlgebra_eq_top`, `algAt_isSimple`,
+    `algAt_centroid_eq_scalars`, `algAt_sq_eq_neg_one_iff_of_ne_zero`,
+    `algAt_sq_eq_neg_one_iff_zero`, `algAtNegEquiv`, `algAt_iso_iff`,
+    `algAt_derivation_eq_zero`, `algAt_aut_eq_refl`, `algAtZeroAutMulEquivO2`,
+    `AlgAtZeroDer`, `algAtZeroDerLieEquivSo2`, `UnitalThreeAlg`, `algA_not_locally_rigid`
+
+## Formalization Notes
+
+None.
+-/
+
+public section
+
+open scoped NonUnitalAlgEquiv
+
+namespace Papers.arxiv_2610_12483
+
+/-! ### 1. Lie-admissibility, multiplication algebra, simplicity, and centroid -/
+
+section MultiplicationAndSimplicity
+
+/-- Every real deformation algebra `AlgAt ℝ t` is Lie-admissible (Theorem 9.1). -/
+theorem algAt_lieAdmissible (t : ℝ) :
+    ∀ x y z : AlgAt ℝ t,
+      (x * (y * z - z * y) - (y * z - z * y) * x) +
+      (y * (z * x - x * z) - (z * x - x * z) * y) +
+      (z * (x * y - y * x) - (x * y - y * x) * z) = 0 := by
+  intro x y z; ext <;> simp <;> ring
+
+/-- Left multiplication operator `L_x^{(t)}(y) = x * y` on `AlgAt R t`. -/
+def algAtLeftMul {R : Type*} [CommRing R] (t : R) (x : AlgAt R t) :
+    Module.End R (AlgAt R t) where
+  toFun y := x * y
+  map_add' y z := mul_add x y z
+  map_smul' r y := mul_smul_comm r x y
+
+theorem algAtLeftMul_def {R : Type*} [CommRing R] (t : R) (x : AlgAt R t) :
+    algAtLeftMul t x =
+      { toFun := fun y ↦ x * y, map_add' := fun y z ↦ mul_add x y z,
+        map_smul' := fun r y ↦ mul_smul_comm r x y } := by
+  unfold algAtLeftMul; rfl
+
+@[simp]
+theorem algAtLeftMul_apply {R : Type*} [CommRing R] (t : R) (x y : AlgAt R t) :
+    algAtLeftMul t x y = x * y := by
+  unfold algAtLeftMul; rfl
+
+/-- Right multiplication operator `R_x^{(t)}(y) = y * x` on `AlgAt R t`. -/
+def algAtRightMul {R : Type*} [CommRing R] (t : R) (x : AlgAt R t) :
+    Module.End R (AlgAt R t) where
+  toFun y := y * x
+  map_add' y z := add_mul y z x
+  map_smul' r y := smul_mul_assoc r y x
+
+theorem algAtRightMul_def {R : Type*} [CommRing R] (t : R) (x : AlgAt R t) :
+    algAtRightMul t x =
+      { toFun := fun y ↦ y * x, map_add' := fun y z ↦ add_mul y z x,
+        map_smul' := fun r y ↦ smul_mul_assoc r y x } := by
+  unfold algAtRightMul; rfl
+
+@[simp]
+theorem algAtRightMul_apply {R : Type*} [CommRing R] (t : R) (x y : AlgAt R t) :
+    algAtRightMul t x y = y * x := by
+  unfold algAtRightMul; rfl
+
+/-- The associative multiplication subalgebra `ℳ(𝒜_t)` of `Module.End F (AlgAt F t)` generated by
+all left and right multiplication operators (Theorem 9.1). -/
+def algAtMulAlgebra (F : Type*) [Field F] (t : F) :
+    Subalgebra F (Module.End F (AlgAt F t)) :=
+  Algebra.adjoin F (Set.range (algAtLeftMul t) ∪ Set.range (algAtRightMul t))
+
+theorem algAtMulAlgebra_def (F : Type*) [Field F] (t : F) :
+    algAtMulAlgebra F t =
+      Algebra.adjoin F (Set.range (algAtLeftMul t) ∪ Set.range (algAtRightMul t)) := by
+  unfold algAtMulAlgebra; rfl
+
+theorem algAtLeftMul_mem_algAtMulAlgebra {F : Type*} [Field F] (t : F) (x : AlgAt F t) :
+    algAtLeftMul t x ∈ algAtMulAlgebra F t :=
+  algAtMulAlgebra_def F t ▸ Algebra.subset_adjoin (Or.inl ⟨x, rfl⟩)
+
+theorem algAtRightMul_mem_algAtMulAlgebra {F : Type*} [Field F] (t : F) (x : AlgAt F t) :
+    algAtRightMul t x ∈ algAtMulAlgebra F t :=
+  algAtMulAlgebra_def F t ▸ Algebra.subset_adjoin (Or.inr ⟨x, rfl⟩)
+
+private def algAtNineOps {R : Type*} [CommRing R] (t : R) :
+    Fin 9 → Module.End R (AlgAt R t) :=
+  ![1, algAtLeftMul t AlgAt.elemI, algAtLeftMul t AlgAt.elemJ,
+    algAtRightMul t AlgAt.elemI, algAtRightMul t AlgAt.elemJ,
+    algAtLeftMul t AlgAt.elemI ^ 2, algAtLeftMul t AlgAt.elemI * algAtLeftMul t AlgAt.elemJ,
+    algAtLeftMul t AlgAt.elemJ * algAtLeftMul t AlgAt.elemI,
+    algAtLeftMul t AlgAt.elemI * algAtRightMul t AlgAt.elemI]
+
+/-- The `9 × 9` vectorization matrix `Q(t)` of the nine generating operators in `AlgAt R t`
+(Theorem 9.1). -/
+def algAtVecNineMatrix {R : Type*} [CommRing R] (t : R) : Matrix (Fin 9) (Fin 9) R :=
+  ![![1, 0, 0, 0, 0, -1, 0, 0, -1], ![0, -1, 0, -1, 0, 0, -t, 0, 0],
+    ![0, 0, -1, 0, -1, 0, 0, 0, -t], ![0, 1, 0, 1, 0, 0, 0, t, 0],
+    ![1, 0, t, 0, 0, -1, 0, 0, -1], ![0, 0, 0, t, 0, 0, -1, 0, 0],
+    ![0, 0, 1, 0, 1, 0, 0, t, 0], ![0, 0, t, 0, 0, 0, 0, -1, 0], ![1, 0, 0, t, 0, 0, 0, 0, 0]]
+
+theorem algAtVecNineMatrix_def {R : Type*} [CommRing R] (t : R) :
+    algAtVecNineMatrix t =
+      ![![1, 0, 0, 0, 0, -1, 0, 0, -1], ![0, -1, 0, -1, 0, 0, -t, 0, 0],
+        ![0, 0, -1, 0, -1, 0, 0, 0, -t], ![0, 1, 0, 1, 0, 0, 0, t, 0],
+        ![1, 0, t, 0, 0, -1, 0, 0, -1], ![0, 0, 0, t, 0, 0, -1, 0, 0],
+        ![0, 0, 1, 0, 1, 0, 0, t, 0], ![0, 0, t, 0, 0, 0, 0, -1, 0],
+        ![1, 0, 0, t, 0, 0, 0, 0, 0]] := by
+  unfold algAtVecNineMatrix; rfl
+
+private noncomputable def algAtPermNine : Equiv.Perm (Fin 9) :=
+  Equiv.ofBijective (![0, 1, 2, 5, 4, 8, 3, 7, 6] : Fin 9 → Fin 9) (by decide)
+
+private theorem algAtPermNine_sign : Equiv.Perm.sign algAtPermNine = -1 := by decide
+
+private def algAtRowElimNine {R : Type*} [CommRing R] (t : R) : Matrix (Fin 9) (Fin 9) R :=
+  ![![1, 0, 0, 0, 0, 0, 0, 0, 0], ![0, 1, 0, 0, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0, 0, 0],
+    ![0, 0, 0, 0, 0, 1, 0, 0, 0], ![-1, 0, t, 0, 1, 0, 0, 0, 0], ![-1, 0, 0, 0, 0, -1, 0, 0, 1],
+    ![0, 1, 0, 1, 0, 0, 0, 0, 0], ![1, 0, 0, 0, -1, 0, 0, 1, 0], ![t, 0, 1, 0, -t, 0, 1, t, 0]]
+
+private def algAtUpperNine {R : Type*} [CommRing R] (t : R) : Matrix (Fin 9) (Fin 9) R :=
+  ![![1, 0, 0, 0, 0, -1, 0, 0, -1], ![0, -1, 0, -1, 0, 0, -t, 0, 0],
+    ![0, 0, -1, 0, -1, 0, 0, 0, -t], ![0, 0, 0, t, 0, 0, -1, 0, 0],
+    ![0, 0, 0, 0, -t, 0, 0, 0, -t ^ 2], ![0, 0, 0, 0, 0, 1, 1, 0, 1],
+    ![0, 0, 0, 0, 0, 0, -t, t, 0], ![0, 0, 0, 0, 0, 0, 0, -1, 0], ![0, 0, 0, 0, 0, 0, 0, 0, -t]]
+
+open scoped Matrix in
+/-- The `9 × 9` vectorization determinant of `algAtNineOps t` equals `-t ^ 4` (Theorem 9.1). -/
+theorem algAtVecNineMatrix_det {R : Type*} [CommRing R] (t : R) :
+    (algAtVecNineMatrix t).det = -t ^ 4 := by
+  let Lmat : Matrix (Fin 9) (Fin 9) R := (algAtRowElimNine t).submatrix id algAtPermNine
+  have hL_tri : Lmatᵀ.BlockTriangular id := fun r c hrc ↦ by
+    simp only [Matrix.transpose_apply, Lmat, Matrix.submatrix_apply]
+    fin_cases r <;> fin_cases c <;> simp at hrc <;> simp [algAtRowElimNine, algAtPermNine]
+  have hL_det : Lmat.det = 1 := by
+    rw [← Matrix.det_transpose,
+      Matrix.BlockTriangular.det_eq_prod_diag hL_tri Function.injective_id]
+    simp only [Fin.prod_univ_succ, Matrix.transpose_apply, Lmat, Matrix.submatrix_apply]
+    simp [algAtRowElimNine, algAtPermNine]
+  have hE_det : (algAtRowElimNine t).det = -1 := by
+    have hperm : (algAtRowElimNine t)ᵀ.submatrix algAtPermNine id = Lmatᵀ := by
+      ext r c; rfl
+    have hdet := Matrix.det_permute algAtPermNine (algAtRowElimNine t)ᵀ
+    rw [hperm, Matrix.det_transpose, Matrix.det_transpose, hL_det, algAtPermNine_sign] at hdet
+    simp only [Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one] at hdet
+    linear_combination hdet
+  have hU_tri : (algAtUpperNine t).BlockTriangular id := fun r c hrc ↦ by
+    fin_cases r <;> fin_cases c <;> simp at hrc <;> simp [algAtUpperNine]
+  have hU_det : (algAtUpperNine t).det = t ^ 4 := by
+    rw [Matrix.BlockTriangular.det_eq_prod_diag hU_tri Function.injective_id]
+    simp [Fin.prod_univ_succ, algAtUpperNine]; ring
+  have hmul : algAtRowElimNine t * algAtVecNineMatrix t = algAtUpperNine t := by
+    ext r c; rw [Matrix.mul_apply]
+    fin_cases r <;> fin_cases c <;>
+      simp [Fin.sum_univ_succ, algAtVecNineMatrix, algAtRowElimNine, algAtUpperNine]; ring
+  have hdet_mul := congrArg Matrix.det hmul
+  rw [Matrix.det_mul, hE_det, hU_det] at hdet_mul; linear_combination -hdet_mul
+
+private noncomputable def algAtBasisElemOp {R : Type*} [CommRing R] (t : R) (u v : Fin 3) :
+    Module.End R (AlgAt R t) where
+  toFun x := (![x.re, x.imI, x.imJ] v) • (AlgAt.basis R t u)
+  map_add' x y := by fin_cases v <;> simp [add_smul]
+  map_smul' r x := by fin_cases v <;> simp [mul_smul]
+
+private theorem algAtBasisElemOp_apply {R : Type*} [CommRing R] (t : R) (u v : Fin 3)
+    (x : AlgAt R t) :
+    algAtBasisElemOp t u v x = (![x.re, x.imI, x.imJ] v) • (AlgAt.basis R t u) := rfl
+
+private theorem algAtBasisElemOp_mem_of_ne_zero {F : Type*} [Field F] {t : F} (ht : t ≠ 0)
+    (u v : Fin 3) : algAtBasisElemOp t u v ∈ algAtMulAlgebra F t := by
+  let M := algAtMulAlgebra F t
+  have h0 : algAtNineOps t 0 ∈ M := one_mem _
+  have h1 : algAtNineOps t 1 ∈ M := algAtLeftMul_mem_algAtMulAlgebra t _
+  have h2 : algAtNineOps t 2 ∈ M := algAtLeftMul_mem_algAtMulAlgebra t _
+  have h3 : algAtNineOps t 3 ∈ M := algAtRightMul_mem_algAtMulAlgebra t _
+  have h4 : algAtNineOps t 4 ∈ M := algAtRightMul_mem_algAtMulAlgebra t _
+  have h5 : algAtNineOps t 5 ∈ M := pow_mem h1 2
+  have h6 : algAtNineOps t 6 ∈ M := mul_mem h1 h2
+  have h7 : algAtNineOps t 7 ∈ M := mul_mem h2 h1
+  have h8 : algAtNineOps t 8 ∈ M := mul_mem h1 h3
+  have mE22 : algAtBasisElemOp t 2 2 ∈ M := by
+    convert add_mem h0 h5 using 1; ext x <;> simp [algAtBasisElemOp_apply, algAtNineOps, pow_two]
+  have mE02 : algAtBasisElemOp t 0 2 ∈ M := by
+    convert Subalgebra.smul_mem _ (sub_mem h5 h8) t⁻¹ using 1
+    ext x <;> simp [algAtBasisElemOp_apply, algAtNineOps, pow_two, ← mul_assoc, inv_mul_cancel₀ ht]
+  have mE20 : algAtBasisElemOp t 2 0 ∈ M := by
+    convert add_mem h4 mE02 using 1; ext x <;> simp [algAtBasisElemOp_apply, algAtNineOps]
+  have mE12 : algAtBasisElemOp t 1 2 ∈ M := by
+    convert Subalgebra.smul_mem _ (sub_mem (sub_mem h3 h1) (Subalgebra.smul_mem _ mE22 t)) t⁻¹
+      using 1
+    ext x <;> simp [algAtBasisElemOp_apply, algAtNineOps, ← mul_assoc, inv_mul_cancel₀ ht]
+  have mE01 : algAtBasisElemOp t 0 1 ∈ M := by
+    convert Subalgebra.smul_mem _ (sub_mem (neg_mem h6) mE12) t⁻¹ using 1
+    ext x <;> simp [algAtBasisElemOp_apply, algAtNineOps, ← mul_assoc, inv_mul_cancel₀ ht]
+  have mE10 : algAtBasisElemOp t 1 0 ∈ M := by
+    convert add_mem h1 mE01 using 1; ext x <;> simp [algAtBasisElemOp_apply, algAtNineOps]
+  have mE21 : algAtBasisElemOp t 2 1 ∈ M := by
+    convert sub_mem (add_mem (Subalgebra.smul_mem _ mE10 t) (Subalgebra.smul_mem _ mE20 t)) h7
+      using 1
+    ext x <;> simp [algAtBasisElemOp_apply, algAtNineOps]
+  have mE11 : algAtBasisElemOp t 1 1 ∈ M := by
+    convert Subalgebra.smul_mem _ (sub_mem (sub_mem h2 h4) (Subalgebra.smul_mem _ mE21 t)) t⁻¹
+      using 1
+    ext x <;> simp [algAtBasisElemOp_apply, algAtNineOps, ← mul_assoc, inv_mul_cancel₀ ht]
+  have mE00 : algAtBasisElemOp t 0 0 ∈ M := by
+    convert sub_mem (neg_mem h5) mE11 using 1
+    ext x <;> simp [algAtBasisElemOp_apply, algAtNineOps, pow_two]
+  fin_cases u <;> fin_cases v <;> assumption
+
+private theorem algAtBasisElemOp_mem_of_zero {F : Type*} [Field F] (u v : Fin 3) :
+    algAtBasisElemOp (0 : F) u v ∈ algAtMulAlgebra F 0 := by
+  let M := algAtMulAlgebra F 0
+  have hI : algAtLeftMul (0 : F) AlgAt.elemI ∈ M := algAtLeftMul_mem_algAtMulAlgebra 0 _
+  have hJ : algAtLeftMul (0 : F) AlgAt.elemJ ∈ M := algAtLeftMul_mem_algAtMulAlgebra 0 _
+  have mE00 : algAtBasisElemOp (0 : F) 0 0 ∈ M := by
+    convert sub_mem (sub_mem (neg_mem (one_mem _)) (pow_mem hI 2)) (pow_mem hJ 2) using 1
+    ext x <;> simp [algAtBasisElemOp_apply, pow_two]
+  have mE11 : algAtBasisElemOp (0 : F) 1 1 ∈ M := by
+    convert add_mem (one_mem _) (pow_mem hJ 2) using 1
+    ext x <;> simp [algAtBasisElemOp_apply, pow_two]
+  have mE22 : algAtBasisElemOp (0 : F) 2 2 ∈ M := by
+    convert add_mem (one_mem _) (pow_mem hI 2) using 1
+    ext x <;> simp [algAtBasisElemOp_apply, pow_two]
+  have mE10 : algAtBasisElemOp (0 : F) 1 0 ∈ M := by
+    convert mul_mem hI mE00 using 1; ext x <;> simp [algAtBasisElemOp_apply]
+  have mE01 : algAtBasisElemOp (0 : F) 0 1 ∈ M := by
+    convert neg_mem (mul_mem mE00 hI) using 1; ext x <;> simp [algAtBasisElemOp_apply]
+  have mE20 : algAtBasisElemOp (0 : F) 2 0 ∈ M := by
+    convert mul_mem hJ mE00 using 1; ext x <;> simp [algAtBasisElemOp_apply]
+  have mE02 : algAtBasisElemOp (0 : F) 0 2 ∈ M := by
+    convert neg_mem (mul_mem mE00 hJ) using 1; ext x <;> simp [algAtBasisElemOp_apply]
+  have mE12 : algAtBasisElemOp (0 : F) 1 2 ∈ M := by
+    convert mul_mem mE10 mE02 using 1; ext x <;> simp [algAtBasisElemOp_apply]
+  have mE21 : algAtBasisElemOp (0 : F) 2 1 ∈ M := by
+    convert mul_mem mE20 mE01 using 1; ext x <;> simp [algAtBasisElemOp_apply]
+  fin_cases u <;> fin_cases v <;> assumption
+
+/-- The multiplication algebra `ℳ(𝒜_t)` equals `End_F(𝒜_t)` over every field `F` and for every
+`t : F` (Theorem 9.1). -/
+theorem algAtMulAlgebra_eq_top {F : Type*} [Field F] (t : F) :
+    algAtMulAlgebra F t = ⊤ := by
+  have hmem : ∀ u v : Fin 3, algAtBasisElemOp t u v ∈ algAtMulAlgebra F t := by
+    by_cases ht : t = 0
+    · subst ht; exact algAtBasisElemOp_mem_of_zero
+    · exact algAtBasisElemOp_mem_of_ne_zero ht
+  rw [eq_top_iff]; intro T _
+  have hT : T = ∑ u : Fin 3, ∑ v : Fin 3,
+      (![(T (AlgAt.basis F t v)).re, (T (AlgAt.basis F t v)).imI,
+        (T (AlgAt.basis F t v)).imJ] u) • algAtBasisElemOp t u v := by
+    refine DFunLike.ext _ _ fun x ↦ ?_
+    have hx : x = x.re • (1 : AlgAt F t) + x.imI • AlgAt.elemI + x.imJ • AlgAt.elemJ := by
+      ext <;> simp
+    conv_lhs => rw [hx]
+    simp only [map_add, LinearMap.map_smul]
+    ext <;> (simp [Fin.sum_univ_three, algAtBasisElemOp_apply, AlgAt.basis_zero,
+      AlgAt.basis_one, AlgAt.basis_two]; ring)
+  rw [hT]; exact sum_mem fun u _ ↦ sum_mem fun v _ ↦ Subalgebra.smul_mem _ (hmem u v) _
+
+private theorem algAtMulAlgebra_smul_mem_ideal {F : Type*} [Field F] (t : F)
+    (I : TwoSidedIdeal (AlgAt F t)) {T : Module.End F (AlgAt F t)}
+    (hT : T ∈ algAtMulAlgebra F t) {v : AlgAt F t} (hv : v ∈ I) : T v ∈ I := by
+  rw [algAtMulAlgebra_def] at hT
+  induction hT using Algebra.adjoin_induction generalizing v with
+  | mem S hS =>
+    rcases hS with ⟨x, rfl⟩ | ⟨x, rfl⟩
+    · exact I.mul_mem_left x _ hv
+    · exact I.mul_mem_right _ x hv
+  | algebraMap r =>
+    have hr : (algebraMap F (Module.End F (AlgAt F t)) r) v = (r • (1 : AlgAt F t)) * v := by
+      simp [Algebra.algebraMap_eq_smul_one, smul_mul_assoc]
+    rw [hr]; exact I.mul_mem_left _ _ hv
+  | add S₁ S₂ _ _ ih₁ ih₂ => exact I.add_mem (ih₁ hv) (ih₂ hv)
+  | mul S₁ S₂ _ _ ih₁ ih₂ => exact ih₁ (ih₂ hv)
+
+/-- Every deformation algebra `AlgAt F t` over any field `F` is simple (Theorem 9.1). -/
+theorem algAt_isSimple {F : Type*} [Field F] (t : F) (I : TwoSidedIdeal (AlgAt F t)) :
+    I = ⊥ ∨ I = ⊤ := by
+  by_cases hI : I = ⊥
+  · exact Or.inl hI
+  · right; rw [eq_top_iff]; intro w _
+    have hex : ∃ v ∈ I, v ≠ 0 := by
+      by_contra hall; push Not at hall; apply hI; ext x
+      simp only [TwoSidedIdeal.mem_bot]; exact ⟨fun hx ↦ hall x hx, fun hx ↦ hx ▸ I.zero_mem⟩
+    obtain ⟨v, hvI, hv0⟩ := hex
+    have hscale : ∀ (f : AlgAt F t →ₗ[F] F), f v ≠ 0 → w ∈ I := fun f hfv ↦ by
+      let T : Module.End F (AlgAt F t) :=
+        (LinearMap.toSpanSingleton F (AlgAt F t) w).comp ((f v)⁻¹ • f)
+      have hTv : T v = w := by simp [T, inv_mul_cancel₀ hfv]
+      rw [← hTv]; exact algAtMulAlgebra_smul_mem_ideal t I (algAtMulAlgebra_eq_top t ▸ trivial) hvI
+    have hcoord : v.re ≠ 0 ∨ v.imI ≠ 0 ∨ v.imJ ≠ 0 := by
+      by_contra hall; push Not at hall; exact hv0 (AlgAt.ext hall.1 hall.2.1 hall.2.2)
+    rcases hcoord with hre | himI | himJ
+    · exact hscale ⟨⟨AlgAt.re, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ hre
+    · exact hscale ⟨⟨AlgAt.imI, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ himI
+    · exact hscale ⟨⟨AlgAt.imJ, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ himJ
+
+/-- Over every field `F` and for every `t : F`, the centroid of `AlgAt F t` consists solely of
+scalar multiples of the identity (Theorem 9.1). -/
+theorem algAt_centroid_eq_scalars {F : Type*} [Field F] (t : F) :
+    ∀ T : Module.End F (AlgAt F t),
+      (∀ x y : AlgAt F t, T (x * y) = T x * y ∧ T (x * y) = x * T y) →
+      ∃ c : F, T = c • LinearMap.id := by
+  intro T hT
+  have h1I : T AlgAt.elemI = AlgAt.elemI * T 1 := by simpa using (hT AlgAt.elemI 1).2
+  have h1J : T AlgAt.elemJ = AlgAt.elemJ * T 1 := by simpa using (hT AlgAt.elemJ 1).2
+  have hII := (hT AlgAt.elemI AlgAt.elemI).1
+  rw [AlgAt.elemI_mul_elemI, map_neg, h1I] at hII
+  have hc : (T 1).imJ = 0 := neg_eq_zero.mp (by simpa using congrArg AlgAt.imJ hII)
+  have hJJ := (hT AlgAt.elemJ AlgAt.elemJ).1
+  rw [AlgAt.elemJ_mul_elemJ, map_neg, h1J] at hJJ
+  have hb : (T 1).imI = 0 := neg_eq_zero.mp (by simpa using congrArg AlgAt.imI hJJ)
+  have hT1 : T 1 = (T 1).re • (1 : AlgAt F t) := by ext <;> simp [hb, hc]
+  refine ⟨(T 1).re, DFunLike.ext _ _ fun x ↦ ?_⟩
+  have hx := (hT x 1).2
+  rw [mul_one, hT1, mul_smul_comm, mul_one] at hx; simpa using hx
+
+end MultiplicationAndSimplicity
+
+/-! ### 2. Square roots of `-1` and isomorphism classification -/
+
+section RootsAndIsomorphism
+
+private lemma sqrt_pos_props {u : ℝ} (hu : 0 < u) :
+    (Real.sqrt u) ^ 2 = u ∧ Real.sqrt u ≠ 0 :=
+  ⟨Real.sq_sqrt hu.le, Real.sqrt_ne_zero'.mpr hu⟩
+
+private lemma algAt_sq_eq_neg_one_coords {t : ℝ} {x : AlgAt ℝ t} (h : x * x = -1) :
+    x.re ^ 2 - x.imI ^ 2 - x.imJ ^ 2 = -1 ∧
+      x.imI * (2 * x.re + t * x.imJ) = 0 ∧
+      x.imJ * (2 * x.re + t * x.imI) = 0 :=
+  ⟨by have hr := congrArg AlgAt.re h; simp at hr; linear_combination hr,
+   by have hi := congrArg AlgAt.imI h; simp at hi; linear_combination hi,
+   by have hj := congrArg AlgAt.imJ h; simp at hj; linear_combination hj⟩
+
+private lemma algAt_sq_eq_neg_one_cases {t : ℝ} (ht : t ≠ 0) {x : AlgAt ℝ t} (h : x * x = -1) :
+    x = AlgAt.elemI ∨ x = -AlgAt.elemI ∨ x = AlgAt.elemJ ∨ x = -AlgAt.elemJ ∨
+      (t ^ 2 < 8 ∧
+        (x = (Real.sqrt (8 - t ^ 2))⁻¹ • ((2 : ℝ) • AlgAt.elemK - t • 1) ∨
+         x = -((Real.sqrt (8 - t ^ 2))⁻¹ • ((2 : ℝ) • AlgAt.elemK - t • 1)))) := by
+  obtain ⟨hre, himI, himJ⟩ := algAt_sq_eq_neg_one_coords h
+  by_cases hb : x.imI = 0
+  · by_cases hc : x.imJ = 0
+    · exfalso; rw [hb, hc] at hre; nlinarith [sq_nonneg x.re]
+    · have ha : x.re = 0 := by
+        have hlin := (mul_eq_zero.mp himJ).resolve_left hc; rw [hb, mul_zero] at hlin; linarith
+      rw [ha, hb] at hre
+      rcases mul_eq_zero.mp (show (x.imJ - 1) * (x.imJ + 1) = 0 by linarith) with hc1 | hc2
+      · right; right; left; ext <;> simp [ha, hb, sub_eq_zero.mp hc1]
+      · right; right; right; left; ext <;> simp [ha, hb]; linarith
+  · by_cases hc : x.imJ = 0
+    · have ha : x.re = 0 := by
+        have hlin := (mul_eq_zero.mp himI).resolve_left hb; rw [hc, mul_zero] at hlin; linarith
+      rw [ha, hc] at hre
+      rcases mul_eq_zero.mp (show (x.imI - 1) * (x.imI + 1) = 0 by linarith) with hb1 | hb2
+      · left; ext <;> simp [ha, sub_eq_zero.mp hb1, hc]
+      · right; left; ext <;> simp [ha, hc]; linarith
+    · have htb : t * x.imI = -2 * x.re := by linarith [(mul_eq_zero.mp himJ).resolve_left hc]
+      have htc : t * x.imJ = -2 * x.re := by linarith [(mul_eq_zero.mp himI).resolve_left hb]
+      have ha_sq : (8 - t ^ 2) * x.re ^ 2 = t ^ 2 := by
+        have hmul := congrArg (t ^ 2 * ·) hre
+        linear_combination -hmul - (t * x.imI - 2 * x.re) * htb - (t * x.imJ - 2 * x.re) * htc
+      have ht8 : t ^ 2 < 8 := by
+        by_contra h8le; push Not at h8le
+        have hnp := mul_nonpos_of_nonpos_of_nonneg (show 8 - t ^ 2 ≤ 0 by linarith) (sq_nonneg x.re)
+        have htp := sq_pos_of_ne_zero ht; linarith
+      obtain ⟨hsq, hne⟩ := sqrt_pos_props (sub_pos.mpr ht8)
+      set s := Real.sqrt (8 - t ^ 2)
+      have hsa : (s * x.re - t) * (s * x.re + t) = 0 := by linear_combination x.re ^ 2 * hsq + ha_sq
+      refine Or.inr (Or.inr (Or.inr (Or.inr ⟨ht8, ?_⟩)))
+      have hcases : ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧ s * x.re = ε * t := by
+        rcases mul_eq_zero.mp hsa with h1 | h2
+        · exact ⟨1, Or.inl rfl, by linarith⟩
+        · exact ⟨-1, Or.inr rfl, by linarith⟩
+      obtain ⟨ε, hε, hst⟩ := hcases
+      have ha_val : x.re = ε * t * s⁻¹ :=
+        calc x.re = s⁻¹ * (s * x.re) := by rw [← mul_assoc, inv_mul_cancel₀ hne, one_mul]
+          _ = ε * t * s⁻¹ := by rw [hst]; ring
+      have hb_val : x.imI = -2 * ε * s⁻¹ :=
+        mul_left_cancel₀ ht (by linear_combination htb - 2 * ha_val)
+      have hc_val : x.imJ = -2 * ε * s⁻¹ :=
+        mul_left_cancel₀ ht (by linear_combination htc - 2 * ha_val)
+      rcases hε with rfl | rfl
+      · right; ext <;> simp [ha_val, hb_val, hc_val, s] <;> ring
+      · left; ext <;> simp [ha_val, hb_val, hc_val, s] <;> ring
+
+/-- Characterization of square roots of `-1` in `AlgAt ℝ t` when `t ≠ 0` (Theorem 9.1, Table 2). -/
+theorem algAt_sq_eq_neg_one_iff_of_ne_zero {t : ℝ} (ht : t ≠ 0) (x : AlgAt ℝ t) :
+    x * x = -1 ↔
+      if t ^ 2 < 8 then
+        x = AlgAt.elemI ∨ x = -AlgAt.elemI ∨
+        x = AlgAt.elemJ ∨ x = -AlgAt.elemJ ∨
+        x = (Real.sqrt (8 - t ^ 2))⁻¹ • ((2 : ℝ) • AlgAt.elemK - t • 1) ∨
+        x = -((Real.sqrt (8 - t ^ 2))⁻¹ • ((2 : ℝ) • AlgAt.elemK - t • 1))
+      else
+        x = AlgAt.elemI ∨ x = -AlgAt.elemI ∨
+        x = AlgAt.elemJ ∨ x = -AlgAt.elemJ := by
+  have hCommon : ∀ y : AlgAt ℝ t,
+      y = AlgAt.elemI ∨ y = -AlgAt.elemI ∨ y = AlgAt.elemJ ∨ y = -AlgAt.elemJ →
+      y * y = -1 := by
+    rintro y (rfl | rfl | rfl | rfl) <;> ext <;> simp
+  split_ifs with ht8
+  · obtain ⟨hsq, _⟩ := sqrt_pos_props (sub_pos.mpr ht8)
+    have hinv : ((Real.sqrt (8 - t ^ 2))⁻¹) ^ 2 = (8 - t ^ 2)⁻¹ := by rw [inv_pow, hsq]
+    have hw : ((Real.sqrt (8 - t ^ 2))⁻¹ • ((2 : ℝ) • AlgAt.elemK - t • (1 : AlgAt ℝ t))) *
+        ((Real.sqrt (8 - t ^ 2))⁻¹ • ((2 : ℝ) • AlgAt.elemK - t • (1 : AlgAt ℝ t))) = -1 := by
+      ext
+      · simp only [AlgAt.mul_re, AlgAt.smul_re, AlgAt.smul_imI, AlgAt.smul_imJ, AlgAt.sub_re,
+          AlgAt.sub_imI, AlgAt.sub_imJ, AlgAt.elemK_re, AlgAt.elemK_imI, AlgAt.elemK_imJ,
+          AlgAt.one_re, AlgAt.one_imI, AlgAt.one_imJ, AlgAt.neg_re, smul_eq_mul, mul_one,
+          mul_zero, sub_zero, zero_sub]
+        have h1 : (Real.sqrt (8 - t ^ 2))⁻¹ * -t * ((Real.sqrt (8 - t ^ 2))⁻¹ * -t) -
+            (Real.sqrt (8 - t ^ 2))⁻¹ * 2 * ((Real.sqrt (8 - t ^ 2))⁻¹ * 2) -
+            (Real.sqrt (8 - t ^ 2))⁻¹ * 2 * ((Real.sqrt (8 - t ^ 2))⁻¹ * 2) =
+            (((Real.sqrt (8 - t ^ 2))⁻¹) ^ 2) * (t ^ 2 - 8) := by ring
+        rw [h1, hinv]; field_simp [(sub_pos.mpr ht8).ne']; ring
+      · simp; ring
+      · simp; ring
+    refine ⟨fun h ↦ ?_, ?_⟩
+    · rcases algAt_sq_eq_neg_one_cases ht h with h1 | h1 | h1 | h1 | ⟨_, h1 | h1⟩ <;> simp [h1]
+    · rintro (rfl | rfl | rfl | rfl | rfl | rfl)
+      · exact hCommon _ (Or.inl rfl)
+      · exact hCommon _ (Or.inr (Or.inl rfl))
+      · exact hCommon _ (Or.inr (Or.inr (Or.inl rfl)))
+      · exact hCommon _ (Or.inr (Or.inr (Or.inr rfl)))
+      · exact hw
+      · rw [neg_mul_neg]; exact hw
+  · refine ⟨fun h ↦ ?_, hCommon x⟩
+    rcases algAt_sq_eq_neg_one_cases ht h with h1 | h1 | h1 | h1 | ⟨ht8', _⟩
+    all_goals first | simp [h1] | exact absurd ht8' ht8
+
+/-- Characterization of square roots of `-1` in `AlgAt ℝ 0` (Theorem 9.1, Table 2). -/
+theorem algAt_sq_eq_neg_one_iff_zero (x : AlgAt ℝ 0) :
+    x * x = -1 ↔ x.re = 0 ∧ x.imI ^ 2 + x.imJ ^ 2 = 1 := by
+  refine ⟨fun h ↦ ?_, fun ⟨ha, hbc⟩ ↦ by ext <;> simp [ha]; linarith⟩
+  obtain ⟨hre, himI, himJ⟩ := algAt_sq_eq_neg_one_coords h
+  simp only [zero_mul, add_zero] at himI himJ
+  have ha : x.re = 0 := by
+    by_contra ha0
+    have hb := (mul_eq_zero.mp himI).resolve_right (mul_ne_zero two_ne_zero ha0)
+    have hc := (mul_eq_zero.mp himJ).resolve_right (mul_ne_zero two_ne_zero ha0)
+    rw [hb, hc] at hre; nlinarith [sq_nonneg x.re]
+  rw [ha] at hre; exact ⟨ha, by linarith⟩
+
+/-- In `AlgAt ℝ 0`, `i` admits a whole line of two-sided inverses `-i + λ j` while `i * j = 0`
+(Section 1, lines 114–115). -/
+theorem algAt_zero_elemI_inv_line (lam : ℝ) :
+    (AlgAt.elemI : AlgAt ℝ 0) * (-AlgAt.elemI + lam • AlgAt.elemJ) = 1 ∧
+      (-AlgAt.elemI + lam • AlgAt.elemJ) * (AlgAt.elemI : AlgAt ℝ 0) = 1 ∧
+      (AlgAt.elemI : AlgAt ℝ 0) * AlgAt.elemJ = 0 := by
+  refine ⟨?_, ?_, AlgAt.elemI_mul_elemJ⟩ <;> ext <;> simp
+
+/-- Explicit `ℝ`-algebra isomorphism `AlgAt ℝ (-t) ≃ₙₐ[ℝ] AlgAt ℝ t` sending
+`⟨a, b, c⟩ ↦ ⟨a, -b, -c⟩` (Theorem 9.1). -/
+def algAtNegEquiv (t : ℝ) : AlgAt ℝ (-t) ≃ₙₐ[ℝ] AlgAt ℝ t where
+  toFun x := ⟨x.re, -x.imI, -x.imJ⟩
+  invFun y := ⟨y.re, -y.imI, -y.imJ⟩
+  left_inv x := by ext <;> simp
+  right_inv y := by ext <;> simp
+  map_mul' x y := by ext <;> simp <;> ring
+  map_add' x y := by ext <;> simp <;> ring
+  map_smul' r x := by ext <;> simp
+
+@[simp]
+theorem algAtNegEquiv_apply (t : ℝ) (x : AlgAt ℝ (-t)) :
+    algAtNegEquiv t x = ⟨x.re, -x.imI, -x.imJ⟩ := by
+  unfold algAtNegEquiv; rfl
+
+@[simp]
+theorem algAtNegEquiv_symm_apply (t : ℝ) (y : AlgAt ℝ t) :
+    (algAtNegEquiv t).symm y = ⟨y.re, -y.imI, -y.imJ⟩ := by
+  unfold algAtNegEquiv; rfl
+
+private lemma nonUnitalAlgEquiv_map_one {R A B : Type*} [CommRing R] [NonAssocRing A]
+    [NonAssocRing B] [Module R A] [Module R B] (φ : A ≃ₙₐ[R] B) : φ 1 = 1 := by
+  have hsurj : φ (φ.symm 1) = 1 := φ.apply_symm_apply 1
+  calc φ 1 = φ 1 * 1 := (mul_one _).symm
+    _ = φ 1 * φ (φ.symm 1) := by rw [hsurj]
+    _ = φ (1 * φ.symm 1) := (map_mul φ _ _).symm
+    _ = 1 := by rw [one_mul, hsurj]
+
+private lemma algAt_root_mul_root_eq_zero {t : ℝ} (ht : t ≠ 0) {r₁ r₂ : AlgAt ℝ t}
+    (hr₁ : r₁ * r₁ = -1) (hr₂ : r₂ * r₂ = -1) (h12 : r₁ * r₂ = 0) :
+    (r₁ = AlgAt.elemI ∨ r₁ = -AlgAt.elemI) ∧ (r₂ = AlgAt.elemJ ∨ r₂ = -AlgAt.elemJ) := by
+  have hw_re_ne : ∀ {r : AlgAt ℝ t} {s : ℝ}, s ≠ 0 →
+      (r = AlgAt.elemI ∨ r = -AlgAt.elemI ∨ r = AlgAt.elemJ ∨ r = -AlgAt.elemJ) →
+      ∀ {w : AlgAt ℝ t},
+        (w = s⁻¹ • ((2 : ℝ) • AlgAt.elemK - t • 1) ∨
+         w = -(s⁻¹ • ((2 : ℝ) • AlgAt.elemK - t • 1))) →
+        (r * w).re ≠ 0 ∧ (w * r).re ≠ 0 := by
+    rintro r s hs (rfl | rfl | rfl | rfl) w (rfl | rfl) <;>
+      refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;> simp [hs] at h
+  have hnot_w : ∀ r : AlgAt ℝ t, r * r = -1 → (r * r₂ = 0 ∨ r₁ * r = 0) →
+      r = AlgAt.elemI ∨ r = -AlgAt.elemI ∨ r = AlgAt.elemJ ∨ r = -AlgAt.elemJ := by
+    intro r hr hor
+    rcases algAt_sq_eq_neg_one_cases ht hr with h | h | h | h | ⟨ht8, hw⟩
+    all_goals first | simp [h] | exfalso
+    have hs : Real.sqrt (8 - t ^ 2) ≠ 0 := Real.sqrt_ne_zero'.mpr (sub_pos.mpr ht8)
+    rcases hor with h0 | h0
+    · rcases algAt_sq_eq_neg_one_cases ht hr₂ with h2 | h2 | h2 | h2 | ⟨_, hw₂⟩
+      all_goals first
+        | exact (hw_re_ne hs (by simp [h2]) hw).2 (congrArg AlgAt.re h0)
+        | (rcases hw with rfl | rfl <;> rcases hw₂ with rfl | rfl <;> simp [hr, hr₂] at h0)
+    · rcases algAt_sq_eq_neg_one_cases ht hr₁ with h1 | h1 | h1 | h1 | ⟨_, hw₁⟩
+      all_goals first
+        | exact (hw_re_ne hs (by simp [h1]) hw).1 (congrArg AlgAt.re h0)
+        | (rcases hw with rfl | rfl <;> rcases hw₁ with rfl | rfl <;> simp [hr, hr₁] at h0)
+  rcases hnot_w r₁ hr₁ (Or.inl h12) with rfl | rfl | rfl | rfl <;>
+    rcases hnot_w r₂ hr₂ (Or.inr h12) with rfl | rfl | rfl | rfl
+  all_goals first
+    | exact ⟨Or.inl rfl, Or.inl rfl⟩ | exact ⟨Or.inl rfl, Or.inr rfl⟩
+    | exact ⟨Or.inr rfl, Or.inl rfl⟩ | exact ⟨Or.inr rfl, Or.inr rfl⟩
+    | (exfalso; have hr : (-1 : ℝ) = 0 ∨ (1 : ℝ) = 0 := by simp at h12
+       rcases hr with h | h <;> norm_num at h)
+    | (exfalso; have h := congrArg AlgAt.imI h12
+       simp only [neg_mul, mul_neg, neg_neg, AlgAt.elemJ_mul_elemI, AlgAt.neg_imI,
+         AlgAt.smul_imI, AlgAt.add_imI, AlgAt.elemI_imI, AlgAt.elemJ_imI, AlgAt.zero_imI,
+         smul_eq_mul, mul_one, add_zero] at h
+       first | exact ht h | exact ht (neg_eq_zero.mp h))
+
+/-- Isomorphism classification of the deformation family: `AlgAt ℝ s ≃ₙₐ[ℝ] AlgAt ℝ t` if and only
+if `s ^ 2 = t ^ 2` (Theorem 9.1). -/
+theorem algAt_iso_iff (s t : ℝ) :
+    Nonempty (AlgAt ℝ s ≃ₙₐ[ℝ] AlgAt ℝ t) ↔ s ^ 2 = t ^ 2 := by
+  constructor
+  · rintro ⟨φ⟩
+    have h1 : φ 1 = 1 := nonUnitalAlgEquiv_map_one φ
+    by_cases hs : s = 0
+    · subst hs
+      have hcomm : ∀ u v : AlgAt ℝ t, u * v = v * u := fun u v ↦ by
+        have h0 : φ.symm u * φ.symm v = φ.symm v * φ.symm u := by ext <;> simp <;> ring
+        simpa [map_mul] using congrArg φ h0
+      have ht0 : t = 0 := by simpa using congrArg AlgAt.imI (hcomm AlgAt.elemJ AlgAt.elemI)
+      simp [ht0]
+    · by_cases ht : t = 0
+      · subst ht
+        have hcomm : ∀ u v : AlgAt ℝ s, u * v = v * u := fun u v ↦
+          φ.injective (by simpa [map_mul] using (by ext <;> simp <;> ring : φ u * φ v = φ v * φ u))
+        have hs0 : s = 0 := by simpa using congrArg AlgAt.imI (hcomm AlgAt.elemJ AlgAt.elemI)
+        simp [hs0]
+      · have hrI : φ AlgAt.elemI * φ AlgAt.elemI = -1 := by
+          rw [← map_mul, AlgAt.elemI_mul_elemI, map_neg, h1]
+        have hrJ : φ AlgAt.elemJ * φ AlgAt.elemJ = -1 := by
+          rw [← map_mul, AlgAt.elemJ_mul_elemJ, map_neg, h1]
+        have hIJ : φ AlgAt.elemI * φ AlgAt.elemJ = 0 := by
+          rw [← map_mul, AlgAt.elemI_mul_elemJ, map_zero]
+        have hJI : φ AlgAt.elemJ * φ AlgAt.elemI = s • (φ AlgAt.elemI + φ AlgAt.elemJ) := by
+          rw [← map_mul, AlgAt.elemJ_mul_elemI, map_smul, map_add]
+        obtain ⟨h1_cases, h2_cases⟩ := algAt_root_mul_root_eq_zero ht hrI hrJ hIJ
+        rcases h1_cases with hI | hI <;> rcases h2_cases with hJ | hJ
+        · rw [hI, hJ] at hJI; have hi : t = s := by simpa using congrArg AlgAt.imI hJI
+          rw [hi]
+        · rw [hI, hJ] at hJI; have hi : -t = s := by simpa using congrArg AlgAt.imI hJI
+          rw [← hi]; ring
+        · rw [hI, hJ] at hJI; have hi : t = s := by simpa using congrArg AlgAt.imI hJI
+          rw [hi]
+        · rw [hI, hJ] at hJI; have hi : t = -s := by simpa using congrArg AlgAt.imI hJI
+          rw [hi]; ring
+  · intro hst
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hst with rfl | rfl
+    · exact ⟨NonUnitalAlgEquiv.refl ℝ _⟩
+    · exact ⟨algAtNegEquiv t⟩
+
+end RootsAndIsomorphism
+
+/-! ### 3. Derivations, automorphisms, `O(2)`, `so(2)`, and failure of local rigidity -/
+
+section SymmetriesAndRigidity
+
+private lemma algAt_der_coords {t : ℝ} {D : Module.End ℝ (AlgAt ℝ t)}
+    (hD : ∀ x y : AlgAt ℝ t, D (x * y) = D x * y + x * D y) :
+    D 1 = 0 ∧ (D AlgAt.elemI).imI = 0 ∧ t * (D AlgAt.elemI).imJ = 0 ∧
+      (D AlgAt.elemI).re = 0 ∧ (D AlgAt.elemJ).imJ = 0 ∧
+      t * (D AlgAt.elemJ).imI = 0 ∧ (D AlgAt.elemJ).re = 0 := by
+  have h1 : D 1 = 0 := by
+    have hmul : D 1 = D (1 * 1) := by rw [mul_one]
+    rw [hD 1 1, mul_one, one_mul] at hmul
+    simpa only [add_sub_cancel_right, sub_self] using congrArg (fun u ↦ u - D 1) hmul.symm
+  have hsqI : D (AlgAt.elemI * AlgAt.elemI) = 0 := by
+    rw [AlgAt.elemI_mul_elemI, map_neg, h1, neg_zero]
+  rw [hD] at hsqI
+  have hbI : (D AlgAt.elemI).imI = 0 := by have h := congrArg AlgAt.re hsqI; simp at h; linarith
+  have htcI : t * (D AlgAt.elemI).imJ = 0 := by
+    have h := congrArg AlgAt.imJ hsqI
+    simp only [AlgAt.add_imJ, AlgAt.mul_imJ, AlgAt.elemI_re, AlgAt.elemI_imI, AlgAt.elemI_imJ,
+      AlgAt.zero_imJ, mul_zero, zero_mul, mul_one, zero_add, add_zero] at h
+    linarith
+  have haI : (D AlgAt.elemI).re = 0 := by have h := congrArg AlgAt.imI hsqI; simp at h; linarith
+  have hsqJ : D (AlgAt.elemJ * AlgAt.elemJ) = 0 := by
+    rw [AlgAt.elemJ_mul_elemJ, map_neg, h1, neg_zero]
+  rw [hD] at hsqJ
+  have hcJ : (D AlgAt.elemJ).imJ = 0 := by have h := congrArg AlgAt.re hsqJ; simp at h; linarith
+  have htbJ : t * (D AlgAt.elemJ).imI = 0 := by
+    have h := congrArg AlgAt.imI hsqJ
+    simp only [AlgAt.add_imI, AlgAt.mul_imI, AlgAt.elemJ_re, AlgAt.elemJ_imI, AlgAt.elemJ_imJ,
+      AlgAt.zero_imI, mul_zero, zero_mul, mul_one, zero_add, add_zero] at h
+    linarith
+  have haJ : (D AlgAt.elemJ).re = 0 := by have h := congrArg AlgAt.imJ hsqJ; simp at h; linarith
+  exact ⟨h1, hbI, htcI, haI, hcJ, htbJ, haJ⟩
+
+/-- For `t ≠ 0`, every `ℝ`-linear derivation of `AlgAt ℝ t` vanishes (Theorem 9.1). -/
+theorem algAt_derivation_eq_zero {t : ℝ} (ht : t ≠ 0) {D : Module.End ℝ (AlgAt ℝ t)}
+    (hD : ∀ x y : AlgAt ℝ t, D (x * y) = D x * y + x * D y) : D = 0 := by
+  obtain ⟨h1, hbI, htcI, haI, hcJ, htbJ, haJ⟩ := algAt_der_coords hD
+  have hcI : (D AlgAt.elemI).imJ = 0 := (mul_eq_zero.mp htcI).resolve_left ht
+  have hbJ : (D AlgAt.elemJ).imI = 0 := (mul_eq_zero.mp htbJ).resolve_left ht
+  have hI : D AlgAt.elemI = 0 := by ext <;> simp [haI, hbI, hcI]
+  have hJ : D AlgAt.elemJ = 0 := by ext <;> simp [haJ, hbJ, hcJ]
+  refine DFunLike.ext _ _ fun x ↦ ?_
+  have hx : x = x.re • (1 : AlgAt ℝ t) + x.imI • AlgAt.elemI + x.imJ • AlgAt.elemJ := by
+    ext <;> simp
+  rw [hx]; simp [map_add, map_smul, h1, hI, hJ]
+
+/-- For `t ≠ 0`, the automorphism group of `AlgAt ℝ t` is trivial (Theorem 9.1). -/
+theorem algAt_aut_eq_refl {t : ℝ} (ht : t ≠ 0) (φ : AlgAt ℝ t ≃ₙₐ[ℝ] AlgAt ℝ t) :
+    φ = NonUnitalAlgEquiv.refl ℝ (AlgAt ℝ t) := by
+  have h1 : φ 1 = 1 := nonUnitalAlgEquiv_map_one φ
+  have hrI : φ AlgAt.elemI * φ AlgAt.elemI = -1 := by
+    rw [← map_mul, AlgAt.elemI_mul_elemI, map_neg, h1]
+  have hrJ : φ AlgAt.elemJ * φ AlgAt.elemJ = -1 := by
+    rw [← map_mul, AlgAt.elemJ_mul_elemJ, map_neg, h1]
+  have hIJ : φ AlgAt.elemI * φ AlgAt.elemJ = 0 := by
+    rw [← map_mul, AlgAt.elemI_mul_elemJ, map_zero]
+  have hJI : φ AlgAt.elemJ * φ AlgAt.elemI = t • (φ AlgAt.elemI + φ AlgAt.elemJ) := by
+    rw [← map_mul, AlgAt.elemJ_mul_elemI, map_smul, map_add]
+  obtain ⟨h1_cases, h2_cases⟩ := algAt_root_mul_root_eq_zero ht hrI hrJ hIJ
+  have hIJ_eq : φ AlgAt.elemI = AlgAt.elemI ∧ φ AlgAt.elemJ = AlgAt.elemJ := by
+    rcases h1_cases with hI | hI <;> rcases h2_cases with hJ | hJ
+    · exact ⟨hI, hJ⟩
+    all_goals
+      exfalso; rw [hI, hJ] at hJI; have hc := congrArg AlgAt.imI hJI
+      have hd := congrArg AlgAt.imJ hJI; simp at hc hd; exact ht (by linarith)
+  refine DFunLike.ext _ _ fun x ↦ ?_
+  have hx : x = x.re • (1 : AlgAt ℝ t) + x.imI • AlgAt.elemI + x.imJ • AlgAt.elemJ := by
+    ext <;> simp
+  rw [hx]; simp [map_add, map_smul, h1, hIJ_eq.1, hIJ_eq.2]
+
+open scoped Matrix in
+private lemma orthogonalGroup_fin2_coords {O : Matrix (Fin 2) (Fin 2) ℝ}
+    (hO : O ∈ Matrix.orthogonalGroup (Fin 2) ℝ) :
+    O 0 0 ^ 2 + O 1 0 ^ 2 = 1 ∧ O 0 1 ^ 2 + O 1 1 ^ 2 = 1 ∧
+      O 0 0 * O 0 1 + O 1 0 * O 1 1 = 0 ∧
+      O 0 0 ^ 2 + O 0 1 ^ 2 = 1 ∧ O 1 0 ^ 2 + O 1 1 ^ 2 = 1 ∧
+      O 0 0 * O 1 0 + O 0 1 * O 1 1 = 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have h := congrFun (congrFun hO.1 0) 0; simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
+  · have h := congrFun (congrFun hO.1 1) 1; simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
+  · have h := congrFun (congrFun hO.1 0) 1; simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
+  · have h := congrFun (congrFun hO.2 0) 0; simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
+  · have h := congrFun (congrFun hO.2 1) 1; simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
+  · have h := congrFun (congrFun hO.2 0) 1; simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
+
+open scoped Matrix in
+private lemma mem_orthogonalGroup_fin2_of_coords {O : Matrix (Fin 2) (Fin 2) ℝ}
+    (hc0 : O 0 0 ^ 2 + O 1 0 ^ 2 = 1) (hc1 : O 0 1 ^ 2 + O 1 1 ^ 2 = 1)
+    (hc01 : O 0 0 * O 0 1 + O 1 0 * O 1 1 = 0) :
+    O ∈ Matrix.orthogonalGroup (Fin 2) ℝ := by
+  set d := O 0 0 * O 1 1 - O 0 1 * O 1 0
+  have hd2 : d ^ 2 = 1 := by
+    have h : d ^ 2 = (O 0 0 ^ 2 + O 1 0 ^ 2) * (O 0 1 ^ 2 + O 1 1 ^ 2) -
+        (O 0 0 * O 0 1 + O 1 0 * O 1 1) ^ 2 := by dsimp [d]; ring
+    rw [h, hc0, hc1, hc01]; ring
+  have ha : O 0 0 = O 1 1 * d := by
+    calc O 0 0 = O 0 0 * (O 0 1 ^ 2 + O 1 1 ^ 2) - O 0 1 * (O 0 0 * O 0 1 + O 1 0 * O 1 1) := by
+          rw [hc1, hc01]; ring
+      _ = O 1 1 * d := by dsimp [d]; ring
+  have hb : O 0 1 = -O 1 0 * d := by
+    calc O 0 1 = O 0 1 * (O 0 0 ^ 2 + O 1 0 ^ 2) - O 0 0 * (O 0 0 * O 0 1 + O 1 0 * O 1 1) := by
+          rw [hc0, hc01]; ring
+      _ = -O 1 0 * d := by dsimp [d]; ring
+  have hr0 : O 0 0 ^ 2 + O 0 1 ^ 2 = 1 := by
+    have h2' : 2 * (O 0 0 ^ 2 + O 0 1 ^ 2) = 2 := by
+      calc 2 * (O 0 0 ^ 2 + O 0 1 ^ 2)
+          = (O 0 0 ^ 2 + O 0 1 ^ 2) + (O 1 1 ^ 2 + O 1 0 ^ 2) * d ^ 2 := by rw [ha, hb]; ring
+        _ = (O 0 0 ^ 2 + O 0 1 ^ 2) + (O 1 1 ^ 2 + O 1 0 ^ 2) * 1 := by rw [hd2]
+        _ = 2 := by linear_combination hc0 + hc1
+    linarith
+  refine ⟨?_, ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;>
+      simp only [Matrix.mul_apply, Matrix.star_apply, star_trivial, Fin.sum_univ_two,
+        Matrix.one_apply, Fin.zero_eta, Fin.mk_one] <;> norm_num
+    all_goals first | linear_combination hc0 | linear_combination hc01 | linear_combination hc1
+  · ext i j; fin_cases i <;> fin_cases j <;>
+      simp only [Matrix.mul_apply, Matrix.star_apply, star_trivial, Fin.sum_univ_two,
+        Matrix.one_apply, Fin.zero_eta, Fin.mk_one] <;> norm_num
+    all_goals first
+      | linear_combination hr0 | (rw [ha, hb]; ring) | linear_combination hc0 + hc1 - hr0
+
+private def algAtZeroAutMatrix (φ : AlgAt ℝ 0 ≃ₙₐ[ℝ] AlgAt ℝ 0) :
+    Matrix (Fin 2) (Fin 2) ℝ :=
+  ![![(φ AlgAt.elemI).imI, (φ AlgAt.elemJ).imI],
+    ![(φ AlgAt.elemI).imJ, (φ AlgAt.elemJ).imJ]]
+
+private lemma algAtZeroAut_re_eq_zero (φ : AlgAt ℝ 0 ≃ₙₐ[ℝ] AlgAt ℝ 0) :
+    (φ AlgAt.elemI).re = 0 ∧ (φ AlgAt.elemJ).re = 0 := by
+  have h1 : φ 1 = 1 := nonUnitalAlgEquiv_map_one φ
+  exact ⟨((algAt_sq_eq_neg_one_iff_zero (φ AlgAt.elemI)).mp
+      (by rw [← map_mul, AlgAt.elemI_mul_elemI, map_neg, h1])).1,
+    ((algAt_sq_eq_neg_one_iff_zero (φ AlgAt.elemJ)).mp
+      (by rw [← map_mul, AlgAt.elemJ_mul_elemJ, map_neg, h1])).1⟩
+
+private def orthogonalGroupToAlgAtZeroAut (O : Matrix.orthogonalGroup (Fin 2) ℝ) :
+    AlgAt ℝ 0 ≃ₙₐ[ℝ] AlgAt ℝ 0 where
+  toFun x := ⟨x.re, O.1 0 0 * x.imI + O.1 0 1 * x.imJ, O.1 1 0 * x.imI + O.1 1 1 * x.imJ⟩
+  invFun y := ⟨y.re, O.1 0 0 * y.imI + O.1 1 0 * y.imJ, O.1 0 1 * y.imI + O.1 1 1 * y.imJ⟩
+  left_inv x := by
+    obtain ⟨hc0, hc1, hc01, _, _, _⟩ := orthogonalGroup_fin2_coords O.2
+    ext <;> simp
+    · linear_combination x.imI * hc0 + x.imJ * hc01
+    · linear_combination x.imI * hc01 + x.imJ * hc1
+  right_inv y := by
+    obtain ⟨_, _, _, hr0, hr1, hr01⟩ := orthogonalGroup_fin2_coords O.2
+    ext <;> simp
+    · linear_combination y.imI * hr0 + y.imJ * hr01
+    · linear_combination y.imI * hr01 + y.imJ * hr1
+  map_mul' x y := by
+    obtain ⟨hc0, hc1, hc01, _, _, _⟩ := orthogonalGroup_fin2_coords O.2
+    ext <;> simp
+    · linear_combination x.imI * y.imI * hc0 + x.imJ * y.imJ * hc1 +
+        (x.imI * y.imJ + x.imJ * y.imI) * hc01
+    · ring
+    · ring
+  map_add' x y := by ext <;> simp <;> ring
+  map_smul' r x := by ext <;> simp <;> ring
+
+instance instMulAutAlgAtZero : Mul (AlgAt ℝ 0 ≃ₙₐ[ℝ] AlgAt ℝ 0) where
+  mul φ ψ := ψ.trans φ
+
+/-- Group isomorphism `Aut(𝒜_0) ≃* O(2)` (Theorem 9.1). -/
+def algAtZeroAutMulEquivO2 :
+    (AlgAt ℝ 0 ≃ₙₐ[ℝ] AlgAt ℝ 0) ≃* Matrix.orthogonalGroup (Fin 2) ℝ where
+  toFun φ := ⟨algAtZeroAutMatrix φ, by
+    have h1 : φ 1 = 1 := nonUnitalAlgEquiv_map_one φ
+    obtain ⟨hIre, hc0⟩ := (algAt_sq_eq_neg_one_iff_zero (φ AlgAt.elemI)).mp
+      (by rw [← map_mul, AlgAt.elemI_mul_elemI, map_neg, h1])
+    obtain ⟨hJre, hc1⟩ := (algAt_sq_eq_neg_one_iff_zero (φ AlgAt.elemJ)).mp
+      (by rw [← map_mul, AlgAt.elemJ_mul_elemJ, map_neg, h1])
+    have hc01 : (φ AlgAt.elemI).imI * (φ AlgAt.elemJ).imI +
+        (φ AlgAt.elemI).imJ * (φ AlgAt.elemJ).imJ = 0 := by
+      have hIJ : φ AlgAt.elemI * φ AlgAt.elemJ = 0 := by
+        rw [← map_mul, AlgAt.elemI_mul_elemJ, map_zero]
+      have hr := congrArg AlgAt.re hIJ
+      simp only [AlgAt.mul_re, AlgAt.zero_re, hIre, hJre, mul_zero, zero_sub] at hr
+      linear_combination -hr
+    refine mem_orthogonalGroup_fin2_of_coords ?_ ?_ ?_ <;> simpa [algAtZeroAutMatrix] using ‹_›⟩
+  invFun O := orthogonalGroupToAlgAtZeroAut O
+  left_inv φ := by
+    have h1 : φ 1 = 1 := nonUnitalAlgEquiv_map_one φ
+    obtain ⟨hIre, hJre⟩ := algAtZeroAut_re_eq_zero φ
+    refine NonUnitalAlgEquiv.ext fun x ↦ ?_
+    have hx : x = x.re • (1 : AlgAt ℝ 0) + x.imI • AlgAt.elemI + x.imJ • AlgAt.elemJ := by
+      ext <;> simp
+    conv_rhs => rw [hx]
+    simp only [map_add, map_smul, h1]
+    ext <;> simp [orthogonalGroupToAlgAtZeroAut, algAtZeroAutMatrix, hIre, hJre] <;> ring
+  right_inv O := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [algAtZeroAutMatrix, orthogonalGroupToAlgAtZeroAut]
+  map_mul' φ ψ := by
+    obtain ⟨hIre, hJre⟩ := algAtZeroAut_re_eq_zero ψ
+    have hφψI : φ (ψ AlgAt.elemI) =
+        (ψ AlgAt.elemI).imI • φ AlgAt.elemI + (ψ AlgAt.elemI).imJ • φ AlgAt.elemJ := by
+      have hψI : ψ AlgAt.elemI =
+          (ψ AlgAt.elemI).imI • (AlgAt.elemI : AlgAt ℝ 0) + (ψ AlgAt.elemI).imJ • AlgAt.elemJ := by
+        ext <;> simp [hIre]
+      conv_lhs => rw [hψI]; rw [map_add, map_smul, map_smul]
+    have hφψJ : φ (ψ AlgAt.elemJ) =
+        (ψ AlgAt.elemJ).imI • φ AlgAt.elemI + (ψ AlgAt.elemJ).imJ • φ AlgAt.elemJ := by
+      have hψJ : ψ AlgAt.elemJ =
+          (ψ AlgAt.elemJ).imI • (AlgAt.elemI : AlgAt ℝ 0) + (ψ AlgAt.elemJ).imJ • AlgAt.elemJ := by
+        ext <;> simp [hJre]
+      conv_lhs => rw [hψJ]; rw [map_add, map_smul, map_smul]
+    ext i j
+    change (algAtZeroAutMatrix (ψ.trans φ)) i j =
+      (algAtZeroAutMatrix φ * algAtZeroAutMatrix ψ) i j
+    simp only [Matrix.mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> simp [algAtZeroAutMatrix, hφψI, hφψJ] <;> ring
+
+@[simp]
+theorem algAtZeroAutMulEquivO2_apply (φ : AlgAt ℝ 0 ≃ₙₐ[ℝ] AlgAt ℝ 0) :
+    (algAtZeroAutMulEquivO2 φ : Matrix (Fin 2) (Fin 2) ℝ) =
+      ![![(φ AlgAt.elemI).imI, (φ AlgAt.elemJ).imI],
+        ![(φ AlgAt.elemI).imJ, (φ AlgAt.elemJ).imJ]] := by
+  unfold algAtZeroAutMulEquivO2 algAtZeroAutMatrix; rfl
+
+instance instLieRingEndAlgAtZero : LieRing (Module.End ℝ (AlgAt ℝ 0)) :=
+  LieRing.ofAssociativeRing
+
+/-- The Lie subalgebra `Der(𝒜_0)` of `Module.End ℝ (AlgAt ℝ 0)` consisting of `ℝ`-linear
+derivations of `AlgAt ℝ 0` (Theorem 9.1). -/
+def AlgAtZeroDer : LieSubalgebra ℝ (Module.End ℝ (AlgAt ℝ 0)) where
+  carrier := {D : Module.End ℝ (AlgAt ℝ 0) |
+    ∀ x y : AlgAt ℝ 0, D (x * y) = D x * y + x * D y}
+  zero_mem' _ _ := by simp
+  add_mem' {D₁ D₂} h₁ h₂ x y := by
+    have h₁' := h₁ x y; have h₂' := h₂ x y
+    change D₁ (x * y) + D₂ (x * y) = (D₁ x + D₂ x) * y + x * (D₁ y + D₂ y)
+    rw [h₁', h₂', add_mul, mul_add]; abel
+  smul_mem' r {D} hD x y := by
+    have hD' := hD x y
+    change r • D (x * y) = (r • D x) * y + x * (r • D y)
+    rw [hD', smul_add, smul_mul_assoc, mul_smul_comm]
+  lie_mem' {D₁ D₂} h₁ h₂ x y := by
+    have h₁' : ∀ u v, D₁ (u * v) = D₁ u * v + u * D₁ v := h₁
+    have h₂' : ∀ u v, D₂ (u * v) = D₂ u * v + u * D₂ v := h₂
+    change D₁ (D₂ (x * y)) - D₂ (D₁ (x * y)) =
+      (D₁ (D₂ x) - D₂ (D₁ x)) * y + x * (D₁ (D₂ y) - D₂ (D₁ y))
+    rw [h₂' x y, map_add, h₁' (D₂ x) y, h₁' x (D₂ y),
+      h₁' x y, map_add, h₂' (D₁ x) y, h₂' x (D₁ y), sub_mul, mul_sub]; abel
+
+theorem algAtZeroDer_def :
+    (AlgAtZeroDer : Set (Module.End ℝ (AlgAt ℝ 0))) =
+      {D : Module.End ℝ (AlgAt ℝ 0) | ∀ x y : AlgAt ℝ 0, D (x * y) = D x * y + x * D y} := by
+  unfold AlgAtZeroDer; rfl
+
+@[simp]
+theorem mem_algAtZeroDer_iff {D : Module.End ℝ (AlgAt ℝ 0)} :
+    D ∈ AlgAtZeroDer ↔ ∀ x y : AlgAt ℝ 0, D (x * y) = D x * y + x * D y := by
+  unfold AlgAtZeroDer; rfl
+
+private lemma algAtZeroDer_coords {D : Module.End ℝ (AlgAt ℝ 0)} (hD : D ∈ AlgAtZeroDer) :
+    D 1 = 0 ∧
+      D AlgAt.elemI = (D AlgAt.elemI).imJ • (AlgAt.elemJ : AlgAt ℝ 0) ∧
+      D AlgAt.elemJ = (-(D AlgAt.elemI).imJ) • (AlgAt.elemI : AlgAt ℝ 0) := by
+  rw [mem_algAtZeroDer_iff] at hD
+  obtain ⟨h1, hbI, _, haI, hcJ, _, haJ⟩ := algAt_der_coords hD
+  have hI : D AlgAt.elemI = (D AlgAt.elemI).imJ • (AlgAt.elemJ : AlgAt ℝ 0) := by
+    ext <;> simp [haI, hbI]
+  have hIJ : D (AlgAt.elemI * AlgAt.elemJ) = 0 := by rw [AlgAt.elemI_mul_elemJ, map_zero]
+  rw [hD, hI] at hIJ
+  have hr := congrArg AlgAt.re hIJ; simp at hr
+  exact ⟨h1, hI, by ext <;> simp [haJ, hcJ]; linarith⟩
+
+open scoped Matrix in
+private lemma so_fin2_coords (K : LieAlgebra.Orthogonal.so (Fin 2) ℝ) :
+    K.1 0 0 = 0 ∧ K.1 1 1 = 0 ∧ K.1 0 1 = -K.1 1 0 := by
+  have hK : K.1ᵀ = -K.1 := (LieAlgebra.Orthogonal.mem_so (Fin 2) ℝ K.1).mp K.2
+  refine ⟨?_, ?_, ?_⟩
+  · have h := congrFun (congrFun hK 0) 0; simp at h; linarith
+  · have h := congrFun (congrFun hK 1) 1; simp at h; linarith
+  · have h := congrFun (congrFun hK 1) 0; simpa using h
+
+open scoped Matrix in
+private def algAtZeroDerToSo2 (D : AlgAtZeroDer) : LieAlgebra.Orthogonal.so (Fin 2) ℝ :=
+  ⟨Matrix.of ![![0, -((D : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI).imJ],
+     ![((D : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI).imJ, 0]], by
+    rw [LieAlgebra.Orthogonal.mem_so]; ext i j; fin_cases i <;> fin_cases j <;> simp⟩
+
+open scoped Matrix in
+private def so2ToAlgAtZeroDer (K : LieAlgebra.Orthogonal.so (Fin 2) ℝ) : AlgAtZeroDer :=
+  ⟨{ toFun := fun x ↦ ⟨0, K.1 0 0 * x.imI + K.1 0 1 * x.imJ, K.1 1 0 * x.imI + K.1 1 1 * x.imJ⟩
+     map_add' := fun x y ↦ by ext <;> simp <;> ring
+     map_smul' := fun r x ↦ by ext <;> simp <;> ring }, by
+    rw [mem_algAtZeroDer_iff]; obtain ⟨h00, h11, h01⟩ := so_fin2_coords K
+    intro x y; ext <;> simp [h00, h11, h01] <;> ring⟩
+
+open scoped Matrix in
+/-- Lie algebra isomorphism `Der(𝒜_0) ≃ₗ⁅ℝ⁆ so(2)` (Theorem 9.1). -/
+def algAtZeroDerLieEquivSo2 : AlgAtZeroDer ≃ₗ⁅ℝ⁆ LieAlgebra.Orthogonal.so (Fin 2) ℝ where
+  toFun := algAtZeroDerToSo2
+  invFun := so2ToAlgAtZeroDer
+  map_add' D₁ D₂ := by
+    refine Subtype.ext (Matrix.ext fun i j ↦ ?_)
+    fin_cases i <;> fin_cases j <;> simp [algAtZeroDerToSo2, Matrix.of_apply]; ring
+  map_smul' r D := by
+    refine Subtype.ext (Matrix.ext fun i j ↦ ?_)
+    fin_cases i <;> fin_cases j <;> simp [algAtZeroDerToSo2, Matrix.of_apply]
+  map_lie' {D₁ D₂} := by
+    obtain ⟨_, hI₁, hJ₁⟩ := algAtZeroDer_coords D₁.2
+    obtain ⟨_, hI₂, hJ₂⟩ := algAtZeroDer_coords D₂.2
+    have hD12 : (D₁ : Module.End ℝ (AlgAt ℝ 0)) ((D₂ : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI) =
+        ((D₂ : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI).imJ •
+          (-((D₁ : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI).imJ) • (AlgAt.elemI : AlgAt ℝ 0) := by
+      conv_lhs => rw [hI₂]; rw [map_smul, hJ₁]
+    have hD21 : (D₂ : Module.End ℝ (AlgAt ℝ 0)) ((D₁ : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI) =
+        ((D₁ : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI).imJ •
+          (-((D₂ : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI).imJ) • (AlgAt.elemI : AlgAt ℝ 0) := by
+      conv_lhs => rw [hI₁]; rw [map_smul, hJ₂]
+    refine Subtype.ext (Matrix.ext fun i j ↦ ?_)
+    simp only [algAtZeroDerToSo2, LieSubalgebra.coe_bracket, Ring.lie_def, Matrix.sub_apply,
+      Matrix.mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> simp [hD12, hD21, mul_comm]
+  left_inv D := by
+    obtain ⟨h1, hI, hJ⟩ := algAtZeroDer_coords D.2
+    refine Subtype.ext (LinearMap.ext fun x ↦ ?_)
+    have hx : x = x.re • (1 : AlgAt ℝ 0) + x.imI • AlgAt.elemI + x.imJ • AlgAt.elemJ := by
+      ext <;> simp
+    conv_rhs => rw [hx]
+    have hlhs : ((so2ToAlgAtZeroDer (algAtZeroDerToSo2 D) : AlgAtZeroDer) :
+        Module.End ℝ (AlgAt ℝ 0)) x =
+        ⟨0, -((D : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI).imJ * x.imJ,
+         ((D : Module.End ℝ (AlgAt ℝ 0)) AlgAt.elemI).imJ * x.imI⟩ := by
+      ext <;> simp [so2ToAlgAtZeroDer, algAtZeroDerToSo2]
+    rw [hlhs, map_add, map_add, map_smul, map_smul, map_smul, h1, hI, hJ]
+    ext <;> simp <;> ring
+  right_inv K := by
+    obtain ⟨h00, h11, h01⟩ := so_fin2_coords K
+    refine Subtype.ext (Matrix.ext fun i j ↦ ?_)
+    fin_cases i <;> fin_cases j <;> simp [algAtZeroDerToSo2, so2ToAlgAtZeroDer, h00, h11, h01]
+
+/-- Three-dimensional unital real algebra on basis `{1, i, j}` determined by a structure-constant
+vector `c : Fin 12 → ℝ` encoding `i^2, i*j, j*i, j^2` (Theorem 9.1, Remark 9.3). -/
+@[ext]
+structure UnitalThreeAlg (c : Fin 12 → ℝ) where
+  /-- Coordinate along the unit `1`. -/
+  re : ℝ
+  /-- Coordinate along `i`. -/
+  imI : ℝ
+  /-- Coordinate along `j`. -/
+  imJ : ℝ
+
+namespace UnitalThreeAlg
+
+variable {c : Fin 12 → ℝ}
+
+instance : Zero (UnitalThreeAlg c) := ⟨⟨0, 0, 0⟩⟩
+instance : One (UnitalThreeAlg c) := ⟨⟨1, 0, 0⟩⟩
+instance : Add (UnitalThreeAlg c) := ⟨fun x y ↦ ⟨x.re + y.re, x.imI + y.imI, x.imJ + y.imJ⟩⟩
+instance : Neg (UnitalThreeAlg c) := ⟨fun x ↦ ⟨-x.re, -x.imI, -x.imJ⟩⟩
+instance : Sub (UnitalThreeAlg c) := ⟨fun x y ↦ ⟨x.re - y.re, x.imI - y.imI, x.imJ - y.imJ⟩⟩
+instance {S : Type*} [SMul S ℝ] : SMul S (UnitalThreeAlg c) :=
+  ⟨fun s x ↦ ⟨s • x.re, s • x.imI, s • x.imJ⟩⟩
+instance : NatCast (UnitalThreeAlg c) := ⟨fun n ↦ ⟨n, 0, 0⟩⟩
+instance : IntCast (UnitalThreeAlg c) := ⟨fun z ↦ ⟨z, 0, 0⟩⟩
+instance : Mul (UnitalThreeAlg c) where
+  mul x y :=
+    ⟨x.re * y.re + x.imI * y.imI * c 0 + x.imI * y.imJ * c 3 +
+       x.imJ * y.imI * c 6 + x.imJ * y.imJ * c 9,
+     x.re * y.imI + x.imI * y.re + x.imI * y.imI * c 1 + x.imI * y.imJ * c 4 +
+       x.imJ * y.imI * c 7 + x.imJ * y.imJ * c 10,
+     x.re * y.imJ + x.imJ * y.re + x.imI * y.imI * c 2 + x.imI * y.imJ * c 5 +
+       x.imJ * y.imI * c 8 + x.imJ * y.imJ * c 11⟩
+
+@[simp] theorem zero_re : (0 : UnitalThreeAlg c).re = 0 := rfl
+@[simp] theorem zero_imI : (0 : UnitalThreeAlg c).imI = 0 := rfl
+@[simp] theorem zero_imJ : (0 : UnitalThreeAlg c).imJ = 0 := rfl
+@[simp] theorem one_re : (1 : UnitalThreeAlg c).re = 1 := rfl
+@[simp] theorem one_imI : (1 : UnitalThreeAlg c).imI = 0 := rfl
+@[simp] theorem one_imJ : (1 : UnitalThreeAlg c).imJ = 0 := rfl
+@[simp] theorem add_re (x y : UnitalThreeAlg c) : (x + y).re = x.re + y.re := rfl
+@[simp] theorem add_imI (x y : UnitalThreeAlg c) : (x + y).imI = x.imI + y.imI := rfl
+@[simp] theorem add_imJ (x y : UnitalThreeAlg c) : (x + y).imJ = x.imJ + y.imJ := rfl
+@[simp] theorem neg_re (x : UnitalThreeAlg c) : (-x).re = -x.re := rfl
+@[simp] theorem neg_imI (x : UnitalThreeAlg c) : (-x).imI = -x.imI := rfl
+@[simp] theorem neg_imJ (x : UnitalThreeAlg c) : (-x).imJ = -x.imJ := rfl
+@[simp] theorem sub_re (x y : UnitalThreeAlg c) : (x - y).re = x.re - y.re := rfl
+@[simp] theorem sub_imI (x y : UnitalThreeAlg c) : (x - y).imI = x.imI - y.imI := rfl
+@[simp] theorem sub_imJ (x y : UnitalThreeAlg c) : (x - y).imJ = x.imJ - y.imJ := rfl
+@[simp] theorem smul_re {S : Type*} [SMul S ℝ] (s : S) (x : UnitalThreeAlg c) :
+    (s • x).re = s • x.re := rfl
+@[simp] theorem smul_imI {S : Type*} [SMul S ℝ] (s : S) (x : UnitalThreeAlg c) :
+    (s • x).imI = s • x.imI := rfl
+@[simp] theorem smul_imJ {S : Type*} [SMul S ℝ] (s : S) (x : UnitalThreeAlg c) :
+    (s • x).imJ = s • x.imJ := rfl
+@[simp] theorem mul_re (x y : UnitalThreeAlg c) :
+    (x * y).re = x.re * y.re + x.imI * y.imI * c 0 + x.imI * y.imJ * c 3 +
+      x.imJ * y.imI * c 6 + x.imJ * y.imJ * c 9 := rfl
+@[simp] theorem mul_imI (x y : UnitalThreeAlg c) :
+    (x * y).imI = x.re * y.imI + x.imI * y.re + x.imI * y.imI * c 1 + x.imI * y.imJ * c 4 +
+      x.imJ * y.imI * c 7 + x.imJ * y.imJ * c 10 := rfl
+@[simp] theorem mul_imJ (x y : UnitalThreeAlg c) :
+    (x * y).imJ = x.re * y.imJ + x.imJ * y.re + x.imI * y.imI * c 2 + x.imI * y.imJ * c 5 +
+      x.imJ * y.imI * c 8 + x.imJ * y.imJ * c 11 := rfl
+
+instance : AddCommGroup (UnitalThreeAlg c) where
+  add_assoc _ _ _ := by ext <;> simp [add_assoc]
+  zero_add _ := by ext <;> simp
+  add_zero _ := by ext <;> simp
+  nsmul := (· • ·)
+  nsmul_zero _ := by ext <;> simp
+  nsmul_succ _ _ := by ext <;> simp <;> ring
+  zsmul := (· • ·)
+  zsmul_zero' _ := by ext <;> simp
+  zsmul_succ' _ _ := by ext <;> simp [Nat.cast_add] <;> ring
+  zsmul_neg' n _ := by ext <;> exact SubNegMonoid.zsmul_neg' n _
+  neg_add_cancel _ := by ext <;> simp
+  add_comm _ _ := by ext <;> simp [add_comm]
+  sub_eq_add_neg _ _ := by ext <;> simp [sub_eq_add_neg]
+
+instance : NonAssocRing (UnitalThreeAlg c) where
+  left_distrib _ _ _ := by ext <;> simp <;> ring
+  right_distrib _ _ _ := by ext <;> simp <;> ring
+  zero_mul _ := by ext <;> simp
+  mul_zero _ := by ext <;> simp
+  one_mul _ := by ext <;> simp
+  mul_one _ := by ext <;> simp
+  natCast_zero := UnitalThreeAlg.ext Nat.cast_zero rfl rfl
+  natCast_succ n := UnitalThreeAlg.ext (Nat.cast_succ n) (add_zero 0).symm (add_zero 0).symm
+  intCast_ofNat _ := rfl
+  intCast_negSucc n := UnitalThreeAlg.ext
+    (by change (Int.negSucc n : ℝ) = -(((n + 1 : ℕ) : ℝ)); rw [Int.cast_negSucc, Nat.cast_add,
+      Nat.cast_one]) neg_zero.symm neg_zero.symm
+
+instance : Module ℝ (UnitalThreeAlg c) where
+  one_smul _ := by ext <;> simp
+  mul_smul _ _ _ := by ext <;> simp [mul_assoc]
+  smul_zero _ := by ext <;> simp
+  smul_add _ _ _ := by ext <;> simp [mul_add]
+  add_smul _ _ _ := by ext <;> simp [add_mul]
+  zero_smul _ := by ext <;> simp
+
+instance : IsScalarTower ℝ (UnitalThreeAlg c) (UnitalThreeAlg c) where
+  smul_assoc _ _ _ := by ext <;> simp <;> ring
+
+instance : SMulCommClass ℝ (UnitalThreeAlg c) (UnitalThreeAlg c) where
+  smul_comm _ _ _ := by ext <;> simp <;> ring
+
+end UnitalThreeAlg
+
+/-- Every unital three-dimensional real algebra on `{1, i, j}` is Lie-admissible
+(Theorem 9.1, Remark 9.3). -/
+theorem unitalThreeAlg_lieAdmissible (c : Fin 12 → ℝ) :
+    ∀ x y z : UnitalThreeAlg c,
+      (x * (y * z - z * y) - (y * z - z * y) * x) +
+      (y * (z * x - x * z) - (z * x - x * z) * y) +
+      (z * (x * y - y * x) - (x * y - y * x) * z) = 0 := by
+  intro x y z; ext <;> simp <;> ring
+
+/-- Structure-constant vector `c(t) ∈ ℝ^{12}` of `AlgAt ℝ t` on `{1, i, j}` (Theorem 9.1). -/
+def algAtStructConst (t : ℝ) : Fin 12 → ℝ := ![-1, 0, 0, 0, 0, 0, 0, t, t, -1, 0, 0]
+
+theorem algAtStructConst_def (t : ℝ) :
+    algAtStructConst t = ![-1, 0, 0, 0, 0, 0, 0, t, t, -1, 0, 0] := by
+  unfold algAtStructConst; rfl
+
+/-- Canonical identification `UnitalThreeAlg (algAtStructConst t) ≃ₙₐ[ℝ] AlgAt ℝ t`. -/
+def unitalThreeAlg_algAtStructConst_equiv (t : ℝ) :
+    UnitalThreeAlg (algAtStructConst t) ≃ₙₐ[ℝ] AlgAt ℝ t where
+  toFun x := ⟨x.re, x.imI, x.imJ⟩
+  invFun y := ⟨y.re, y.imI, y.imJ⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_mul' _ _ := by ext <;> simp [algAtStructConst_def] <;> ring
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- Failure of local rigidity of `AlgA ℝ`: for every `ε > 0`, there is a unital 3-dimensional real
+Lie-admissible structure-constant vector `c : Fin 12 → ℝ` within Euclidean distance `< ε` of
+`algAtStructConst 1` (representing `AlgA ℝ`) whose algebra `UnitalThreeAlg c` is not isomorphic to
+`AlgA ℝ` (Theorem 9.1). -/
+theorem algA_not_locally_rigid :
+    ∀ ε : ℝ, 0 < ε →
+      ∃ c : Fin 12 → ℝ,
+        Real.sqrt (∑ k : Fin 12, (c k - algAtStructConst 1 k) ^ 2) < ε ∧
+        IsEmpty (UnitalThreeAlg c ≃ₙₐ[ℝ] AlgA ℝ) := by
+  intro ε hε
+  set δ : ℝ := min (ε / 4) (1 / 2)
+  have hδ_pos : 0 < δ := lt_min (by linarith) (by norm_num)
+  have hδ_lt : δ < ε / 2 := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+  refine ⟨algAtStructConst (1 + δ), ?_, ⟨fun ψ ↦ ?_⟩⟩
+  · have hsum : ∑ k : Fin 12, (algAtStructConst (1 + δ) k - algAtStructConst 1 k) ^ 2 =
+        2 * δ ^ 2 := by
+      simp [Fin.sum_univ_succ, algAtStructConst_def]; ring
+    rw [hsum, Real.sqrt_lt' hε]; nlinarith
+  · have hcomp : AlgAt ℝ (1 + δ) ≃ₙₐ[ℝ] AlgAt ℝ 1 :=
+      ((unitalThreeAlg_algAtStructConst_equiv (1 + δ)).symm.trans ψ).trans
+        (AlgAt.oneEquivAlgA ℝ).symm
+    have hsq := (algAt_iso_iff (1 + δ) 1).mp ⟨hcomp⟩
+    nlinarith
+
+end SymmetriesAndRigidity
+
+end Papers.arxiv_2610_12483

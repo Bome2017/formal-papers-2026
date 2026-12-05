@@ -1,0 +1,44 @@
+# Update to: Spectral sets: numerical range and beyond (`arXiv:2609.22460`)
+
+Lean 4 formalization of Michel Crouzeix and Anne Greenbaum, *Update to: Spectral sets: numerical range and beyond* (`arXiv:2609.22460`, compiled source `CR_GR_n5more.tex`).
+
+## Formalization Notes
+
+- **`CR_GR_n5more.tex`, Section 4.1, Theorem 3 (Two-Disk Intersection, lines 306–312)**: the text states that $\Omega = D_1 \cap D_2$ with $D_1 = \{z \in \mathbb{C} : |z - \omega_1| < R_1\}$ and $D_2 = \{z \in \mathbb{C} : |z - \omega_2| > R_2^{-1}\}$ is a $2$-spectral set for $A$ under $\|A - \omega_1 I\| \le R_1$ and $\|(A - \omega_2 I)^{-1}\| \le R_2$ alone, without excluding degenerate configurations where $D_1 \cap D_2 = \emptyset$ (for instance when $\overline{D_1}$ and $\overline{D_2}$ meet only along a shared boundary arc or point, or are disjoint). For $H = \mathbb{C}$, $A = I$, $\omega_1 = \omega_2 = 0$, and $R_1 = R_2 = 1$, all standing hypotheses hold ($R_1, R_2 > 0$, $\|A - \omega_1 I\| = 1 \le R_1$, $\omega_2 = 0 \in \rho(A)$, and $\|(A - \omega_2 I)^{-1}\| = 1 \le R_2$), yet $\Omega = D_1 \cap D_2 = \emptyset$ and $\overline{\Omega} = \emptyset$, so $\mathrm{Sp}(A) = \{1\} \nsubseteq \Omega$ and $\mathrm{Sp}(A) \nsubseteq \overline{\Omega}$; thus neither $\Omega$ nor $\overline{\Omega}$ is a $2$-spectral set for $A$ (verified in `Papers.arxiv_2609_22460.ContinuousLinearMap.twoDiskRegion_counterexample_empty_intersection`). The sharp valid statements are on the closed intersection $\overline{D_1} \cap \overline{D_2} = \{z \in \mathbb{C} : |z - \omega_1| \le R_1 \text{ and } |z - \omega_2| \ge R_2^{-1}\}$ unconditionally (`isKSpectralSet_closedTwoDiskRegion_two`), and on $\overline{D_1 \cap D_2}$ under the additional hypothesis $D_1 \cap D_2 \ne \emptyset$ (`isKSpectralSet_closure_twoDiskRegion_two`).
+
+## Source & Attribution
+
+- **Title**: *Update to: Spectral sets: Numerical range and beyond*
+- **Author(s)**: Michel Crouzeix, Anne Greenbaum
+- **Copyright**: Copyright © 2026 Michel Crouzeix, Anne Greenbaum (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2609.22460 (`arXiv:2609.22460v1`); arXiv math.NA (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Coverage**: All formalizable definitions, lemmas, theorems, corollaries, remarks, and application bounds across Sections 1–5 of `CR_GR_n5more.tex` are formalized on canonical Hilbert-space and complex-analytic carriers:
+  - **Section 1 & Section 2**: rational functional calculus, $K$-spectral sets, uniform-closure algebra $\mathcal{A}(X)$, rectifiable positively oriented boundary integrals, modified double-layer kernel $N(s) = \mu(\sigma(s), A) - \lambda(s) I$, Theorem 1 (`isKSpectralSet_closure_of_modifiedDoubleLayer_isPositive`) via the Berberian–Quigley ultrapower representation (`InnerProductSpace.BerberianQuigleySpace`), smooth convex domains containing $\overline{W(A)}$, and Crouzeix's theorem that $\overline{W(A)}$ is a $2$-spectral set for every bounded operator $A$ on a complex Hilbert space.
+  - **Section 3**: Lemma 2 parts (1)–(4), establishing positivity and sharp spectral lower bounds on $\lambda_{\min}(\mu(\sigma_0, A))$ under supporting half-plane, norm-ball, norm-resolvent, and numerical-radius-resolvent hypotheses.
+  - **Sections 4.1–4.4**: concentric annuli under norm hypotheses ($K = 2$), two-disk intersections of the Riemann sphere via Möbius transformations ($K = 2$, proved unconditionally on $\overline{D_1} \cap \overline{D_2}$ and on $\overline{D_1 \cap D_2}$ when $D_1 \cap D_2 \ne \emptyset$, with counterexample `twoDiskRegion_counterexample_empty_intersection` when $D_1 \cap D_2 = \emptyset$), convex domains with a circular cutout ($K = 2 + \frac{R}{\pi}|S_2| \le 4$), concentric annuli under numerical-radius hypotheses ($K = 4$), multi-disk circular cutouts ($K = 2 + \sum_{j=1}^m \frac{p_j |S_j|}{2\pi r_j} \le 2 + \sum_{j=1}^m p_j$), and concrete `RectifiableBoundaryDomain` instantiations on eccentric single-disk (`Complex.eccentricDiskCutout`) and multi-disk (`Complex.diskMultiCutout`) circular cutout domains.
+  - **Section 4.5**: resolvent singular-value ratio sublevel sets $S_\varepsilon(A)$ ($n \ge 2$, $\varepsilon \in (0, 1)$, via `Matrix.singularValuesFin`), the rank-1 singular-vector disk numerical-range bound (`LinearMap.numericalRadius_smul_le_of_rankOne_singularVector`), exact formula $\lambda_{\min}(\sigma_0, A) = \pi^{-1} \inf \Im W(\sigma_0' (\sigma_0 I - A)^{-1})$, quantitative $\lambda_{\min}$ and $K$-spectral set bounds on $S_\varepsilon(A)$ regions with small singular-vector overlap $|\langle v_0, w_0 \rangle|$ and general $\delta(s)$-perturbation bounds turning $w(\sigma'(s)(\sigma(s)I - A)^{-1}) \le \frac{1}{2}\|(\sigma(s)I - A)^{-1}\| + \delta(s)$ into exact $K$-spectral set estimates.
+  - **Section 5**: GMRES residual minimization bounds and rational Arnoldi approximation bounds on general $K$-spectral sets, $\overline{W(A)}$ ($K = 2$, which in particular implies the $4 \|b\|$ bound displayed in Section 5), and circular cutout regions ($K = 4$), stated for arbitrary bounded linear operators $A \in B(H)$ (specializing directly to square matrices).
+
+## Module Map
+
+| Module | Contents |
+|:--- |:--- |
+| `PaperLib/Analysis/InnerProductSpace/BerberianQuigley.lean` | Reusable Berberian–Quigley ultrapower Hilbert space $\widetilde{H}$, isometric $*$-homomorphism $\pi : B(H) \to B(\widetilde{H})$, spectral/resolvent/positivity preservation, and norm-attaining eigenvectors (`ContinuousLinearMap.exists_unit_adjoint_mul_self_apply_eq`). |
+| `Papers/arxiv_2609_22460/SpectralSet.lean` | Rational functional calculus `ratEval`, `IsKSpectralSet`, uniform-closure algebra $\mathcal{A}(X)$, and continuous homomorphism `spectralAlgebraEval`. |
+| `Papers/arxiv_2609_22460/BoundaryDoubleLayer.lean` | `Complex.RectifiableBoundaryDomain` (with boundary injectivity `injOn_param`), scalar/operator Cauchy and double-layer potential transforms, $S(1, z) = 2$, and $S(1, A) = 2I$. |
+| `Papers/arxiv_2609_22460/ModifiedDoubleLayerTheorem.lean` | Section 1 Theorem 1 and Section 2 contradiction proof (`isKSpectralSet_closure_of_modifiedDoubleLayer_isPositive`, `isKSpectralSet_closure_two_of_doubleLayerKernel_isPositive`). |
+| `Papers/arxiv_2609_22460/KernelLowerBounds.lean` | Section 3 Lemma 2 parts (1)–(4) (`outwardHalfPlane`, `minSpectrumDoubleLayerKernel`, positivity and spectral lower bounds). |
+| `Papers/arxiv_2609_22460/AnnulusAndTwoDisks.lean` | Section 2 remarks (`isKSpectralSet_closure_numericalRange_two`) and Section 4.1 concentric annulus $2$-spectral set theorems. |
+| `Papers/arxiv_2609_22460/TwoDiskIntersection.lean` | Section 4.1 two-disk intersection region $2$-spectral set theorems via Möbius transformations (`isKSpectralSet_closedTwoDiskRegion_two`, `isKSpectralSet_closure_twoDiskRegion_two`, `twoDiskRegion_counterexample_empty_intersection`). |
+| `Papers/arxiv_2609_22460/CutoutRegions.lean` | Sections 4.2–4.4 geometric arc-length bound (`volume_restrict_le_two_pi_mul_of_arc`), single-disk cutout ($K = 4$), numerical-radius annulus ($K = 4$), and multi-disk cutout ($K = 2 + \sum p_j$) spectral set theorems. |
+| `Papers/arxiv_2609_22460/ConcreteCutoutDomains.lean` | Concrete `RectifiableBoundaryDomain` instantiations on `Complex.diskMultiCutout` and `Complex.eccentricDiskCutout`, proving the concrete Sections 4.2 and 4.4 $K$-spectral set theorems without residual boundary hypotheses. |
+| `Papers/arxiv_2609_22460/ResolventDiskRegions.lean` | Section 4.5 `Matrix.resolventSingularValueRatioSet` ($S_\varepsilon(A)$), rank-1 singular-vector disk bound (`LinearMap.numericalRadius_smul_le_of_rankOne_singularVector`), exact $\lambda_{\min}$ formula, and $S_\varepsilon(A)$ / resolvent-disk perturbation spectral set bounds. |
+| `Papers/arxiv_2609_22460/Applications.lean` | Section 5 GMRES and rational Arnoldi convergence bounds on $K$-spectral sets, $\overline{W(A)}$, and circular cutouts. |
+| `Papers/arxiv_2609_22460.lean` | Root umbrella module re-exporting the full formalization. |
+| [Formalization Notes](#formalization-notes) | Formalization note documenting the degenerate empty-intersection edge case ($D_1 \cap D_2 = \emptyset$) in the Section 4.1 two-disk intersection theorem and the verified adjusted formulations. |

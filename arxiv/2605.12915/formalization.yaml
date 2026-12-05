@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.12915"
+  description: "Lean 4 formalization of \"Fully Discrete Active Flux Method based on Transported Acoustic Increments for the Compressible Euler Equations\" (arXiv:2605.12915)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fully Discrete Active Flux Method based on Transported Acoustic Increments for the Compressible Euler Equations"
+    authors:
+      - "Karthik Duraisamy"
+    id: "https://arxiv.org/abs/2605.12915"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.12915"
+    source_category: "arxiv"
+    arxiv: "2605.12915"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-12"
+    updated_date: "2026-09-15"
+    note: "source_tarball_sha256=c43b5f8aaf7bbeefbca26530b421230130a0a716c11909d0ee4d662f76768e10"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

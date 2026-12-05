@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.20762"
+  description: "Lean 4 formalization of \"A Zero-Range Model for the Efimov Effect in the Born-Oppenheimer Approximation\" (arXiv:2601.20762)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Zero-Range Model for the Efimov Effect in the Born-Oppenheimer Approximation"
+    authors:
+      - "G. Basti"
+      - "D. Ferretti"
+      - "A. Teta"
+    id: "https://arxiv.org/abs/2601.20762"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.20762"
+    source_category: "arxiv"
+    arxiv: "2601.20762"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-28"
+    updated_date: "2026-01-28"
+    note: "source_tarball_sha256=4a18832c50fead7dd7dc5e6edde1c88478364d570744f86e45084f3b05a10b8f"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Sharp Theorem 1.1(i) domain restriction (y != 0, theta(||y||) < 1), two-argument boundary phase alpha = arg(a + ib) in Eq. (3.13) and Propositions 3.1-3.2, w'(0) = 1 scaling, and Eq. (1.6) reduced-mass notation; see README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

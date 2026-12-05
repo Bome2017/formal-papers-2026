@@ -1,0 +1,118 @@
+# Formalization of `arXiv:2604.22055v1`
+
+## Formalization Notes
+
+All references below are to the compiled LaTeX source `Journal_of_Computational_and_Graphical_Statistics_template.tex` (`arXiv:2604.22055v1`). Every discrepancy identified during formalization has a compiling counterexample on canonical carriers satisfying the stated hypotheses, together with an amended theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+---
+
+### 1. Proposition 4.1 (Section 4, lines 366–386): Uniform Global Tubular Domain
+
+1. **Unbounded off-manifold Hessian on non-compact manifolds (Counterexample 1a)**:
+   - *Source statement*: Assumption 3.1 (lines 115–125) requires bounded second derivatives `∇²ξ_i` only on `M = {q | ξ(q) = 0}`, and Proposition 4.1 claims there exists `τ > 0` such that the normal bundle decomposition is globally well-defined and injective on `T_τ(M)`.
+   - *Discrepancy*: On a non-compact manifold `M`, bounding `∇²ξ` only on `M` does not prevent branches of `M` from pinching together at infinity or off-manifold curvature from exploding, driving the Federer reach to `0`.
+   - *Counterexample (`Papers/arxiv_2604_22055/ErrataTubular.lean`)*: `ce1aConstraint (x, y) = δ(x) · ce1aG(y / δ(x))` with `δ(x) = (1 + x²)⁻¹/²` and smooth transition profile `ce1aG` (`ce1a_mem_implicitManifold_iff` gives `M = {(x, ±δ(x))}`). It satisfies `ce1a_constraintAssumptions : ConstraintAssumptions ce1aConstraint`, violates `ce1a_not_ambientHessianAssumptions : ¬ AmbientHessianAssumptions ce1aConstraint`, and for every `τ > 0` admits medial-axis points `p ∈ tubularDomain M τ` outside `Metric.unpSet M` (`ce1a_counterexample_tubular`) as well as non-injectivity of `normalBundleInv ce1aConstraint` inside `tubularDomain M τ` (`ce1a_counterexample_normalBundleInv`).
+   - *Repair (`Papers/arxiv_2604_22055/TubularGeometry.lean`)*: `uniform_global_tubular_domain` adds `AmbientHessianAssumptions ξ` (uniform bound on `∇²ξ_i` on some tubular neighborhood `T_{r₀}(M)`), which holds automatically whenever `M` is nonempty and compact (`ambientHessianAssumptions_of_isCompact`, `uniform_global_tubular_domain_of_isCompact`).
+
+2. **Normal fiber radius `‖v‖ < τ` vs. `‖∇ξ(q) v‖ < τ` (Counterexample 1b)**:
+   - *Source statement*: Proposition 4.1 states that `T_τ(M)` corresponds bijectively to `{(q, v) | q ∈ M, ‖v‖ < τ}`.
+   - *Discrepancy*: For a rescaled constraint such as `ξ(q) = 2q` on `ℝ¹`, `normalGrad ξ q v = 2v` has norm `2‖v‖`, so `(q, v)` with `‖v‖ < τ` can map to `x = q + ∇ξ(q) v` at distance `2‖v‖ ≥ τ` outside `T_τ(M)`.
+   - *Counterexample (`Papers/arxiv_2604_22055/ErrataTubular.lean`)*: `ce1bConstraint q = (2 : ℝ) • q` satisfies both `ce1b_constraintAssumptions` and `ce1b_ambientHessianAssumptions`, while `v = 3/4` satisfies `‖v‖ < 1` and `infDist (normalBundleInv ce1bConstraint (0, v)) M = 3/2 ≥ 1` (`ce1b_counterexample_norm_vs_image`).
+   - *Repair (`Papers/arxiv_2604_22055/TubularGeometry.lean`)*: `uniform_global_tubular_domain` proves `Set.BijOn (normalBundleInv ξ)` onto `tubularDomain M τ` from `{(q, v) | q ∈ M ∧ ‖normalGrad ξ q v‖ < τ}`, together with an inner Euclidean radius `τ_inner > 0` (`‖v‖ < τ_inner → normalBundleInv ξ (q, v) ∈ tubularDomain M τ`) when `‖Dξ‖` is bounded on `M`.
+
+---
+
+### 2. Theorem 4.2 (Section 4.1, lines 524–585): Tubular Relaxation Convergence
+
+1. **Non-compact surface non-integrability (Counterexample 2a)**:
+   - *Source statement*: Theorem 4.2 assumes Assumptions 3.1 and 3.2 without compactness of `M` or surface integrability `∫_M e^{-V} dσ_M < ∞`.
+   - *Discrepancy*: Ambient integrability `∫_{ℝⁿ} e^{-V(x)} dx < ∞` does not imply `∫_M e^{-V(q)} dσ_M(q) < ∞`, so `targetMeasure V ξ` fails to be normalizable to a probability measure.
+   - *Counterexample (`Papers/arxiv_2604_22055/ErrataRelaxation.lean`)*: On `M = ℝ × {0} ⊆ ℝ²` (`ce2aConstraint (x, y) = y • e₁`) with `ce2aPotential (x, y) = log(log(10 + x²)) + (1 + x²)² y²`, `ce2a_constraintAssumptions`, `ce2a_ambientHessianAssumptions`, `ce2a_exterior_coercive`, and `ce2a_potentialAssumptions` all hold, yet `ce2a_target_integral_eq_top` shows `∫⁻ q, targetWeight ce2aPotential q ∂surfaceMeasure 2 1 M = ⊤`.
+
+2. **Mass escape without exterior coercivity (Counterexample 2b)**:
+   - *Source statement*: Theorem 4.2 does not assume a positive lower bound on `‖ξ(x)‖²` outside tubular neighborhoods of `M`.
+   - *Discrepancy*: If `‖ξ(x)‖ → 0` as `‖x‖ → ∞`, the penalty `‖ξ(x)‖² / ε` fails to confine `π_ε` near `M` when `V` grows slowly (logarithmically) enough that ambient tail volume dominates the tube volume `ε^{m/2}`.
+   - *Counterexample (`Papers/arxiv_2604_22055/ErrataRelaxation.lean`)*: On compact `M = S¹ ⊆ ℝ²`, `ce2bConstraint x = ((‖x‖² - 1) exp(-‖x‖²)) • e₁` and `ce2bPotential x = 2 log(1 + ‖x‖²)` satisfy `ce2b_constraintAssumptions`, `ce2b_ambientHessianAssumptions` (with globally bounded Hessian `ce2b_hessian_globally_bounded`), and `ce2b_potentialAssumptions`, yet `ce2b_mass_escapes` proves `(relaxedMeasure ce2bPotential ce2bConstraint ε (ball 0 R)).toReal → 0` as `ε → 0⁺` for every `R > 0`.
+
+3. **Gram determinant factor `(det G(q))⁻¹/²` in the weak limit (Counterexample 2c)**:
+   - *Source statement*: Theorem 4.2 states `π_ε ⇒ μ`, where `μ(dq) ∝ exp(-V(q)) dσ_M(q)` (Eq. (1)), even though the Laplace calculation in the paper's proof (line 582) yields the normalizing factor `(det G(q))⁻¹/²`.
+   - *Discrepancy*: When `det G(q) = det(∇ξ(q)ᵀ ∇ξ(q))` is non-constant on `M`, the weak limit of `π_ε` as `ε → 0⁺` is `relaxedLimitMeasure V ξ`, carrying density proportional to `exp(-V(q)) (det G(q))⁻¹/² dσ_M(q)`, rather than `targetMeasure V ξ`.
+   - *Counterexample (`Papers/arxiv_2604_22055/ErrataRelaxationGram.lean`, `CaseStudiesSynthesis.lean`)*: On `M = S¹` with `ce2cConstraint x = ((2 + sin(x₀))(‖x‖² - 1)) • e₁` and `ce2cPotential x = ‖x‖²`, all assumptions (`ce2c_constraintAssumptions`, `ce2c_ambientHessianAssumptions`, `ce2c_exterior_coercive`, `ce2c_potentialAssumptions`) hold, `ce2c_relaxedMeasure_tendsto_relaxedLimitMeasure` proves `π_ε ⇒ relaxedLimitMeasure ce2cPotential ce2cConstraint`, and `ce2c_relaxedLimitMeasure_ne_targetMeasure` (`ce2c_gramWeighted_ne_targetMeasure`) proves `relaxedLimitMeasure ce2cPotential ce2cConstraint ≠ targetMeasure ce2cPotential ce2cConstraint` (strictly favoring `{q₀ < 0}` over `{q₀ > 0}`).
+   - *Repair (`Papers/arxiv_2604_22055/LaplaceAsymptotics.lean`, `TubularConvergence.lean`)*: `tubular_convergence_weak` proves weak convergence to `relaxedLimitMeasure V ξ` under compact nonempty `M`, `ConstraintAssumptions ξ`, `PotentialAssumptions V`, and `ExteriorCoercive ξ`, specializing to `targetMeasure V ξ` whenever `det G` is constant on `M` (`relaxedLimitMeasure_eq_targetMeasure_of_det_const`, `tubular_convergence_weak_targetMeasure_of_det_const`). Also, `tubular_convergence_second_moment` separates the in-tube displacement bound `∫_{T_τ(M)} ‖v_x‖² dπ_ε ≤ C ε` (since `tubularNormalCoord` is defined inside reach `T_τ(M)`) from the exponential exterior tail decay `tubular_convergence_exterior_tail`.
+
+4. **Theorem 4.3(ii) (Section 4.2, lines 756–767, 895–930): admissible tube locus**:
+   - The pointwise linearization of `det A(q, v) / det A(q_x, v)` requires `‖tangentHessianOp ξ q v‖ ≤ 1/2` (plus positive reach and compact `M` for uniform Gram bounds). `gram_approximation_expected_error` proves `O(√ε)` expected error on `involutiveTube ξ τ` for any such admissible `τ > 0` (whose existence is established in `exists_admissible_tube_radius`).
+
+---
+
+### 3. Theorem 4.4 (Section 4.3, lines 1082–1241): Reversibility, `K`-Step Periodicity, and Rejection
+
+1. **Composition of reversible kernels is invariant, not generally reversible (Counterexample 3a)**:
+   - *Source statement*: Theorem 4.4(i) asserts that `P = P_ε ∘ (P_μ^K ⊗ P_{π_ε}^K)` is reversible with respect to `Π` because both factors are `Π`-reversible (lines 1152–1159).
+   - *Discrepancy*: A composition of two `Π`-reversible Markov kernels preserves `Π` (`Invariant`) but is not `Π`-reversible unless the two kernels commute.
+   - *Counterexample (`Papers/arxiv_2604_22055/ErrataMarkovAndC3.lean`)*: Two `3 × 3` symmetric row-stochastic matrices `ce3Mat1` and `ce3Mat2` yield Markov kernels `ce3Kernel1`, `ce3Kernel2` on `Fin 3` that are each reversible with respect to `ce3Uniform` (`ce3_kernel1_isReversible`, `ce3_kernel2_isReversible`), while their composition preserves `ce3Uniform` (`ce3_comp_invariant`) yet fails reversibility (`ce3_comp_not_isReversible`).
+   - *Repair (`Papers/arxiv_2604_22055/ReplicaExchangeKernels.lean`, `ReplicaExchangeMarkov.lean`)*: `replicaExchangeKernel_invariant` proves `P.Invariant Π`, while `symmetrizedReplicaExchangeKernel_isReversible` proves `(Q ∘ P_ε ∘ Q).IsReversible Π`.
+
+2. **Irreducibility of `K`-step powers and strict positivity of `1 - α` (Counterexample 3b)**:
+   - *Source statement*: Lines 1184–1186 deduce that `P_μ^K` and `P_{π_ε}^K` are irreducible from irreducibility of `P_μ` and `P_{π_ε}`; line 1229 claims `P(z, {z}) ≥ 1 - α(z, S(z)) > 0` for all `z ∈ D`.
+   - *Discrepancy*: First, a `K`-step power of an irreducible kernel can become reducible when the kernel is periodic (`ce3SwapKernel` on `Fin 2` is reversible and `ce3Uniform2`-irreducible, `ce3_swap_isReversible` and `ce3_swap_isIrreducible`, yet `ce3SwapKernel ^ 2 = Kernel.id`, failing irreducibility in `ce3_swap_sq_not_isIrreducible`). Second, whenever the Metropolis–Hastings density-Jacobian ratio satisfies `r ≥ 1`, `1 - min 1 r = 0` (`ce3_mh_rejection_eq_zero_of_one_le`, `ce3_mh_swap_self_transition_eq_zero`).
+   - *Repair (`Papers/arxiv_2604_22055/ReplicaExchangeMinorization.lean`, `ReplicaExchangeMarkov.lean`)*: `SamplerAssumptions` replaces bare irreducibility by `K`-step component-wise Doeblin minorization of `P_cold ^ K` on a finite partition `M_comp` of `M` (`ColdSamplerAssumptions`) and `K`-step global Doeblin minorization of `P_hot ^ K` (`HotSamplerAssumptions`). From these, `isDoeblinMinorized_replicaExchangeKernel_sq`, `replicaExchangeKernel_tvDist_tendsto`, `isIrreducible_replicaExchangeKernel`, and `replicaExchangeKernel_invariant_unique` derive 2-step global Doeblin minorization, `Π`-irreducibility, uniqueness of `Π`, and geometric total-variation convergence without aperiodicity via `1 - α > 0`.
+
+---
+
+### 4. Theorem 4.5 (Section 4.3, lines 1281–1361): Unbounded Pointwise Density Ratio
+
+- *Source statement*: The proof (lines 1336–1342) claims `sup_{z ∈ D} π(S(z)) / π(z) ≤ M` gives `∫_D (π(S(z)) / π(z)) |δ(z)| dΠ(z) ≤ M 𝔼_Π[|δ|]`, with `M` independent of `ε`.
+- *Discrepancy*: Because `π_ε(x) ∝ exp(-V(x) - ‖ξ(x)‖² / ε)` varies exponentially in `‖ξ‖² / ε` and the two points `x` and `x' = q + ∇ξ(q) v_x` have second-order difference `ξ(x) - ξ(x')`, the ratio `π_ε(x') / π_ε(x)` can grow like `exp(c / ε)` as `ε → 0⁺` on `involutiveTube ξ τ` (and does not yield an `ε`-uniform bound `M`).
+- *Repair (`Papers/arxiv_2604_22055/TubularConvergence.lean`, `ReplicaExchangeMarkov.lean`)*: `gram_approximation_weighted_error` avoids bounding `r = π(S(z)) / π(z)` altogether by using the `1`-truncated Lipschitz inequality `|min 1 (r · g) - min 1 (r · e)| ≤ (2 / c_J) |g - e|` (`abs_min_one_mul_sub_min_one_mul_le`, since `e = exactExchangeJac ξ z ≥ c_J > 0` uniformly on `involutiveTube ξ τ`). `isDoeblinMinorized_gramReplicaExchangeKernel_sq_uniform` establishes an `ε`-independent 2-step Doeblin constant `δ_hat > 0` for `ε ∈ (0, ε₀]`, from which `gramReplicaExchange_tvDist_bias_le` proves existence/uniqueness/TV convergence of `\widehat{\Pi}` and `‖\widehat{\Pi} - \Pi‖_{TV} ≤ C √ε`.
+
+---
+
+### 5. Section 5.3 (Case Study C3, lines 1674–1705): Tetrahedral Bond Determinant and Boltzmann Ratio
+
+- *Source statement*: With unit bond vectors `q₂, q₃, q₄ ∈ ℝ³` satisfying `‖qᵢ‖² = 1` and `qᵢ · qⱼ = -1/3` (`i ≠ j`), lines 1676–1705 write `V(q) = det [q₂ q₃ q₄]`, assert `|V(q)| = √2 / 12`, and compute `P(M_+) / P(M_-) = exp(-√2) ≈ 0.243` for `α = 6`.
+- *Discrepancy*: The volume of a regular tetrahedron with *edge length 1* is `√2 / 12`, whereas three unit center-to-vertex bond vectors with pairwise inner products `-1/3` have Gram matrix `G_bond` with `det G_bond = 16 / 27`, so `(det [q₂ q₃ q₄])² = det G_bond = 16 / 27` and `|det [q₂ q₃ q₄]| = 4√3 / 9 ≈ 0.7698`. At `α = 6`, `P(M_+) / P(M_-) = exp(-12 · 4√3 / 9) = exp(-16√3 / 3)`.
+- *Verification (`Papers/arxiv_2604_22055/ErrataMarkovAndC3.lean`, `CaseStudiesModels.lean`)*: `ce4_det_sq_eq`, `ce4_abs_det_bondMatrix_eq`, `ce4_exists_tetrahedral_config`, `ce4_tetrahedral_constant_ne` (`4√3 / 9 ≠ √2 / 12`), `ce4_boltzmann_ratio_ne` (`exp(-(2 · 6 · 4√3 / 9)) ≠ exp(-√2)`), `tetra_abs_det_eq`, and `tetra_boltzmann_ratio` (`targetMeasure ... tetraPlus / targetMeasure ... tetraMinus = ENNReal.ofReal (exp(-2 α · 4√3 / 9))`).
+
+## Source & Attribution
+
+- **Title**: *A Replica Exchange Markov Chain Monte Carlo Method for Disconnected Implicit Manifolds via Tubular Relaxation*
+- **Author(s)**: Xuyuan Wang, Donglin Han
+- **Copyright**: Copyright © 2026 Xuyuan Wang, Donglin Han (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2604.22055 (`arXiv:2604.22055v1`); arXiv math.NA (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+---
+
+## Scope
+
+This directory formalizes the mathematical definitions, geometric/measure-theoretic foundations, convergence and perturbation theorems, and analytical case studies of Xuyuan Wang and Donglin Han's paper *A Replica Exchange Markov Chain Monte Carlo Method for Disconnected Implicit Manifolds via Tubular Relaxation* (`arXiv:2604.22055v1`).
+
+- **Axioms**: Every theorem and counterexample in `Papers/arxiv_2604_22055/` is proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized theorems or conjectures.
+- **Boundary relative to empirical experiments**: Numerical simulation runs, Monte Carlo trajectory histograms, ESS / $\hat{R}$ runtime tables (`Table 1`, Figures `1–3`), and iterative solver convergence plots in Section 5 are experimental observations outside the mathematical theorem inventory; all analytical setup, ODE/identifiability symmetry, disconnectedness, regularity, and closed-form probability ratios in Sections 3.3 and 5 (`C1`, `C2`, `C3`) are formalized.
+- **Statement clarifications & repairs**: See `## Formalization Notes` for six statement discrepancies in the source preprint—each accompanied by a compiling counterexample module and a formally proved repair.
+
+---
+
+## Module Map
+
+- [`Papers/arxiv_2604_22055.lean`](Papers/arxiv_2604_22055/) — Umbrella module re-exporting all 17 submodules under `Papers.arxiv_2604_22055`.
+- [`Defs.lean`](Papers/arxiv_2604_22055/Defs.lean) — Core geometric carriers (`implicitManifold`, `normalGrad`, `cotangentSpace`, `normalSpace`, `gramOp`, `gramMatrix`, `momentumProj`, `normalBundleInv`, `tubularDomain`), regularity structures (`ConstraintAssumptions`, `AmbientHessianAssumptions`, `PotentialAssumptions`), HMC/RATTLE time-reversibility bridged to `PaperLib` (`leapfrogStep_time_reversible`, `isRattleStep_time_reversible`, `IsRattleTrajectory`, `isConstrainedState_momentumProj`), and target/relaxed measures (`surfaceMeasure`, `targetMeasure`, `relaxedMeasure`).
+- [`SamplerDynamics.lean`](Papers/arxiv_2604_22055/SamplerDynamics.lean) — Algorithm 1 (`relaxedPotential`, `relaxedHmcKernel`, `relaxedHmcKernel_isReversible`, `relaxedHmcKernel_invariant`) and Algorithm 2 (`chmcReversibleLocus`, `chmcCheckedProposal`, `chmcSubtypeProposal`, `chmcPhaseKernel`, `chmcKernel`, `isMarkovKernel_chmcKernel`, `chmcPhaseKernel_acceptProb_eq`, `chmcPhaseKernel_abort_of_not_mem`).
+- [`TubularGeometry.lean`](Papers/arxiv_2604_22055/TubularGeometry.lean) — Second-order Taylor remainder `ξ(q + ∇ξ(q)v) - G(q)v`, bilateral tangent space and Federer normal cone characterizations, local tubular neighborhood theorem (`local_tubular_neighborhood`, Theorem 4.1), and repaired global tubular diffeomorphism (`uniform_global_tubular_domain`, `uniform_global_tubular_domain_of_isCompact`, Proposition 4.1).
+- [`Jacobian.lean`](Papers/arxiv_2604_22055/Jacobian.lean) — Tangent shape perturbation `tangentHessianOp` and Jacobian `tangentJacobianOp`, basis-invariant tangent frame matrix formula, block-triangular `normDet` identity, deterministic exchange involution `exchangeMap` on `involutiveTube`, Theorem 4.3(i) (`exactExchangeJac_eq_gram_mul_det_ratio`, `exactExchangeJac_eq_frame_formula`), and eigenvalue linearization bounds.
+- [`TubularIntegration.lean`](Papers/arxiv_2604_22055/TubularIntegration.lean) — Admissible tube radii, local finiteness and compact positivity/finiteness of `surfaceMeasure` and `targetMeasure`, global tubular disintegration (`lintegral_tubularDomain_eq`, `setIntegral_tubularDomain_eq`), exchange change of variables (`lintegral_comp_exchangeMap`), and the `m`-dimensional Gram Gaussian normal integral (`integral_exp_neg_norm_gramOp_sq`).
+- [`LaplaceAsymptotics.lean`](Papers/arxiv_2604_22055/LaplaceAsymptotics.lean) — Gram-weighted weak limit measure (`relaxedLimitMeasure`) and constant-Gram equality (`relaxedLimitMeasure_eq_targetMeasure_of_det_const`), exterior coercivity (`ExteriorCoercive`, `exteriorCoercive_of_norm_ge`), and Laplace normal-coordinate asymptotics (`tendsto_integral_exp_neg_div_rpow`, `tendsto_relaxedNormalizer_div_rpow`).
+- [`TubularConvergence.lean`](Papers/arxiv_2604_22055/TubularConvergence.lean) — Amended Theorem 4.2(i)–(ii) (`tubular_convergence_exterior_tail`, `tubular_convergence_second_moment`, `tubular_convergence_weak`, `tubular_convergence_weak_probMeasure`, `tubular_convergence_weak_targetMeasure_of_det_const`), amended Theorem 4.3(ii) (`gram_approximation_expected_error`), weighted acceptance error (`gram_approximation_weighted_error`), and `ε`-uniform `√ε`-tube mass and acceptance lower bounds (`exists_uniform_sqrt_tube_mass_lower_bound`).
+- [`ReplicaExchangeKernels.lean`](Papers/arxiv_2604_22055/ReplicaExchangeKernels.lean) — Joint manifold-ambient space `StateSpace ξ = ↥M × ℝ^n`, `manifoldTargetMeasure`, `jointTargetMeasure`, `manifoldExchangeMap`, exact and Gram Metropolis–Hastings exchange kernels (`exactExchangeKernel`, `gramExchangeKernel`), `Π`-reversibility of `exactExchangeKernel`, independent cold/hot evolution (`indepEvolutionKernel`), and `Π`-invariance of `replicaExchangeKernel`.
+- [`ReplicaExchangeMinorization.lean`](Papers/arxiv_2604_22055/ReplicaExchangeMinorization.lean) — Repaired sampler assumptions (`ColdSamplerAssumptions`, `HotSamplerAssumptions`, `SamplerAssumptions`), fixed-`ε` and `ε`-uniform component tube families, and the core 2-step Doeblin minorization factorization (`two_step_indep_minorized_of_exchange`).
+- [`ReplicaExchangeMarkov.lean`](Papers/arxiv_2604_22055/ReplicaExchangeMarkov.lean) — `Π`-reversibility of `symmetrizedReplicaExchangeKernel`, amended Theorem 4.4 (`isDoeblinMinorized_replicaExchangeKernel_sq`, `replicaExchangeKernel_tvDist_rate`, `replicaExchangeKernel_tvDist_tendsto`, `replicaExchangeKernel_invariant_unique`, `isIrreducible_replicaExchangeKernel`), amended Theorem 4.5 (`isDoeblinMinorized_gramReplicaExchangeKernel_sq_uniform`, `gramReplicaExchange_tvDist_bias_le`), and component-trapped non-vacuity kernels (`componentResetKernel`, `exists_samplerAssumptions_of_partition`).
+- [`CaseStudiesSynthetic.lean`](Papers/arxiv_2604_22055/CaseStudiesSynthetic.lean) — Section 3.3 disconnected `q² - 1` manifold (`twoPoint*`) and Section 5.1 four-ellipse disconnected manifold (`c1*`: four disjoint compact connected components, regularity, exterior coercivity, global tubular domain, and coercive zero-on-`M` potential).
+- [`CaseStudiesModels.lean`](Papers/arxiv_2604_22055/CaseStudiesModels.lean) — Section 5.2 two-strain SIR ODE equivariance, output invariance, exact/regularized identifiable maps, smoothness, and open half-space separation (`sir*`); Section 5.3 tetrahedral bond-constraint manifold, compactness, `ConstraintAssumptions`, mirror reflection symmetry, equal component surface measures, and chiral Boltzmann ratio `exp(-2 α · 4√3 / 9)` (`tetra*`).
+- [`CaseStudiesSynthesis.lean`](Papers/arxiv_2604_22055/CaseStudiesSynthesis.lean) — Joint end-to-end instantiation of Proposition 4.1 and Theorems 4.2–4.5 on the four-ellipse manifold (`c1_joint_replica_exchange_end_to_end`) and weak-limit bridge for Counterexample 2c (`ce2c_relaxedLimitMeasure_ne_targetMeasure`, `ce2c_relaxedMeasure_tendsto_relaxedLimitMeasure`).
+- [`ErrataTubular.lean`](Papers/arxiv_2604_22055/ErrataTubular.lean) — Counterexamples 1a and 1b for Proposition 4.1 (`ce1a*`, `ce1b*`).
+- [`ErrataRelaxation.lean`](Papers/arxiv_2604_22055/ErrataRelaxation.lean) — Counterexamples 2a and 2b for Theorem 4.2 (`ce2a*`, `ce2b*`).
+- [`ErrataRelaxationGram.lean`](Papers/arxiv_2604_22055/ErrataRelaxationGram.lean) — Counterexample 2c for the Gram determinant factor in Theorem 4.2 (`ce2c*`).
+- [`ErrataMarkovAndC3.lean`](Papers/arxiv_2604_22055/ErrataMarkovAndC3.lean) — Counterexamples 3a and 3b for Theorem 4.4 (`ce3*`) and Counterexample 4 for the tetrahedral determinant constant in Section 5.3 (`ce4*`).

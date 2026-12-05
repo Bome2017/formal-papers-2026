@@ -1,0 +1,46 @@
+# An Efficient iLQR Algorithm for Optimal Control with Bounded States and Inputs: Application to Spacecraft Maneuvers (`arXiv:2609.32075`)
+
+Lean 4 formalization of the mathematical theory, Box-iLQR algorithm, finite-barrier feedback stabilization, and spacecraft optimal-control benchmarks from Abhijeet, Tarun Hejmadi, and Suman Chakravorty, *An Efficient iLQR Algorithm for Optimal Control with Bounded States and Inputs: Application to Spacecraft Maneuvers* (`arXiv:2609.32075`).
+
+## Source & Attribution
+
+- **Title**: *An Efficient iLQR Algorithm for Optimal Control with Bounded States and Inputs: Application to Spacecraft Maneuvers*
+- **Author(s)**: Abhijeet, Tarun Hejmadi, and Suman Chakravorty (per compiled LaTeX source; `SOURCE_LICENSE.txt` lists Abhijeet, Suman Chakravorty)
+- **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
+- **Source**: https://arxiv.org/abs/2609.32075 (`arXiv:2609.32075`); arXiv math.OC (2026)
+- **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Deductive scope**: Formalizes all mathematical problem formulations, definitions, analytical properties, algorithm recursions, descent and stability theorems, and spacecraft optimal-control models across Sections 2, 3 (including Subsection 3.1), and 4 (Subsections 4.1–4.3). Empirical Monte Carlo simulation statistics and plotted trajectory numbers in Section 4 are numerical experiment outputs outside deductive scope.
+- **Namespace**: All declarations live inside `namespace Papers.arxiv_2609_32075` and are exported through `Papers/arxiv_2609_32075.lean`.
+
+## Module Structure
+
+| Module | Paper Coverage | Main Contents |
+|:--- |:--- |:--- |
+| `Papers/arxiv_2609_32075/BarrierOCP.lean` | Section 2 & Section 3 barrier calculus | Componentwise box sets (`boxSet`, `strictBoxSet`), continuous Bolza OCP (`continuousOCPObjective`, bridged to `Dynamics.bolzaCost`), discrete rollout OCP (`discreteTrajectory`, `discreteOCPObjective`, bridged to `Dynamics.stateRollout`), Remark 1 intersample monotonicity sufficiency (`intersample_box_feasible_of_componentwise_monotone`) and non-monotone sharpness witness (`exists_node_feasible_not_intersample_feasible`), indexed logarithmic barriers (`indexedBoxLogBarrier`, bridged to `AugmentedLagrangian.boxLogBarrier`), Fréchet and componentwise derivatives, positive-definite Hessian curvature, and strict-interior convexity (`convexOn_indexedBoxLogBarrier`). |
+| `Papers/arxiv_2609_32075/BoxILQR.lean` | Section 3 & Subsection 3.1 | Backward pass recursions (`qGradX`, `qGradU`, `qHessXX`, `qHessUU`, `qHessUX`, `feedforwardGain`, `feedbackGain`, `valueGradUpdate`, `valueHessUpdate`), symmetry and positive-semidefiniteness preservation (`posSemidef_valueHessUpdate`), exact local quadratic value-model identity (`quadActionValueChange_eq_at_one`), expected cost reduction (`expectedCostReduction_nonpos`, `expectedCostReduction_neg`), Armijo acceptance (`cost_lt_of_armijoReductionRatio_gt`), forward rollout (`forwardRollout`, `forwardRollout_zero_alpha`), Algorithm 1 adaptive barrier relaxation invariants (`algorithm1Update_pos_invariant`, `algorithm1Update_success_strictMono`, `algorithm1Update_failure_relaxation`), projected feedback law (`closedLoopFeedbackControl`, bridged to `Set.projIcc` and `Dynamics.separableQuadMinimizer`), boundary curvature blow-up, and channel gain attenuation (`scalarChannelGain_abs_le`). |
+| `Papers/arxiv_2609_32075/AttitudeAndOrbit.lean` | Subsections 4.1 & 4.2 | Spacecraft 3–2–1 Euler kinematics (`euler321Kinematics`, `det_euler321Kinematics`), rigid-body attitude dynamics (`attitudeDynamics`), rotational kinetic energy balance (`hasDerivAt_rotationalKineticEnergy`), discrete tracking objective (`attitudeDiscreteCost`), RK4 transition (`attitudeDiscreteStep`), disturbance bound (`abs_attitudeDisturbance_le`), and principal-angle wrapping (`wrapAngle_mem_Ioc`); planar polar orbit-transfer dynamics (`planarOrbitDynamics`), circular-orbit equilibrium (`planarOrbitDynamics_circular_eq_zero`), specific orbital energy balance (`hasDerivAt_specificOrbitalEnergy`), smoothed 1D minimum-fuel integrand (`smoothFuel1D`, exact first/second derivatives, `strictConvexOn_smoothFuel1D`, `abs_sub_smoothFuel1D_bounds`), discrete objective (`orbitDiscreteCost`), and projected control perturbation (`projectedOrbitControlPerturbation_mem_boxSet`). |
+| `Papers/arxiv_2609_32075/HaloTransfer.lean` | Subsection 4.3 & cross-benchmark instantiation | Earth–Moon CR3BP potential (`cr3bpPotential`) and exact partial derivatives (`hasDerivAt_cr3bpPotential_x`, `hasDerivAt_cr3bpPotential_y`, `hasDerivAt_cr3bpPotential_z`), controlled 6-state CR3BP dynamics (`cr3bpDynamics`), Jacobi integral work-energy balance (`hasDerivAt_cr3bpJacobiIntegral`) and zero-thrust conservation, smooth 3D minimum-$\Delta v$ running cost (`cr3bpSmoothFuelCost`, exact Fréchet derivative, Hessian positive-definiteness via Lagrange's identity `cr3bpSmoothFuelCost_second_directional_pos`, uniform approximation `abs_sub_cr3bpSmoothFuelCost_bounds`), continuous Bolza objective (`cr3bpContinuousObjective`), noisy projected feedback (`cr3bpNoisyClosedLoopControl_mem_boxSet`), and joint strict interior feasibility and barrier-Hessian positive-definiteness across all three spacecraft benchmarks (`all_benchmarks_barrier_hess_posDef`). |
+| `Papers/arxiv_2609_32075.lean` | Root re-export | Publicly re-exports `BarrierOCP`, `BoxILQR`, `AttitudeAndOrbit`, and `HaloTransfer`. |
+
+## Source-to-Lean Correspondence
+
+| Paper Reference (`main.tex`) | Lean Declaration(s) |
+|:--- |:--- |
+| Continuous box OCP (`\eqref{eq:ocp}`–`\eqref{eq:ocp_u_bounds}`) | `boxSet`, `IsContinuousBoxAdmissible`, `continuousOCPObjective` |
+| Discrete box OCP (`\eqref{eq:ocp_dis}`–`\eqref{eq:ocp_u_bounds_dis}`) | `discreteTrajectory`, `IsDiscreteBoxAdmissible`, `discreteOCPObjective` |
+| Remark 1 (intersample feasibility) | `intersample_box_feasible_of_componentwise_monotone`, `exists_node_feasible_not_intersample_feasible` |
+| Barrier-augmented Lagrangian (`\eqref{eq:augmented_cost}`) | `augmentedBarrierLagrangian`, `augmentedBarrierLagrangian_eq_of_dynamics` |
+| Logarithmic barriers & derivatives (`\eqref{eq:running_barrier}`, `\eqref{eq:log_derivatives}`) | `indexedBoxLogBarrier`, `runningBarrier`, `terminalBarrier`, `hasFDerivAt_indexedBoxLogBarrier`, `posSemidef_runningBarrierHessXX`, `posSemidef_runningBarrierHessUU`, `convexOn_indexedBoxLogBarrier` |
+| Backward pass & gains (`\eqref{eq:Q_xx}`–`\eqref{eq:S_update}`) | `qGradX`, `qGradU`, `qHessXX`, `qHessUU`, `qHessUX`, `feedforwardGain`, `feedbackGain`, `valueGradUpdate`, `valueHessUpdate`, `posSemidef_valueHessUpdate`, `quadActionValueChange_eq_at_one` |
+| Expected reduction & Armijo ratio (`\eqref{eq:expected_Cost_reduction1}`, `\eqref{eq:ilqr_reduction_ratio}`) | `expectedCostReduction`, `expectedCostReduction_nonpos`, `expectedCostReduction_neg`, `armijoReductionRatio`, `cost_lt_of_armijoReductionRatio_gt` |
+| Forward pass rollout (`\eqref{eq:u_update}`) | `forwardControlUpdate`, `forwardRollout`, `forwardRollout_zero_alpha` |
+| Algorithm 1 adaptive barrier update | `algorithm1Update`, `algorithm1Update_pos_invariant`, `algorithm1Update_success_strictMono`, `algorithm1Update_failure_relaxation` |
+| Finite-barrier feedback stabilization (`\label{subsec:feedback_stabilization}`, `\eqref{eq:feedback_stabilization}`) | `boxProject`, `closedLoopFeedbackControl`, `closedLoopFeedbackControl_mem_boxSet`, `abs_boxProject_sub_le`, `logBarrierHessEntry_tendsto_atTop_left`, `logBarrierHessEntry_tendsto_atTop_right`, `scalarChannelGain_abs_le` |
+| Subsection 4.1: Spacecraft attitude control | `euler321Kinematics`, `det_euler321Kinematics`, `attitudeDynamics`, `rotationalKineticEnergy`, `hasDerivAt_rotationalKineticEnergy`, `attitudeDiscreteCost`, `attitudeDiscreteStep`, `abs_attitudeDisturbance_le`, `wrapAngle_mem_Ioc` |
+| Subsection 4.2: Planar orbit transfer | `planarOrbitDynamics`, `planarOrbitDynamics_circular_eq_zero`, `specificOrbitalEnergy`, `hasDerivAt_specificOrbitalEnergy`, `smoothFuel1D`, `hasDerivAt_smoothFuel1D`, `hasDerivAt_smoothFuel1D_deriv`, `strictConvexOn_smoothFuel1D`, `abs_sub_smoothFuel1D_bounds`, `orbitDiscreteCost`, `projectedOrbitControlPerturbation_mem_boxSet` |
+| Subsection 4.3: CR3BP Halo transfer | `cr3bpPotential`, `hasDerivAt_cr3bpPotential_x`, `hasDerivAt_cr3bpPotential_y`, `hasDerivAt_cr3bpPotential_z`, `cr3bpDynamics`, `cr3bpJacobiIntegral`, `hasDerivAt_cr3bpJacobiIntegral`, `cr3bpSmoothFuelCost`, `hasFDerivAt_cr3bpSmoothFuelCost`, `cr3bpSmoothFuelCost_second_directional_pos`, `abs_sub_cr3bpSmoothFuelCost_bounds`, `cr3bpContinuousObjective`, `cr3bpNoisyClosedLoopControl_mem_boxSet`, `all_benchmarks_barrier_hess_posDef` |

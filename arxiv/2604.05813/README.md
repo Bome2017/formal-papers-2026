@@ -1,0 +1,51 @@
+# Topological size of the set of universal and ultrahomogeneous retractions on the Urysohn space (`arXiv:2604.05813v1`)
+
+## Source & Attribution
+
+- **Title**: *Topological size of the set of universal and ultrahomogeneous retractions on the Urysohn space*
+- **Author(s)**: Judyta Bąk, Joanna Garbulińska-Węgrzyn, and Michał Popławski
+- **Copyright**: Copyright © 2026 Judyta Bąk, Joanna Garbulińska-Węgrzyn, and Michał Popławski (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2604.05813 (`arXiv:2604.05813v1`, 2026-04-07; arXiv `math.GN`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope and Overview
+
+This directory contains a complete Lean 4 formalization of all definitions, lemmas, propositions, theorems, and corollaries of `arXiv:2604.05813v1` (Sections 1–4), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms. In particular, the existence of a universal and ultrahomogeneous $1$-Lipschitz retraction on the Urysohn universal metric space $\mathbb{U}$ (Doucha 2017, cited in Section 1 and used in Section 4) is constructed and proved directly from scratch on `Metric.CompleteUrysohn`.
+
+All declarations are isolated inside `namespace Papers.arxiv_2604_05813` and stated on the canonical shared carriers `Metric.RationalUrysohn`, `Metric.CompleteUrysohn` (`PaperLib.Topology.MetricSpace.Urysohn.{Basic,Uniqueness}`), `Descriptive.IsBoldfacePi0` / `Descriptive.IsBoldfaceSigma0` (`PaperLib.Computability.EffectiveDescriptive.BorelHierarchy`), `IsGδ` (`Mathlib.Topology.GDelta.Basic`), and `UniformFun` (`Mathlib.Topology.UniformSpace.UniformConvergenceTopology`).
+
+Two minor statement-level refinements found during formalization — including Doucha's compatibility bound $d(x, r(x)) \le 2 p(x)$ in the definition of retraction triples and the separation hypothesis needed for positivity in minimal metric amalgamation — are documented with compiling Lean counterexamples and sharp repaired theorems under `## Formalization Notes` below. Section 4 concludes with an open problem (whether $\mathcal{U}(\mathbb{U}, t)$ is dense in $\mathcal{R}(\mathbb{U}, t)$ in $\tau_{pr}$, and whether $\mathcal{U}(\mathbb{U})$ is dense in $\bigcup_{t \in T} \mathcal{R}(\mathbb{U}, t)$ in $\tau_u$), which is not claimed as a theorem in the paper.
+
+## Section-to-Module Mapping
+
+| Paper Section / Result | Module | Key Declarations |
+|---|---|---|
+| Section 1: Definitions 1.1–1.2, retraction triples, `(UR)`, `(UR*)`, $\mathcal{R}(\mathbb{U})$, $\mathcal{U}(\mathbb{U})$, $\tau_p, \tau_{pr}, \tau_u$ | `Defs.lean` | `IsRetractionTriple`, `IsUniversalRetraction`, `IsUltrahomogeneousRetraction`, `HasOnePointRetractionExt`, `HasApproxRatRetractionExt`, `LipschitzRetraction`, `UniversalRetractionSet`, `FixedRetractSet`, `UniversalRetractFamily`, `pointwiseTopology`, `pointwiseRetractTopology`, `uniformTopology` |
+| Section 1: Existence of universal ultrahomogeneous retraction on $\mathbb{U}$ (Doucha 2017) | `DouchaConstruction.lean`, `DouchaExtension.lean` | `DouchaRat`, `DouchaSpace`, `douchaR`, `douchaP`, `exists_onePointRetractionExt` |
+| Section 2: Theorem 2.1, Theorem 2.2, Remark 2.3 | `Equivalences.lean` | `hasOnePointRetractionExt_iff_universal_and_ultrahomogeneous`, `universal_ultrahomogeneous_conjugation_tfae`, `mem_universalRetractionSet_iff_exists_isometryEquiv_comm`, `image_range_eq_of_isometryEquiv_comm`, `not_hasUnconstrainedOnePointRetractionExt` |
+| Section 3: Lemma 3.1, Lemma 3.2 | `RatApprox.lean` | `exists_rat_approx_triple`, `exists_ratUrysohn_isometry_near` |
+| Section 3: Lemma 3.3, Lemma 3.4 | `FiniteAmalgamations.lean` | `maxAmalMetricFun`, `maxAmal_isTriple`, `minAmalDist`, `minAmal_isMetric_iff`, `minAmalMetricFun`, `minAmal_isMetric_witness`, `minAmal_not_metric_counterexample` |
+| Section 3: Lemma 3.5, Lemma 3.6, Proposition 3.7 | `ApproxAmalgamation.lean` | `exists_commuting_triple_extension`, `exists_approx_amalgamation`, `exists_close_copy_extension` |
+| Section 3 & Section 1: Theorem 3.8, Theorem 1.3 | `ApproxExtension.lean` | `hasOnePointRetractionExt_iff_hasApproxRatRetractionExt`, `retraction_ext_universal_ultrahomogeneous_approx_tfae`, `hasApproxRatRetractionExt_iff_nat` |
+| Section 4: Remark 4.1, Theorem 4.4, Proposition 4.6, Proposition 4.7, Corollary 4.8 | `RetractionTopologies.lean` | `pointwiseRetractTopology_isEmbedding_continuousMap_prod`, `subspaceTopology_pointwiseRetract_eq_pointwise`, `dense_universalRetractionSet_pointwiseRetract`, `dense_universalRetractionSet_pointwise`, `not_dense_universalRetractionSet_uniform`, `dense_or_not_dense_universalFixedRetract`, `dense_universalRetractionSet_in_union_of_exists_dense` |
+| Section 4 & Section 1: Proposition 4.2, Proposition 4.3, Theorem 4.5, Theorem 1.4 | `RetractionSpace.lean` | `universalRetractionSet_eq_countable_formula`, `isBoldfacePi0_four_universalRetractionSet_pointwise`, `isGδ_universalRetractionSet_pointwiseRetract`, `isGδ_universalRetractionSet_uniform`, `isGδ_universalFixedRetractSubtypeSet_{pointwise,pointwiseRetract,uniform}`, `universalRetractionSet_dense_and_gDeltaSigmaDelta_pointwise`, `universalRetractionSet_dense_and_isGδ_pointwiseRetract` |
+
+## Formalization Notes
+
+The following two statement-level refinements between the compiled text of `arXiv:2604.05813v1` (*"Topological size of the set of universal and ultrahomogeneous retractions on the Urysohn space"*, Judyta Bąk, Joanna Garbulińska-Węgrzyn, and Michał Popławski) and the underlying mathematical statements were identified and resolved during formalization, with compiling Lean 4 counterexamples and sharp repaired theorems verified under standard Lean axioms:
+
+1. **Compatibility bound $d(x, r(x)) \le 2 p(x)$ in retraction triples (`main.tex:460`, `465–467`, `arXiv:2604.05813v1`)**:
+   - In `main.tex:460`, a retraction triple $((A, d), r, p)$ is introduced as a metric space $(A, d)$, a $1$-Lipschitz retraction $r : A \to A$, and a $1$-Lipschitz map $p : A \to [0, \infty)$ with $r[A] = \{x \in A : p(x) = 0\}$. However, for any actual $1$-Lipschitz retraction $U : \mathbb{U} \to \mathbb{U}$ with distance-to-retract function $D_U(x) = \mathrm{dist}(x, U[\mathbb{U}])$, every $x \in \mathbb{U}$ and $y \in U[\mathbb{U}]$ satisfy
+     $$d(x, U(x)) \le d(x, y) + d(U(y), U(x)) \le 2 d(x, y),$$
+     and taking the infimum over $y \in U[\mathbb{U}]$ yields $d(x, U(x)) \le 2 D_U(x)$ (`Papers.arxiv_2604_05813.dist_r_le_two_mul_retractDist`, matching Doucha's admissibility condition in *Israel J. Math.* **218** (2017), no. 1, 299–330). Without this bound, an unconstrained triple cannot in general embed into $(\mathbb{U}, U, D_U)$.
+   - **Lean counterexample**: `Papers.arxiv_2604_05813.not_hasUnconstrainedOnePointRetractionExt` (and unbundled `Papers.arxiv_2604_05813.not_hasUnconstrainedOnePointRetractionExt_of_isLipschitzRetraction`) in `Papers/arxiv_2604_05813/Equivalences.lean`, constructed on the two-point metric space `Bool` with $d(\mathrm{false}, \mathrm{true}) = 10$, $A = \{\mathrm{false}\}$, $r \equiv \mathrm{false}$, $p(\mathrm{false}) = 0$, and $p(\mathrm{true}) = 1$ satisfying `Papers.arxiv_2604_05813.IsUnconstrainedRetractionTriple`.
+   - **Sharp repair**: `Papers.arxiv_2604_05813.IsRetractionTriple` in `Papers/arxiv_2604_05813/Defs.lean` includes `dist x (r x) ≤ 2 * p x` (automatically satisfied by `(U, retractDist U)` via `Papers.arxiv_2604_05813.isRetractionTriple_retractDist`). With this condition included, `Papers.arxiv_2604_05813.exists_onePointRetractionExt`, Theorem 2.1, and all downstream results in Sections 2–4 hold as stated.
+
+2. **Separation condition for positivity in minimal metric amalgamation (`main.tex:977–986`, Lemma 3.4 `\label{minamal}`, `arXiv:2604.05813v1`)**:
+   - Lemma 3.4 states that for any finite metric spaces $(X \cup \{a\}, d_{X \cup \{a\}})$ and $(X \cup \{b\}, d_{X \cup \{b\}})$ agreeing on $X$, setting
+     $$d_{X \cup \{a, b\}}(a, b) = \max \{ |d_{X \cup \{a\}}(a, z) - d_{X \cup \{b\}}(z, b)| : z \in X \}$$
+     defines a metric on $X \cup \{a, b\}$. While this formula always defines a pseudometric and preserves rationality (`Papers.arxiv_2604_05813.minAmalDist_rat`), when $a \ne b$ it satisfies $d_{X \cup \{a, b\}}(a, b) > 0$ if and only if there exists $z \in X$ with $d_{X \cup \{a\}}(a, z) \ne d_{X \cup \{b\}}(z, b)$.
+   - **Lean counterexample**: `Papers.arxiv_2604_05813.minAmal_not_metric_counterexample` in `Papers/arxiv_2604_05813/FiniteAmalgamations.lean`, on `Fin 3` with $X = \{0\}$, $a = 1$, $b = 2$, and the discrete unit metric ($0$ on the diagonal, $1$ off the diagonal) on both $X \cup \{1\}$ and $X \cup \{2\}$, yielding `minAmalDist ... 1 2 = 0`.
+   - **Sharp repair**: `Papers.arxiv_2604_05813.minAmal_isMetric_iff`, `Papers.arxiv_2604_05813.minAmalMetricFun`, and the non-degenerate inhabitant witness `Papers.arxiv_2604_05813.minAmal_isMetric_witness` in `Papers/arxiv_2604_05813/FiniteAmalgamations.lean` establish that `Papers.arxiv_2604_05813.minAmalDist` is always a rational-preserving pseudometric and is a metric if and only if $\exists z \in X,\; d_1(a, z) \ne d_2(z, b)$. All downstream arguments in Sections 3–4 use `Papers.arxiv_2604_05813.maxAmalMetricFun` and `Papers.arxiv_2604_05813.bridgeMetricFun` and hold unconditionally.

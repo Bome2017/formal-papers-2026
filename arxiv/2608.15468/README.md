@@ -1,0 +1,103 @@
+# Multi-Observer Output Feedback Stabilization of a Class of Uncertain Nonminimum-Phase Systems
+
+Lean 4 formalization of the mathematical definitions, observer constructions, Filippov sliding-mode control laws, and stability theorems in Roberto Santos, Kurios Iuri Pinheiro de Melo Queiroz, Samaherni Morais Dias, and Tiago Roux Oliveira, *"Multi-Observer Output Feedback Stabilization of a Class of Uncertain Nonminimum-Phase Systems"* (`arXiv:2608.15468v1`).
+
+## Source & Attribution
+
+- **Title**: *Multi-Observer Output Feedback Stabilization of a Class of Uncertain Nonminimum-Phase Systems*
+- **Author(s)**: Roberto Santos, Kurios Iuri Pinheiro de Melo Queiroz, Samaherni Morais Dias, Tiago Roux Oliveira
+- **Copyright**: Copyright © 2026 Roberto Santos, Kurios Iuri Pinheiro de Melo Queiroz, Samaherni Morais Dias, Tiago Roux Oliveira (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2608.15468 (`arXiv:2608.15468v1`); arXiv eess.SY (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+The paper studies output-feedback stabilization for uncertain single-input single-output systems of relative degree one whose zero dynamics are nonminimum-phase (unstable). Combining a relative-degree-one normal-form decomposition with a sliding-mode control law on a linear sliding surface, a high-gain output observer for lumped uncertainty estimation, and a reduced-order observer for internal states, the analysis establishes finite-time reaching of the sliding manifold and global asymptotic convergence of both the internal state $\eta(t)$ and the measured output $y(t)$ to zero.
+
+## Module Map
+
+- [`Papers/arxiv_2608_15468.lean`](Papers/arxiv_2608_15468/): Root module importing all components below.
+- [`Papers/arxiv_2608_15468/NormalForm.lean`](Papers/arxiv_2608_15468/NormalForm.lean):
+  - Section 1.1: Induced $\ell^2$ matrix operator norms (`matCLM`, `opNorm_matCLM`, `norm_matCLM_le`, `abs_rowMul_le`, `norm_colMulScalar_le`, `abs_scalarMatMul_le`).
+  - Section 2: State-space plant (`IsPlantTrajectory`), relative-degree-one normal-form coordinate transformation (`splitLastCLE`, `IsNormalFormTrajectory`, `isNormalFormTrajectory_iff_isPlantTrajectory`, `isNormalFormTrajectory_iff_isPlantTrajectory_of_output`, `hasRelativeDegree_one_of_normalForm`), zero dynamics and finite invariant zeros (`IsZeroDynamics`, `isZeroDynamics_of_isNormalFormTrajectory_zero_output`, `isFiniteInvariantZero_iff_eigenvalue_zeroDynamics`, `isFiniteInvariantZero_of_eigenvalue_zeroDynamics`), and standing Assumptions (A1)–(A3) (`IsNonminimumPhase`, `isNonminimumPhase_of_nonneg_eigenvalue`, `IsUniformlyBoundedFrom`, `IsCompactUncertaintySet`).
+  - Section 5: Non-vacuity witness on the benchmark plant (`section5Plant_satisfies_assumptions`).
+- [`Papers/arxiv_2608_15468/StateFeedbackSMC.lean`](Papers/arxiv_2608_15468/StateFeedbackSMC.lean):
+  - Section 3: Sliding surface $s = y - K\eta$ (`slidingVar`, `hasDerivAt_slidingVar`), discontinuous control law and Filippov set-valued regularization (`stateFeedbackControl`, `stateFeedbackSetValuedControl`), modulation bound (`IsStateFeedbackModulation`, `canonicalStateFeedbackModulation`), reaching-phase Lyapunov dissipation (`hasDerivAt_half_sq_slidingVar`, `hasDerivAt_half_sq_slidingVar_le`, `filippov_sliding_dissipation_le`), global Filippov solution existence (`IsStateFeedbackFilippovSol`, `exists_isStateFeedbackFilippovSol`), finite-time reaching (`stateFeedback_finite_time_reaching`), and exponential stabilization (`stateFeedback_exponential_stabilization`).
+  - Section 5: Benchmark state-feedback gain and closed-loop non-vacuity witness (`section5StateFeedbackGain_isHurwitzStable`, `section5StateFeedback_nonvacuity`).
+- [`Papers/arxiv_2608_15468/MultiObserver.lean`](Papers/arxiv_2608_15468/MultiObserver.lean):
+  - Section 4.1: Lumped uncertainty decomposition (`lumpedUncertainty`, `yDeriv_eq_nominal_add_lumpedUncertainty`), compactness and uniform bounds (`exists_uncertainty_bound_of_isCompact`, `exists_lumpedUncertainty_bound_of_isCompact`, `IsUncertaintyModulation`), high-gain output observer and auxiliary filter $l = (\hat{y} - y)/\varepsilon$ (`IsHighGainOutputObserver`, `IsHighGainOutputObserverAC`, `auxFilterVar`, `auxFilterVar_init_eq_zero`, `hasDerivAt_auxFilterVar`), variation-of-constants formulas (`auxFilterVar_eq_variationOfConstants`, `auxFilterVar_eq_variationOfConstants_of_ac`), and singular-perturbation bounds (`abs_kp_mul_delta_add_auxFilterVar_le`, `abs_kp_mul_delta_add_auxFilterVar_le_of_ac`, `abs_kp_mul_delta_le_of_exp_decay`).
+  - Section 4.2: Ideal and substituted reduced-order observers (`IsIdealReducedObserver`, `IsIdealReducedObserverAC`, `exists_exp_decay_of_isIdealReducedObserver`, `exists_exp_decay_of_isIdealReducedObserverAC`, `IsSubstitutedReducedObserver`, `hasDerivAt_shiftedError_of_isSubstitutedReducedObserver`).
+  - Section 5: Observer non-vacuity and discrepancy counterexamples (`section5ObserverGain_isHurwitzStable`, `section5MultiObserver_nonvacuity`, `auxFilterVar_sign_and_substitutedObserver_counterexample`).
+- [`Papers/arxiv_2608_15468/OutputFeedbackExistence.lean`](Papers/arxiv_2608_15468/OutputFeedbackExistence.lean):
+  - Section 4.3: Observer-based sliding surface $s = y - K\hat{\eta}$ (`hasDerivAt_outputFeedbackSlidingVar`, `hasDerivAt_half_sq_outputFeedbackSlidingVar`), output-feedback modulation bound (`IsOutputFeedbackModulation`, `canonicalOutputFeedbackModulation`, `isOutputFeedbackModulation_canonicalOutputFeedbackModulation`, `continuous_canonicalOutputFeedbackModulation`), and Filippov reaching-phase dissipation (`outputFeedback_filippov_dissipation_le`).
+  - Section 4.4: Closed-loop Filippov differential inclusion predicates and global solution existence from arbitrary initial states (`IsOutputFeedbackFilippovSol`, `exists_isOutputFeedbackFilippovSol`, `IsSubstitutedOutputFeedbackFilippovSol`, `exists_isSubstitutedOutputFeedbackFilippovSol`).
+- [`Papers/arxiv_2608_15468/OutputFeedbackReaching.lean`](Papers/arxiv_2608_15468/OutputFeedbackReaching.lean):
+  - Section 4.4: Closed-loop observer-error exponential convergence (`exists_uniform_exp_decay_observer`, `IsOutputFeedbackFilippovSol.exists_exp_decay_observer`), finite-horizon plant Gronwall estimates (`outputFeedback_gronwall_plant_on_interval`), finite-time reaching on dominance intervals (`outputFeedback_reaching_on_subinterval`), and post-reaching reduced-order ISS bounds (`IsOutputFeedbackFilippovSol.isLinearCaratheodorySolFrom_eta`, `outputFeedback_post_reaching_bound_on_subinterval`).
+- [`Papers/arxiv_2608_15468/OutputFeedbackStability.lean`](Papers/arxiv_2608_15468/OutputFeedbackStability.lean):
+  - Section 4.4: Semiglobal singular-perturbation local-ball stabilization bootstrap (`outputFeedback_stabilization_from_ball_of_bounds`, `outputFeedback_stabilization_from_ball`) from any bounded initial plant/observer ball ($\|\eta(t_0)\|, |y(t_0)|, \|\hat{\eta}(t_0)\| \le R_0$) and bounded initial filter state ($|l(t_0)| \le L_0$) for uniformly bounded, uniformly Lipschitz disturbances $d$.
+- [`Papers/arxiv_2608_15468/OutputFeedbackGlobal.lean`](Papers/arxiv_2608_15468/OutputFeedbackGlobal.lean):
+  - Section 4.4 & Section 2: Main global multi-observer output-feedback singular-perturbation stabilization theorem (`outputFeedback_stabilization`) proving uniform small-$\varepsilon$ boundedness, finite-time reaching of $s(t) = 0$, and asymptotic convergence $s(t) \to 0$, $\eta(t) \to 0$, $y(t) \to 0$, $\hat{\eta}(t) \to 0$, and $\delta(\eta(t), y(t), t) - d(t) \to 0$ across all uncertainties in $\Omega$ and **all** initial states $(\eta(t_0), y(t_0), \hat{y}(t_0), Z(t_0))$ for uniformly bounded and uniformly Lipschitz disturbances $d$, together with plant-coordinate convergence $T x(t) \to 0$ and $x(t) \to 0$ (`outputFeedback_plant_stabilization`).
+- [`Papers/arxiv_2608_15468/OutputFeedbackBenchmark.lean`](Papers/arxiv_2608_15468/OutputFeedbackBenchmark.lean):
+  - Section 5 & Sections 4.1/4.3/4.4: Joint non-equilibrium closed-loop benchmark witness (`section5OutputFeedback_nonvacuity`) starting from $\eta(0) = [3]$, $y(0) = 3$, $\hat{y}(0) = 3$, $\hat{\eta}(0) = [0]$ ($s(0) = 3 \neq 0$), and counterexamples for fixed-$\varepsilon$ sinusoidal lag (`fixed_eps_limit_counterexample`), omitted sliding-derivative observer injection (`slidingVar_injection_counterexample`), and closed-loop divergence under the substituted reduced-order observer (`substitutedObserver_closedLoop_counterexample`).
+- [`Papers/arxiv_2608_15468/NonLipschitzCounterexample.lean`](Papers/arxiv_2608_15468/NonLipschitzCounterexample.lean):
+  - Section 2 (A2) & Sections 4.1/4.4: Continuous uniformly bounded ($|d(t)| \le 2$) non-Lipschitz disturbance (`nonLipDisturbance`, `nonLipDisturbance_abs_le`, `continuous_nonLipDisturbance`, `nonLipDisturbance_not_uniformLipschitz`) refuting both eq. (22) (`nonLipDisturbance_eq22_counterexample`) and closed-loop stabilization for every $\varepsilon > 0$ and $c \in (0, 2)$ (`nonLipDisturbance_closedLoop_counterexample`) when uniform Lipschitz regularity on $d$ is omitted from Assumption (A2).
+
+## Mathematical Scope
+
+- All definitions and theorems are formalized in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no additional axioms.
+- In Section 4.4 (`outputFeedback_stabilization`), singular-perturbation closed-loop stabilization is proved **globally** over all initial states $(\eta(t_0), y(t_0), \hat{y}(t_0), Z(t_0))$ and all uncertainties $(\Delta A_1, \Delta B_1) \in \Omega$ for uniformly bounded, uniformly Lipschitz disturbances $d$ on $[t_0, \infty)$, matching the ideal reduced-order observer dynamics ($\dot{\tilde{\eta}} = (A_0 - L \bar{A}_1)\tilde{\eta}$) used in the paper's Lyapunov proof; see [Formalization Notes](#formalization-notes) for the exact relationship with the substituted observer in eqs. (33)–(34) and for the non-Lipschitz bounded disturbance counterexamples.
+- Section 5 numerical simulation plots (`y.pdf`, `u.pdf`, `eta.pdf`, `etatil.pdf`, `delta.pdf`) are empirical time-series illustrations outside formal theorem scope; the analytical benchmark plant, gains, disturbance, initial conditions, and closed-loop Filippov trajectories of Section 5 are formalized in `NormalForm.lean`, `StateFeedbackSMC.lean`, `MultiObserver.lean`, and `OutputFeedbackBenchmark.lean`.
+
+## Formalization Notes
+
+This document records mathematical discrepancies encountered between compiled formulas in `nonMinimum.tex` (`arXiv:2608.15468v1`) and their exact derivations, together with the corresponding genuine-carrier counterexamples and repaired statements in the Lean 4 formalization.
+
+### 1. Sign of $\bar{A}_1 \tilde{\eta}$ in the Auxiliary Filter Differential Equation (Section 4.1, Eq. (20) / `\label{cuzao}`)
+
+- **Source statement**: Defining $l := (\hat{y} - y)/\varepsilon$ (eq. (19)) for the high-gain output observer $\dot{\hat{y}} = \bar{A}_1 \hat{\eta} + \bar{B}_1 y + k_p u - \frac{1}{\varepsilon}(\hat{y} - y)$ (eq. (18)) and plant output $\dot{y} = \bar{A}_1 \eta + \bar{B}_1 y + k_p(u + \delta)$ (eq. (15)), eq. (20) (`\label{cuzao}`, `nonMinimum.tex`, lines 277–285) writes
+  $$\varepsilon \dot{l} = \bar{A}_1 \tilde{\eta} - k_p \delta(\eta, y, t) - l, \qquad \tilde{\eta} = \eta - \hat{\eta}.$$
+- **Discrepancy**: Subtracting $\dot{y}$ from $\dot{\hat{y}}$ yields $\bar{A}_1(\hat{\eta} - \eta) - k_p \delta - l = -\bar{A}_1 \tilde{\eta} - k_p \delta - l$, so the sign of the $\bar{A}_1 \tilde{\eta}$ term is negative rather than positive.
+- **Lean witness & repair**:
+  - Counterexample: first conjunct of `Papers.arxiv_2608_15468.auxFilterVar_sign_and_substitutedObserver_counterexample` in [`MultiObserver.lean`](Papers/arxiv_2608_15468/MultiObserver.lean).
+  - Repaired identity: `Papers.arxiv_2608_15468.hasDerivAt_auxFilterVar` in [`MultiObserver.lean`](Papers/arxiv_2608_15468/MultiObserver.lean).
+
+### 2. Fixed-$\varepsilon$ Asymptotic Limit and Convolution Remainder (Section 4.1, Eqs. (21)–(22) / `\label{eq: delta_singular}`)
+
+- **Source statement**: Eq. (21) (`\label{eq: delta_singular}`, `nonMinimum.tex`, lines 289–292) writes $\lim_{t \to +\infty} \delta(\eta, y, t) = -l(t)/k_p$ (annotated as the singular case $\varepsilon \to 0^+$), and eq. (22) (`\label{eq: delta}`, `nonMinimum.tex`, lines 294–299) writes $|k_p \delta(\eta, y, t)| \leq |l(t)| + \pi_0(t) + \mathcal{O}(\varepsilon)$ for $\varepsilon \neq 0$, where $\pi_0(t)$ is an exponentially decaying initial-condition term.
+- **Discrepancy**: For any fixed $\varepsilon > 0$ and time-varying disturbance (such as the Section 5 sinusoidal input $d(t) = 2\sin(10t)$), $\delta(t) + l(t)/k_p$ retains a non-vanishing $\mathcal{O}(\varepsilon)$ steady-state oscillation even under peaking-free initialization $\hat{y}(0) = y(0)$ and exact state knowledge $\hat{\eta} = \eta$, and the finite-time bound includes the exponential convolution $\frac{\|\bar{A}_1\|}{\varepsilon} \int_{t_0}^t e^{-(t-\tau)/\varepsilon} \|\tilde{\eta}(\tau)\|\,d\tau$.
+- **Lean witness & repair**:
+  - Counterexample: `Papers.arxiv_2608_15468.fixed_eps_limit_counterexample` in [`OutputFeedbackBenchmark.lean`](Papers/arxiv_2608_15468/OutputFeedbackBenchmark.lean).
+  - Repaired bounds: `Papers.arxiv_2608_15468.abs_kp_mul_delta_add_auxFilterVar_le`, `Papers.arxiv_2608_15468.abs_kp_mul_delta_add_auxFilterVar_le_of_ac`, and `Papers.arxiv_2608_15468.abs_kp_mul_delta_le_of_exp_decay` in [`MultiObserver.lean`](Papers/arxiv_2608_15468/MultiObserver.lean).
+
+### 3. Omitted Observer-Injection Term in $\dot{s}$ (Section 4.3, Eq. (36) / `\label{eq: s_ponto_hat}`)
+
+- **Source statement**: For $s = y - K\hat{\eta}$ (eq. (35)), eq. (36) (`\label{eq: s_ponto_hat}`, `nonMinimum.tex`, lines 388–391) writes
+  $$\dot{s} = \bar{A}_1 \eta + \bar{B}_1 y + k_p [u + \delta] - K A_0 \hat{\eta} - K B_0 y,$$
+  whereas eq. (40) (`\label{eq: lyap_2}`, lines 468–469) includes the observer-injection term $-K L (\bar{A}_1 \eta - \bar{A}_1 \hat{\eta})$.
+- **Discrepancy**: Differentiating $s = y - K\hat{\eta}$ along the reduced-order observer (eq. (27)) introduces $-K\dot{\hat{\eta}} = -K A_0 \hat{\eta} - K B_0 y - K L(\bar{A}_1 \eta - \bar{A}_1 \hat{\eta})$, so eq. (36) omits the injection term $-K L \bar{A}_1(\eta - \hat{\eta})$ present in eq. (40).
+- **Lean witness & repair**:
+  - Counterexample: `Papers.arxiv_2608_15468.slidingVar_injection_counterexample` in [`OutputFeedbackBenchmark.lean`](Papers/arxiv_2608_15468/OutputFeedbackBenchmark.lean).
+  - Repaired identity: `Papers.arxiv_2608_15468.hasDerivAt_outputFeedbackSlidingVar` in [`OutputFeedbackExistence.lean`](Papers/arxiv_2608_15468/OutputFeedbackExistence.lean).
+
+### 4. Cancellation of Observer Error Injection under Eq. (33) Substitution (Section 4.2, Eq. (33) / `\label{eq: z_ponto_2}`, and Section 4.4 Theorem)
+
+- **Source statement**: Eq. (33) (`\label{eq: z_ponto_2}`, `nonMinimum.tex`, lines 364–367) replaces $-k_p \delta(\eta, y, t)$ in eq. (32) by $l = (\hat{y} - y)/\varepsilon$ in the reduced-order observer:
+  $$\dot{Z} = (A_0 - L \bar{A}_1)\hat{\eta} + (B_0 - L \bar{B}_1)y - L k_p u + L l, \qquad \hat{\eta} = Z + L y,$$
+  and the Theorem in Section 4.4 (`nonMinimum.tex`, lines 420–456) cites eqs. (33)–(34) (`\label{eq: z_ponto_2}`–`\label{eq: observador_eta}`) in its hypotheses while differentiating $\hat{\eta}$ via the ideal observer eq. (27) (`\label{eq: observador_1}`, yielding $\dot{\tilde{\eta}} = (A_0 - L\bar{A}_1)\tilde{\eta}$ in eq. (29)) in its Lyapunov proof (`nonMinimum.tex`, lines 468–484).
+- **Discrepancy**: From the exact filter identity $l + k_p \delta = -\bar{A}_1 \tilde{\eta} - \varepsilon \dot{l}$, replacing $-k_p \delta$ by $l$ cancels the $-L \bar{A}_1 \tilde{\eta}$ error-injection term in $\dot{\tilde{\eta}}$, yielding $((\eta - \hat{\eta}) - \varepsilon l L)' = A_0(\eta - \hat{\eta})$. Because $A_0$ is unstable under Assumption (A1), coupling eqs. (33)–(34) with eqs. (18)–(19) (`\label{eq: obs_y}`–`\label{eq: l}`) on the nominal Section 5 plant ($A_0 = [1]$, $B_0 = [-1]$, $\bar{A}_1 = [1]$, $\bar{B}_1 = 1$, $L = [3]$, $K = [3]$) creates a control-invariant linear functional $\varphi(\eta, y, \hat{y}, Z) = (\eta_0 - (Z_0 + 3y)) - (2 + r)(\hat{y} - y)$ satisfying $\dot{\varphi} = r \varphi$ with $r > 0$ ($\varepsilon r^2 + (2\varepsilon + 1)r - 1 = 0$) for every $\varepsilon > 0$ and every $c > 0$, so every closed-loop Filippov trajectory from $\eta(0) = [3]$, $y(0) = 3$, $\hat{y}(0) = 3$, $Z(0) = [-9]$ ($\hat{\eta}(0) = [0]$) fails $s(t) \to 0 \wedge \eta(t) \to 0 \wedge y(t) \to 0$.
+- **Lean witnesses & repair**:
+  - Open-loop and closed-loop counterexamples: second conjunct of `Papers.arxiv_2608_15468.auxFilterVar_sign_and_substitutedObserver_counterexample` in [`MultiObserver.lean`](Papers/arxiv_2608_15468/MultiObserver.lean) and `Papers.arxiv_2608_15468.substitutedObserver_closedLoop_counterexample` in [`OutputFeedbackBenchmark.lean`](Papers/arxiv_2608_15468/OutputFeedbackBenchmark.lean).
+  - Exact shifted-error identity: `Papers.arxiv_2608_15468.hasDerivAt_shiftedError_of_isSubstitutedReducedObserver` in [`MultiObserver.lean`](Papers/arxiv_2608_15468/MultiObserver.lean).
+  - Repaired global closed-loop stabilization theorems (matching the ideal reduced-order observer dynamics used in the paper's Lyapunov proof, from all initial states $(\eta(t_0), y(t_0), \hat{y}(t_0), Z(t_0))$ for uniformly bounded, uniformly Lipschitz disturbances $d$): `Papers.arxiv_2608_15468.outputFeedback_stabilization` and `Papers.arxiv_2608_15468.outputFeedback_plant_stabilization` in [`OutputFeedbackGlobal.lean`](Papers/arxiv_2608_15468/OutputFeedbackGlobal.lean) (via the semiglobal bootstrap `outputFeedback_stabilization_from_ball` in [`OutputFeedbackStability.lean`](Papers/arxiv_2608_15468/OutputFeedbackStability.lean)).
+
+### 5. Necessity of Uniform Lipschitz Regularity on $d$ Beyond Assumption (A2) (Section 2, Assumption `(A2)`, Section 4.1, Eq. (22) / `\label{eq: delta}`, and Section 4.4 Theorem)
+
+- **Source statement**: Assumption (A2) (`nonMinimum.tex`, line 155) requires only that $d(t)$ be uniformly bounded, while Section 4.1 eq. (22) (`\label{eq: delta}`, `nonMinimum.tex`, lines 294–298) asserts $|k_p \delta(\eta, y, t)| \le |l(t)| + \pi_0(t) + \mathcal{O}(\varepsilon)$ and Section 4.4 (`nonMinimum.tex`, lines 420–456) asserts global asymptotic stabilization for any $c > 0$ under Assumptions (A1)–(A3).
+- **Discrepancy**: Without uniform Lipschitz/derivative regularity on $d$, a bounded continuous disturbance $d$ can alternate between $-2$ and $+2$ across arbitrarily steep ramps of width $\alpha_k = 2^{-(k+2)}$ (`nonLipDisturbance`). Then:
+  1. Along $\eta = 0$, $y = 0$, $\hat{\eta} = \eta$, $\hat{y}(0) = y(0)$, $l(t)$ passes through $0$ on the $+2$ plateau at arbitrarily large times $t_k^* = 2k + 1 + s_\varepsilon^*$ while $|k_p \delta(t_k^*)| = 2$, violating the $\mathcal{O}(\varepsilon)$ bound in eq. (22); and
+  2. On the Section 5 uncertain plant, for every $\varepsilon > 0$ and every $c \in (0, 2)$, a global closed-loop Filippov trajectory exists from $(0, 0, 0, 0)$ while every global trajectory fails $s(t) \to 0 \wedge \eta(t) \to 0 \wedge y(t) \to 0$.
+- **Lean witnesses & repair**:
+  - Counterexamples: `Papers.arxiv_2608_15468.nonLipDisturbance_eq22_counterexample` and `Papers.arxiv_2608_15468.nonLipDisturbance_closedLoop_counterexample` in [`NonLipschitzCounterexample.lean`](Papers/arxiv_2608_15468/NonLipschitzCounterexample.lean).
+  - Repaired theorems: `Papers.arxiv_2608_15468.outputFeedback_stabilization` and `Papers.arxiv_2608_15468.outputFeedback_plant_stabilization` in [`OutputFeedbackGlobal.lean`](Papers/arxiv_2608_15468/OutputFeedbackGlobal.lean) explicitly include uniform Lipschitz continuity of $d$ on $[t_0, \infty)$ alongside Assumption (A2).

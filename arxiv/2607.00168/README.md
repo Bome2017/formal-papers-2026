@@ -1,0 +1,55 @@
+# Data Sharing and Competition in Learning-by-Deploying Industries
+
+## Source & Attribution
+
+- **Title**: *Data Sharing and Competition in Learning-by-Deploying Industries: Insights from Robotics and Beyond*
+- **Author(s)**: Yunjin Tong, Luca-Andrei Manea
+- **Copyright**: Copyright © 2026 Yunjin Tong, Luca-Andrei Manea (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2607.00168 (`arXiv:2607.00168v1`); arXiv cs.GT (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Mathematical Scope
+
+This repository directory contains a Lean 4 formalization of Yunjin Tong and Luca-Andrei Manea, *"Data Sharing and Competition in Learning-by-Deploying Industries: Insights from Robotics and Beyond"* (`arXiv:2607.00168v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and no additional axioms.
+
+All paper-specific definitions, local instances, lemmas, and theorems live inside `namespace Papers.arxiv_2607_00168` and are exported through the umbrella module `Papers/arxiv_2607_00168.lean`.
+
+### Scope Coverage
+
+- **Section 3 — Simple Exogenous-Price Model**: Complete formalization of the two-period exogenous-price model, period-2 optimal capacity rule (Lemma 1), continuation value (Eq. (1)), reduced-form objectives (Eqs. (2)–(4)) and first-order conditions (Eqs. (5)–(7)), regularity assumptions (Assumption 1), welfare-ladder lemma (Lemma 2), dynamic welfare ladder (Proposition 1), strategic underinvestment (Proposition 2), capacity-reversal sign test (Proposition 3), welfare wedges (Proposition 4), concrete regularity instantiations on the saturating learning curve $\eta_{\mathrm{sat}}(N) = 1 + N/(1+N)$ and constant learning, and explicit sign-reversal witnesses.
+- **Section 4.1 — Endogenous Data Sharing under Linear Inverse Demand**: Complete formalization of the five-stage game under linear inverse demand $P_t(Q_t) = a - b Q_t$, period-2 Cournot best responses and symmetric equilibrium (Lemma 3), period-0 data-sharing Nash equilibria and pooling sustainability, the exogenous period-1 capacity benchmark (Assumption 2 and Proposition 5 parts (a) and (b), including the $c_2 \to \infty$ closed-form threshold $b^\star(K)$ in Eq. (20), the $b \to 0^+$ limit and derivative at $b = 0$, local strict antitonicity, and the envelope decomposition in Eq. (21)), the endogenous period-1 capacity wedge benchmark (Assumption 3 and Proposition 6 parts (i)–(iii), including the $c_2 \to \infty$ limit to the exogenous-price sign test and slope-persistence negativity), and concrete joint instantiations of both regularity conditions.
+- **Section 4.2 — General Inverse Demand**: Complete formalization of the general sustainability characterization in terms of total industry revenue $T(Q) = Q P(Q)$ (Proposition 7, Eq. (30)), the demand-elasticity derivative identity $T'(Q) = P(Q)(1 - 1/\varepsilon_D(Q))$, and interval sustainability criteria on $[2K\eta(K), 2K\eta(2K)]$.
+- **Section 5 — Representative Demand Shapes and Multi-Firm Extension**: Analytical formalization of the three representative inverse-demand families (isoelastic, logit, and convex exponential) alongside linear demand, plus the symmetric $n$-firm Cournot equilibrium and $n$-firm sharing-sustainability threshold $b^\star(n, K) = a/[nK(\eta(nK) + \eta(K))]$. As noted in the paper, Section 5's numerical figures (Figures 1 and 2) report numerical explorations of the full finite-$(c_1, c_2)$ model rather than formal theorems, and Section 6 outlines open future directions.
+
+## Module Organization
+
+| Module | Role | Key Declarations |
+|:--- |:--- |:--- |
+| `Papers/arxiv_2607_00168.lean` | Umbrella export | Re-exports all four submodules (`Defs`, `ExogenousPrice`, `EndogenousSharing`, `GeneralDemand`) |
+| `Papers/arxiv_2607_00168/Defs.lean` | Core definitions & selectors | `period2OptCap`, `contValue`, `valNF`, `valSP`, `valNP`, `focNF`, `focNP`, `focSP`, `IsRegularExogenous`, `eqCapNF1`, `eqCapNP1`, `eqCapSP1`, `SharingAction`, `Regime`, `cournotPeriod2BR`, `cournotPeriod2SymEq`, `cournotVal2`, `IsInteriorCournot`, `sharingThresholdSlope`, `IsStage1Regular`, `stage1CapP`, `stage1CapF`, `wedgeBase`, `wedgeComp`, `wedgeTotal`, `totalIndustryRevenue`, `generalExogCapPoolingDiff`, `localDemandElasticity`, `isoelasticInvDemand`, `logitInvDemand`, `convexInvDemand`, `cournotPeriod2SymEqMulti`, `sharingThresholdSlopeMulti`, `saturatingLearningCurve` |
+| `Papers/arxiv_2607_00168/ExogenousPrice.lean` | Section 3 theorems & witnesses | `isMaxOn_period2ExogenousProfit_period2OptCap`, `eq_period2OptCap_of_isMaxOn`, `isNashEquilibriumOn_valNP`, `valNF_eqCapNF1_le_valSP_eqCapNP1`, `welfareNF_le_welfareNP`, `welfareNP_le_welfareSP`, `eqCapNP1_le_eqCapSP1`, `eqCapNP2_le_eqCapSP2`, `eqCapNP1_gt_eqCapNF1_iff`, `welfareWedgePool_pos`, `welfareWedgeCoord_pos`, `isRegularExogenous_saturatingLearningCurve`, `reversalSignTest_sign_indeterminacy` |
+| `Papers/arxiv_2607_00168/EndogenousSharing.lean` | Section 4.1 theorems & witnesses | `isMaxOn_cournotPeriod2Profit_cournotPeriod2BR`, `cournotPeriod2SymEq_fixedPoint`, `isNashEquilibrium_period0_noShare`, `isNashEquilibrium_period0_share_iff`, `tendsto_exogCapPoolingDiff_atTop_c2`, `exogCapPoolingDiffNoExp_pos_iff`, `eventually_exogCapPoolingDiff_pos_nhdsWithin_zero`, `deriv_exogCapPoolingDiff_zero_neg`, `hasDerivAt_cournotVal2_eta`, `stage1CapP_gt_stage1CapF_iff`, `wedgeComp_neg_of_slope_persistence`, `exists_intended_interiorCournot`, `exists_intended_stage1Regular` |
+| `Papers/arxiv_2607_00168/GeneralDemand.lean` | Sections 4.2 & 5 theorems | `generalExogCapPoolingDiff_pos_iff`, `isSustainablePooling_general_iff`, `deriv_totalIndustryRevenue_eq_elasticity`, `generalExogCapPoolingDiff_pos_of_elastic`, `generalExogCapPoolingDiff_neg_of_inelastic`, `generalExogCapPoolingDiff_isoelastic_pos_iff`, `generalExogCapPoolingDiff_logit_pos`, `generalExogCapPoolingDiff_convex_pos_iff`, `cournotPeriod2SymEqMulti_isSymCournot`, `exogCapPoolingDiffMultiNoExp_pos_iff`, `sharingThresholdSlopeMulti_strictAnti` |
+
+## Source Correspondence
+
+| Source Reference (`main.tex`) | Lean Module | Key Lean Identifiers |
+|:--- |:--- |:--- |
+| Section 3.1, Lemma 1 (Period-2 capacity rule; Appendix A.1.1) | `Defs`, `ExogenousPrice` | `period2OptCap`, `isMaxOn_period2ExogenousProfit_period2OptCap`, `eq_period2OptCap_of_isMaxOn` |
+| Section 3.1, Eqs. (1)–(8) (Continuation value, reduced objectives, FOCs, welfare) | `Defs`, `ExogenousPrice` | `contValue`, `valNF`, `valSP`, `valNP`, `focNF`, `focNP`, `focSP`, `welfareNF`, `welfareNP`, `welfareSP`, `isNashEquilibriumOn_valNP` |
+| Section 3.2, Assumption 1 (Regularity) | `Defs`, `ExogenousPrice` | `IsRegularExogenous`, `isRegularExogenous_saturatingLearningCurve`, `isRegularExogenous_const_one` |
+| Section 3.2, Lemma 2 (Welfare-ladder lemma; Appendix A.1.2) | `ExogenousPrice` | `valNF_eqCapNF1_le_valSP_eqCapNP1`, `valNF_eqCapNF1_lt_valSP_eqCapNP1` |
+| Section 3.3, Proposition 1 (Dynamic welfare ladder; Appendix A.2.1) | `ExogenousPrice` | `welfareNF_le_welfareNP`, `welfareNP_le_welfareSP`, `welfareNF_lt_welfareNP`, `welfareNP_lt_welfareSP` |
+| Section 3.3, Proposition 2 (Strategic underinvestment; Appendix A.2.2) | `ExogenousPrice` | `eqCapNP1_le_eqCapSP1`, `eqCapNP2_le_eqCapSP2`, `eqCapNP1_lt_eqCapSP1`, `eqCapNP2_lt_eqCapSP2` |
+| Section 3.3, Proposition 3 (Capacity reversal sign test; Appendix A.2.3) | `Defs`, `ExogenousPrice` | `reversalSignTest`, `eqCapNP1_gt_eqCapNF1_iff`, `eqCapNP1_eq_eqCapNF1_iff`, `reversalSignTest_sign_indeterminacy` |
+| Section 3.3, Proposition 4 (Welfare wedges; Appendix A.2.4) | `Defs`, `ExogenousPrice` | `welfareWedgePool`, `welfareWedgeCoord`, `welfareWedgePool_nonneg`, `welfareWedgeCoord_nonneg`, `welfareWedgePool_eq_zero_of_const`, `welfareWedgePool_pos` |
+| Section 4.1.2, Lemma 3 (Period-2 Cournot best response; Eq. (14), Appendix A.1.3) | `Defs`, `EndogenousSharing` | `cournotPeriod2BR`, `cournotPeriod2SymEq`, `cournotVal2`, `isMaxOn_cournotPeriod2Profit_cournotPeriod2BR`, `cournotPeriod2SymEq_fixedPoint` |
+| Sections 4.1.1–4.1.2, Period-0 Sharing Game | `Defs`, `EndogenousSharing` | `SharingAction`, `Regime`, `period0GamePayoff`, `isNashEquilibrium_period0_noShare`, `isNashEquilibrium_period0_share_iff`, `IsSustainablePooling` |
+| Section 4.1.3, Assumption 2 (Interior period-2 Cournot) | `Defs`, `EndogenousSharing` | `IsInteriorCournot`, `exists_intended_interiorCournot` |
+| Section 4.1.3, Proposition 5 (Sharing-sustainability threshold; Eqs. (20)–(21), Appendix A.2.5) | `Defs`, `EndogenousSharing` | `sharingThresholdSlope`, `tendsto_exogCapPoolingDiff_atTop_c2`, `exogCapPoolingDiffNoExp_pos_iff`, `eventually_exogCapPoolingDiff_pos_nhdsWithin_zero`, `deriv_exogCapPoolingDiff_zero_neg`, `hasDerivAt_cournotVal2_eta` |
+| Section 4.1.4, Assumption 3 (Period-1 regularity; Eqs. (22)–(23)) | `Defs`, `EndogenousSharing` | `IsStage1Regular`, `stage1CapP`, `stage1CapF`, `exists_intended_stage1Regular` |
+| Section 4.1.4, Proposition 6 (Capacity-wedge sign test; Eqs. (26)–(28), Appendix A.2.6) | `Defs`, `EndogenousSharing` | `wedgeBase`, `wedgeComp`, `wedgeTotal`, `stage1CapP_gt_stage1CapF_iff`, `tendsto_reversalSignTest_atTop_c2`, `wedgeComp_first_term_neg`, `wedgeComp_neg_of_slope_persistence` |
+| Section 4.2, Proposition 7 (General sustainability characterization; Eq. (30), Appendix A.2.7) | `Defs`, `GeneralDemand` | `totalIndustryRevenue`, `generalExogCapPoolingDiff`, `localDemandElasticity`, `generalExogCapPoolingDiff_pos_iff`, `isSustainablePooling_general_iff`, `deriv_totalIndustryRevenue_eq_elasticity`, `generalExogCapPoolingDiff_pos_of_elastic`, `generalExogCapPoolingDiff_neg_of_inelastic` |
+| Section 5, Demand Shapes & Multi-Firm Extension (Figures 1–2) | `Defs`, `GeneralDemand` | `isoelasticInvDemand`, `logitInvDemand`, `convexInvDemand`, `generalExogCapPoolingDiff_isoelastic_pos_iff`, `generalExogCapPoolingDiff_logit_pos`, `generalExogCapPoolingDiff_convex_pos_iff`, `cournotPeriod2SymEqMulti_isSymCournot`, `exogCapPoolingDiffMultiNoExp_pos_iff`, `sharingThresholdSlopeMulti_strictAnti` |

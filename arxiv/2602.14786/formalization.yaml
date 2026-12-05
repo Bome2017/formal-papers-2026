@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.14786"
+  description: "Lean 4 formalization of \"A randomized global GMRES method for linear systems with multiple right-hand sides\" (arXiv:2602.14786v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A randomized global GMRES method for linear systems with multiple right-hand sides"
+    authors:
+      - "Achraf Badahmane"
+      - "Issa Ezzagouri"
+      - "Xian-Ming GU"
+    id: "https://arxiv.org/abs/2602.14786"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.14786"
+    source_category: "arxiv"
+    arxiv: "2602.14786"
+    arxiv_version: "v3"
+    submitted_date: "2026-09-04"
+    updated_date: "2026-09-09"
+    note: "source_tarball_sha256=0c8dcad65c6d0fb54e386f5f8bdcfda883a82e4b09a6e3ad76978ce65eca18a6"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Proposition 3.3 (pro5) conditions on the deterministic subspace-embedding event used in its proof rather than an oblivious probabilistic failure event; see README.md Formalization Notes."
+
+review:
+  status: "agent-reviewed"

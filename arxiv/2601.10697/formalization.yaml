@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.10697"
+  description: "Lean 4 formalization of \"Perfect Secret Key Generation for a class of Hypergraphical Sources\" (arXiv:2601.10697)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Perfect Secret Key Generation for a class of Hypergraphical Sources"
+    authors:
+      - "Manuj Mukherjee"
+      - "Sagnik Chatterjee"
+      - "Alhad Sethi"
+    id: "https://arxiv.org/abs/2601.10697"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.10697"
+    source_category: "arxiv"
+    arxiv: "2601.10697"
+    arxiv_version: "v3"
+    submitted_date: "2026-03-30"
+    updated_date: "2026-03-31"
+    note: "source_tarball_sha256=bfd779590cb97b86533f4c6116a4342d07309627272dd9103ddbc6203e80bf55"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Figure 1(c) Cycle 3 TikZ vertex-ordering discrepancy in arXiv:2601.10697v3; see README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.01083"
+  description: "Lean 4 formalization of \"Matrices with integer eigenvalues for all permutations of coefficients (thanks to Pythagoras!)\" (arXiv:2601.01083)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Matrices with integer eigenvalues for all permutations of coefficients (thanks to Pythagoras!)"
+    authors:
+      - "Michael J. W. Hall"
+    id: "https://arxiv.org/abs/2601.01083"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.01083"
+    source_category: "arxiv"
+    arxiv: "2601.01083"
+    arxiv_version: "v2"
+    submitted_date: "2026-02-22"
+    updated_date: "2026-02-24"
+    venue: "Parabola, volume 61 issue 3 (2025), article 6"
+    note: "source_tarball_sha256=70135a86f2e9147d7cc7a778d178512cfe619f2d69a4a5edda2ee9d35f642b7c"
+
+classification:
+  arxiv:
+    - "math.HO"
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

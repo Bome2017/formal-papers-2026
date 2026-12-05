@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.36198"
+  description: "Lean 4 formalization of \"One-dimensional second-gradient elasticity: pantograph-inspired energies and solitary waves\" (arXiv:2610.36198)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "One-dimensional second-gradient elasticity: pantograph-inspired energies and solitary waves"
+    authors:
+      - "R. S. Hallyburton"
+      - "I. Giorgio"
+      - "C. Rodriguez"
+    id: "https://arxiv.org/abs/2610.36198"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.36198"
+    source_category: "arxiv"
+    arxiv: "2610.36198"
+    arxiv_version: "v1"
+    submitted_date: "2026-10-26"
+    updated_date: "2026-10-28"
+    venue: "arXiv math-ph (2026)"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

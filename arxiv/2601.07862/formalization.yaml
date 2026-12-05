@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.07862"
+  description: "Lean 4 formalization of \"Weighted error-sum identities for periodic continued fractions and their generalizations\" (arXiv:2601.07862)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Weighted error-sum identities for periodic continued fractions and their generalizations"
+    authors:
+      - "Kevin Calderon"
+      - "Nikita Kalinin"
+    id: "https://arxiv.org/abs/2601.07862"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.07862"
+    source_category: "arxiv"
+    arxiv: "2601.07862"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-31"
+    updated_date: "2026-08-03"
+    note: "source_tarball_sha256=0062c2075bf14e9dc307426422a40c4d036769439c4364758ddb752d0af51f00"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

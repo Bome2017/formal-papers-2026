@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2604_15305"
+  description: "Lean 4 formalization of \"Counterexamples to a dimension-free variant of Erdős's diameter conjecture for separated distances\" (arXiv:2604.15305v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Counterexamples to a dimension-free variant of Erdős's diameter conjecture for separated distances"
+    authors:
+      - "Boon Suan Ho"
+    id: "arxiv:2604.15305"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.15305"
+    source_category: "arxiv"
+    arxiv: "2604.15305"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-23"
+    updated_date: "2026-10-26"
+    note: "source_tarball_sha256=a3dc91cba22c81333890198fadbe318817eac514506c5b29964499adaec126d1"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

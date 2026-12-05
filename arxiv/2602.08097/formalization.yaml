@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2602_08097"
+  description: "Lean 4 formalization of \"Prune, Don't Rebuild: Efficiently Tuning $α$-Reachable Graphs for Nearest Neighbor Search\" (arXiv:2602.08097v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Prune, Don't Rebuild: Efficiently Tuning $α$-Reachable Graphs for Nearest Neighbor Search"
+    authors:
+      - "Tian Zhang"
+      - "Ashwin Padaki"
+      - "Jiaming Liang"
+      - "Zack Ives"
+      - "Erik Waingarten"
+    id: "arxiv:2602.08097"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.08097v1"
+    source_category: "arxiv"
+    arxiv: "2602.08097"
+    arxiv_version: "v1"
+    language: "en"
+    note: "Source paper is arXiv open-access (arXiv:2602.08097v1) under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). This Lean 4 formalization is an adapted work distributed under Apache-2.0 with attribution per CC-BY-4.0."
+
+classification:
+  arxiv:
+    - "cs.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

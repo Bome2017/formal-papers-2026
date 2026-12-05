@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.13734"
+  description: "Lean 4 formalization of \"The $L^2$-Norm of the Cauchy transform on circular annuli\" (arXiv:2602.13734)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The $L^2$-Norm of the Cauchy transform on circular annuli"
+    authors:
+      - "David Kalaj"
+    id: "https://arxiv.org/abs/2602.13734"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.13734"
+    source_category: "arxiv"
+    arxiv: "2602.13734"
+    arxiv_version: "v1"
+    submitted_date: "2026-02-14"
+    updated_date: "2026-02-17"
+    doi: "10.1112/mtk.70114"
+
+classification:
+  arxiv:
+    - "math.CV"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "All sound definitions, lemmas, remarks, and theorems of Sections 1–2 are formalized under standard Lean axioms. In Section 3, Theorem thm:KalajNorm (eq:KalajNorm, main.tex:582–587) under literal -Δu = g and C_A[g] = ∂_z u is refuted (norm_dirichletCauchyOp_annulus_ne_two_div) and repaired to the exact sharp norm 1/(2 k_1) (norm_dirichletCauchyOp_annulus), while the 2/k_1 norm is proved for the rescaled operator -4 C_A (norm_normalizedDirichletCauchyOp_annulus). A sign typo in the proof of Theorem thm:norm-annulus (main.tex:449, -2F rather than +2F) is also documented in README.md and proved in annulusCauchyOp_extremizer_eq."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (zero external megatheorems)."

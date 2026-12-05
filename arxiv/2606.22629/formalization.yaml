@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.22629"
+  description: "Lean 4 formalization of \"Counting Triangles of Graphs via Randomized Trace Estimation with Incomplete Matrix-Vector Products\" (arXiv:2606.22629)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Counting Triangles of Graphs via Randomized Trace Estimation with Incomplete Matrix-Vector Products"
+    authors:
+      - "Soumyadip Ghosh"
+      - "Lior Horesh"
+      - "Vasileios Kalantzis"
+      - "Yingdong Lu"
+      - "Tomasz Nowicki"
+      - "Shashanka Ubaru"
+    id: "https://arxiv.org/abs/2606.22629"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.22629"
+    source_category: "arxiv"
+    arxiv: "2606.22629"
+    arxiv_version: "v1"
+    submitted_date: "2026-06-21"
+    updated_date: "2026-06-23"
+    venue: "arXiv math.NA (2026)"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

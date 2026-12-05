@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.10949"
+  description: "Lean 4 formalization of \"Optimal Initialization in Depth: Lyapunov Initialization and Limit Theorems for Deep Leaky ReLU Networks\" (arXiv:2602.10949)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Optimal Initialization in Depth: Lyapunov Initialization and Limit Theorems for Deep Leaky ReLU Networks"
+    authors:
+      - "Constantin Kogler"
+      - "Tassilo Schwarz"
+      - "Samuel Kittle"
+    id: "https://arxiv.org/abs/2602.10949"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.10949"
+    source_category: "arxiv"
+    arxiv: "2602.10949"
+    arxiv_version: "v2"
+    submitted_date: "2026-06-02"
+    updated_date: "2026-06-03"
+    venue: "arXiv stat.ML (2026)"
+    note: "source_tarball_sha256=c03bf16c72a8d7aa6a172280d9b425235ad219230d942812c5816a9d495a2b0d"
+
+classification:
+  arxiv:
+    - "stat.ML"
+    - "cs.LG"
+    - "math.DS"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

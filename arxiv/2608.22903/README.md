@@ -1,0 +1,44 @@
+# Formalization of `arXiv:2608.22903v1`: A Fully Matrix-Free Three-Grid Preconditioner for the Time-Harmonic Maxwell Equations at Extreme Scale
+
+## Source & Attribution
+
+- **Title**: A Fully Matrix-Free Three-Grid Preconditioner for the Time-Harmonic Maxwell Equations at Extreme Scale
+- **Author**: Shubin Fu
+- **Copyright**: Copyright © 2026 Shubin Fu (original source paper copyright retained by the author under the license below).
+- **Source**: `arXiv:2608.22903v1` (2026-08-24), <https://arxiv.org/abs/2608.22903> (staged source in the source archive).
+- **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), <https://creativecommons.org/licenses/by/4.0/> (full legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>).
+- **Disclaimer of Warranties**: Pursuant to Section 5 of `CC BY 4.0`, the original work is provided "as-is" and "as-available" without any representations or warranties of any kind (express, implied, statutory, or otherwise), and the licensor shall not be liable for any direct, special, indirect, incidental, consequential, punitive, exemplary, or other losses, costs, expenses, or damages arising out of the license or use of the licensed material.
+- **Modifications / Adaptation Notice**: All Lean 4 modules (`Papers/arxiv_2608_22903.lean` and `Papers/arxiv_2608_22903/*.lean`), together with `Papers/arxiv_2608_22903/README.md`, constitute an AI-generated adaptation translating and formalizing the mathematical definitions, statements, and proofs of `arXiv:2608.22903v1` into Lean 4. No endorsement by, or affiliation with, the original author or copyright holder is implied.
+- **Namespace**: `Papers.arxiv_2608_22903`
+- **Root Export Module**: `Papers/arxiv_2608_22903.lean`
+- **Axioms**: Standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`); zero megatheorems and zero open-conjecture hypotheses.
+- **Source Discrepancies**: None (`## Formalization Notes`).
+
+## Overview & Canonical Carriers
+
+This directory formalizes the mathematical definitions, operators, local Fourier analysis (LFA) propositions, dispersion expansions, three-grid Krylov--multigrid preconditioner structure, and analytical Green-tensor benchmark media of `arXiv:2608.22903v1` under standard Lean axioms. All declarations are stated on canonical `Mathlib` and `PaperLib` carriers:
+
+- `PaperLib.Analysis.Electromagnetism.Basic`: `Vec3R`, `Vec3C`, `Mat3R`, `Mat3C`, `curl3DC`, `IsRegularEMMedium`, `MemHCurl`, `SatisfiesComplexMaxwellEquations`.
+- `PaperLib.NumericalAnalysis.LinearAlgebra.Preconditioning`: `Matrix.spectrum_leftPrecond_eq_rightPrecond`.
+- `PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.GMRES` and `FlexibleGMRES`: Krylov subspaces, GMRES residuals, and flexible Krylov search spaces.
+- `PaperLib.LinearAlgebra.Matrix.GeneralizedInverse`: Moore--Penrose pseudoinverse `Matrix.pinv` for least-squares flexible GMRES minimization.
+
+## Module & Theorem Correspondence
+
+| Source Section / Item | Lean Module (`Papers/arxiv_2608_22903/`) | Key Declarations (`Papers.arxiv_2608_22903.*`) |
+|---|---|---|
+| §2.1 Time-harmonic Maxwell radiation problem & Silver--Müller condition | `PMLMaxwell.lean` | `freeSpaceWavenumber`, `freeSpaceImpedance`, `SatisfiesIsotropicMaxwell`, `SatisfiesElectricCurlCurl`, `exists_satisfiesIsotropicMaxwell_iff_satisfiesElectricCurlCurl`, `SatisfiesSilverMuller`, `satisfiesSilverMuller_of_radial_bound` |
+| §2.2--2.3 Cartesian PML stretching, complex-symmetric tensors & $H_0(\mathrm{curl};\Omega)$ weak form | `PMLMaxwell.lean`, `PMLMaxwellCube.lean` | `pmlStretchFactor`, `pmlStretchedCoord`, `hasDerivAt_pmlStretchedCoord`, `norm_exp_I_mul_k_mul_pmlStretchedCoord_lt_one`, `pmlQuadraticProfile`, `pmlTensor`, `isSymm_pmlPermittivity`, `isSymm_pmlPermeability_inv`, `pmlWeakForm`, `IsWeakPMLSolution`, `exists_pmlWeakForm_im_ne_zero`, `exists_pmlWeakForm_indefinite_unitCube`, `exists_strong_and_weak_pml_solution_unitCube` |
+| §2.4 Lowest-order Nédélec edge element on $[-1,1]^3$, unisolvence & covariant Piola invariance | `NedelecElement.lean` | `MemQPoly`, `nedelecLocalSubmodule`, `refEdgeMoment`, `refNedelecDualBasis`, `refEdgeMoment_refNedelecDualBasis`, `nedelec_basis_expansion`, `nedelecDofEquiv`, `finrank_nedelecLocalSubmodule`, `covariantPiola`, `affineEdgeMoment_covariantPiola`, `cubeScaledBasis` |
+| §2.5 Blended Gauss--trapezoidal quadrature ($\tau = 1/2$), local $12 \times 12$ element matrices & 4th-order dispersion | `NedelecBlended.lean` | `optimalBlendParam`, `blendedQuad3D`, `quadWeakForm`, `discreteMaxwellMatrix`, `isSymm_discreteMaxwellMatrix`, `elemCurlCurlMatrix`, `elemMassMatrix`, `anisoDispersionBranch`, `quadDispersionCoeff_eq_zero_iff`, `exists_anisoDispersionBranch_blended_bound`, `anisoDispersionBranch_blended_isBigO`, `exists_anisoDispersionBranch_gauss_bound`, `anisoDispersionBranch_gauss_isBigO` |
+| §3.1--3.3 Three-grid hierarchy ($\mathcal T_h, \mathcal T_{2h}, \mathcal T_{4h}$), geometric transfers, Jacobi-GMRES smoother, shifted V-cycle, Algorithm 1 & outer FGMRES | `ThreeGridCycle.lean` | `PeriodicEdgeIdx`, `edgeProlongation`, `edgeRestriction`, `midToFineProlongation`, `coarseToMidProlongation`, `physicalLevelMatrix`, `shiftedLevelMatrix`, `dampedJacobiApproxInv`, `fgmresApprox`, `isLeast_norm_sub_fgmresApprox`, `gmresJacobiSmoother`, `shiftedVCycle`, `middleKrylovCorrection`, `threeGridPreconditioner`, `outerFgmresCycle`, `antitone_norm_sub_outerFgmresCycle_threeGrid`, `stationaryTwoGridPrecondInv` |
+| §4.1 Periodic edge-Fourier modes, blended $3 \times 3$ symbols & Proposition 4.1 (`prop:lfa-edge-symbol`) | `SingleLevelLFA.lean`, `EdgeSymbolBranches.lean` | `periodicCurlCurlMatrix`, `periodicMassMatrix`, `periodicPhysicalMatrix`, `periodicShiftedMatrix`, `edgeFourierMode`, `edgeCurlCurlSymbol`, `edgeMassSymbol`, `edgeMaxwellSymbol`, `edgeSymbolBranchLambda`, `periodicShiftedMatrix_mulVec_edgeFourierMode`, `prop_lfa_edge_symbol` |
+| §4.2 Proposition 4.2 (`prop:lfa-edge-harmonics`), Gauss Galerkin identity ($\tau=0$), blended counterexample ($\tau=1/2$) & two-grid error symbol (`eq:lfa-fine-two-grid`) | `HarmonicTransferLFA.lean`, `TwoGridSymbolLFA.lean` | `HarmonicEdgeIdx`, `harmonicProlongationSymbol`, `harmonicRestrictionSymbol`, `prop_lfa_edge_harmonics`, `gauss_galerkin_maxwell_symbol`, `blended_half_galerkin_ne_rediscretized`, `harmonicTwoGridErrorSymbol`, `one_sub_harmonicTwoGridPrecondInvSymbol_mul`, `stationaryTwoGridPrecondInv_mul_edgeHarmonicBasisMat` |
+| §4.2--4.4 Jacobi polynomial symbol, Proposition 4.3 (`prop:lfa-shift-circle`) & shift perturbation monotonicity (`eq:lfa-shift-perturbation`) | `ShiftedSymbolLFA.lean` | `isotropicJacobiDiag`, `jacobiApproxInvSymbol`, `shiftedEigVal`, `shiftedEigVal_mem_circle`, `prop_lfa_shift_circle`, `prop_lfa_shift_circle_branches`, `norm_one_sub_shiftedEigVal`, `strictMonoOn_norm_one_sub_shiftedEigVal` |
+| §4.4 Complete 192D two-coarsening unitary reduction, sampled diagnostic factor (`eq:lfa-complete-cycle-factor`) & exact bottom $3 \times 3$ GMRES invariance ($m_{4h} \ge 3$) | `TwoCoarseHarmonicLFA.lean`, `ThreeGridDiagnosticLFA.lean` | `TwoCoarseEdgeIdx`, `twoCoarseMaxwellSymbol`, `twoCoarseJacobiApproxInvSymbol`, `threeGridSymbolPreconditioner`, `fgmresApprox_isometry_equivariant`, `threeGridPreconditioner_periodic_eq_symbol`, `lfaMidpointGrid`, `sampledThreeGridDiagFactor`, `gmresPrecondSmoother_bottom_symbol_eq_inv`, `sampledThreeGridDiagFactor_indep_omega4h`, `exists_threeGridDiagnosticLFA_witness` |
+| §5--6 Analytical dipole Green-tensor reference field, distance-gained weighted $\ell^1$ error, 4 regular benchmark media & weak/strong scaling efficiencies | `ValidationMedia.lean` | `helmholtzGreen`, `maxwellDipoleElectricField`, `satisfiesIsotropicMaxwell_maxwellDipoleElectricField`, `satisfiesSilverMuller_maxwellDipoleElectricField`, `wavelengthExclusionBall`, `distanceGainedError`, `isRegularEMMedium_homogeneous`, `isRegularEMMedium_convergingLens`, `isRegularEMMedium_periodic`, `isRegularEMMedium_randomIsotropic`, `weakScalingEfficiency`, `strongScalingEfficiency` |
+
+## Scope & Boundaries
+
+- Every mathematical definition, proposition (Propositions 4.1, 4.2, 4.3), identity, counterexample, algorithm formula, and analytical reference solution in `maxwell3g.tex` (`arXiv:2608.22903v1`) is formalized and proved without `sorry` under standard Lean axioms.
+- Hardware performance measurements, empirical iteration counts, wall-clock runtimes, memory footprints, and parameter-sweep heatmaps in Sections 4.3--4.4 and Section 6 are empirical GPU benchmark observations rather than mathematical theorems; their underlying mathematical formulas (sampled LFA diagnostic factor $\rho_{\mathrm{3G}}$, analytical Green-tensor reference field, distance-gained relative weighted $\ell^1$ error, four benchmark media regularity bounds including the deterministic 8-mode random isotropic medium, and weak/strong scaling efficiency formulas) are fully formalized.

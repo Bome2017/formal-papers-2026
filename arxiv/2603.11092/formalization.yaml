@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.11092"
+  description: "Lean 4 formalization of \"Far field refraction problem with loss of energy in negative refractive index material\" (arXiv:2603.11092)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Far field refraction problem with loss of energy in negative refractive index material"
+    authors:
+      - "Haokun Sui"
+      - "Feida Jiang"
+    id: "https://arxiv.org/abs/2603.11092"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.11092"
+    source_category: "arxiv"
+    arxiv: "2603.11092"
+    arxiv_version: "v1"
+    submitted_date: "2026-03-11"
+    updated_date: "2026-03-13"
+    venue: "Mathematics in Engineering, 2026, 8(1): 98-139"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Three minor Case-1 statement typos (Eq. 2.1 sign, Prop. 3.1/4.1 strict endpoints, Thm. 5.1/Eq. 5.6 missing (1-|x|^2) and abs values) documented with counterexamples and sharp repairs in README.md ## Formalization Notes."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.07377"
+  description: "Lean 4 formalization of \"The Classification of the Rota-Baxter Operators on Four-dimensional Grassmann Algebra\" (arXiv:2609.07377)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Classification of the Rota-Baxter Operators on Four-dimensional Grassmann Algebra"
+    authors:
+      - "Kamran Shakoor"
+      - "Noor-ul-Ain"
+    id: "https://arxiv.org/abs/2609.07377"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.07377"
+    source_category: "arxiv"
+    arxiv: "2609.07377"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-08"
+    updated_date: "2026-10-09"
+    note: "source_tarball_sha256=b5ff06c43dc3de7e1a90036164c58441fdcd1bf4e176ace2f3ed51e26b564563"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.OA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Formalization of Existence of regular sets in circulant quartic graphs: a complete characterization"
+  description: "Lean 4 formalization of the characterization of (a, b)-regular sets in connected circulant quartic graphs and related Cayley graphs on cyclic groups (arXiv:2609.09414), together with reusable PaperLib foundations for proper regular sets in simple and Cayley graphs."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Existence of regular sets in circulant quartic graphs: a complete characterization"
+    authors:
+      - "A. Abdollahi"
+      - "J. Bagherian"
+      - "F. Jafari"
+      - "M. Khatami"
+      - "Z. Shokoohi"
+      - "R. Sobhani"
+    id: "arXiv:2609.09414"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.09414"
+    source_category: "arxiv"
+    arxiv: "2609.09414"
+    arxiv_version: "v2"
+    updated_date: "2026-10-30"
+    note: "arXiv math.CO (2026), submitted 2026-10-27, https://arxiv.org/abs/2609.09414. Adapted under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).; source_tarball_sha256=c651dc4f1ce5c4fd57f46d59210f50dcdc4515094e4c6dcdbfa3bad0ddd21341"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+      prompting_notes: "Autonomous multi-agent Lean 4 formalization and adversarial review."
+
+status:
+  scope: "Formalizes every compiled definition, lemma, proposition, theorem, remark, and example in Sections 1-6 of arXiv:2609.09414v2 (including all 15 rows of Table 1 and their complements) under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero formalization divergences."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

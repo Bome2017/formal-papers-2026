@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.08986"
+  description: "Lean 4 formalization of \"Impact of the non-canonical approach to the exact solution of the ideal one-dimensional electron gas confined with an anisotropic quantum wire of oscillator-shaped profile\" (arXiv:2605.08986)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Impact of the non-canonical approach to the exact solution of the ideal one-dimensional electron gas confined with an anisotropic quantum wire of oscillator-shaped profile"
+    authors:
+      - "E. I. Jafarov"
+      - "S. M. Nagiyev"
+      - "J. Van der Jeugt"
+    id: "https://arxiv.org/abs/2605.08986"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.08986"
+    source_category: "arxiv"
+    arxiv: "2605.08986"
+    arxiv_version: "v1"
+    submitted_date: "2026-05-09"
+    updated_date: "2026-05-12"
+    doi: "10.1140/epjp/s13360-026-07764-9"
+    venue: "Eur. Phys. J. Plus 141, 516 (2026)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cond-mat.mtrl-sci"
+    - "cond-mat.quant-gas"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

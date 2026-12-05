@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.15395"
+  description: "Lean 4 formalization of \"Quantum-classical diagnostics and Bohmian inequivalence for higher time-derivative Hamiltonians\" (arXiv:2603.15395)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantum-classical diagnostics and Bohmian inequivalence for higher time-derivative Hamiltonians"
+    authors:
+      - "Sanjib Dey"
+      - "Andreas Fring"
+    id: "https://arxiv.org/abs/2603.15395"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.15395"
+    source_category: "arxiv"
+    arxiv: "2603.15395"
+    arxiv_version: "v1"
+    submitted_date: "2026-03-16"
+    updated_date: "2026-08-14"
+    doi: "10.3390/universe12070200"
+    venue: "Universe 2026, 12(7), 200"
+    note: "source_tarball_sha256=38e9c596c74a5a5bb109322751ea0f66ad19ff31efd5911e4d749dd2115484ac"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.03599"
+  description: "Lean 4 formalization of \"An Efficient Parity-Blocked Method for Band-Structure Computation of 3D Anisotropic Phononic Crystals\" (arXiv:2606.03599v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An Efficient Parity-Blocked Method for Band-Structure Computation of 3D Anisotropic Phononic Crystals"
+    authors:
+      - "Jingkai Zhang"
+      - "Xing-Long Lyu"
+      - "Tiexiang Li"
+      - "Wen-Wei Lin"
+    id: "https://arxiv.org/abs/2606.03599"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.03599"
+    source_category: "arxiv"
+    arxiv: "2606.03599"
+    arxiv_version: "v1"
+    submitted_date: "2026-06-02"
+    updated_date: "2026-06-03"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "In Section 5.3, Eq. (5.11) (main.tex:681, arXiv:2606.03599v1), the literal local symbol block omits the inverse lattice matrix A_lat^{-1} from Eq. (3.13); localSymbolBlock incorporates A_lat^{-1} via cartDerivSymbol so transformedDivMat_eq_blockDiagonal holds for general invertible A_lat (with transformedDivMat_ne_naiveBlockDiagonal witnessing the failure of the literal formula for A_lat != 1, and localSymbolBlock_one recovering Eq. (5.11) for A_lat = 1)."
+
+review:
+  status: "agent-reviewed"

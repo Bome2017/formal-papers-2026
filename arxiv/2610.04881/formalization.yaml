@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.04881"
+  description: "Lean 4 formalization of \"Energy-performance tradeoffs in server farms with batch services and setup times\" (arXiv:2610.04881)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Energy-performance tradeoffs in server farms with batch services and setup times"
+    authors:
+      - "Thu Le-Anh"
+      - "Tuan Phung-Duc"
+    id: "https://arxiv.org/abs/2610.04881"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.04881"
+    source_category: "arxiv"
+    arxiv: "2610.04881"
+    arxiv_version: "v1"
+    submitted_date: "2026-10-04"
+    updated_date: "2026-10-06"
+    doi: "10.1016/j.peva.2025.102468"
+    venue: "Le-Anh, T. and Phung-Duc, T., \"Energy-Performance Tradeoffs in Server Farms with Batch Services and Setup Times,\" Performance Evaluation, Vol. 168, Article no. 102468, 2025"
+
+classification:
+  arxiv:
+    - "cs.PF"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

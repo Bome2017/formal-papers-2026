@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2610.29935"
+  description: "This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms of unconditional global well-posedness in $C(\\mathbb{R}_+; L^2_0(\\mathbb{T}))$ for the periodic stochastic Korteweg-de Vries (SKdV) equation with an additive space-time white noise regularized by a Hilbert-Schmidt operator $\\phi \\in \\mathrm{HS}(L^2(\\mathbb{T}); L^2_0(\\mathbb{T}))$, following Damiano Gr"
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Normal form approach to unconditional well-posedness of the periodic stochastic Korteweg-de Vries equation with an additive noise"
+    authors:
+      - "Damiano Greco"
+      - "Tadahiro Oh"
+      - "Philippe Sosoe"
+      - "Yuzhao Wang"
+    id: "https://arxiv.org/abs/2610.29935"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.29935"
+    source_category: "arxiv"
+    arxiv: "2610.29935"
+    submitted_date: "2026-10-21"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by Lean kernel, linter, and static soundness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

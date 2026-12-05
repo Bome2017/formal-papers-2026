@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.20632"
+  description: "Lean 4 formalization of \"Physical and emergent nonpairwise interactions in oscillator networks: from higher-order phase reduction to coupling design\" (arXiv:2609.20632)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Physical and emergent nonpairwise interactions in oscillator networks: from higher-order phase reduction to coupling design"
+    authors:
+      - "Riccardo Muolo"
+      - "Hiroya Nakao"
+      - "Christian Bick"
+    id: "https://arxiv.org/abs/2609.20632"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.20632"
+    source_category: "arxiv"
+    arxiv: "2609.20632"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-03"
+    updated_date: "2026-11-04"
+    note: "source_tarball_sha256=2dda08c211e811506786b61129ccc697b6ea12cdfca6f87e147bf7880703a4fb"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "nlin.AO"
+    - "nlin.PS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

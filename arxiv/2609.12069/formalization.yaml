@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.12069"
+  description: "Lean 4 formalization of \"Feedback Capacity of Stationary Gaussian Channels: An Optimal Schalkwijk-Kailath Scheme\" (arXiv:2609.12069)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Feedback Capacity of Stationary Gaussian Channels: An Optimal Schalkwijk-Kailath Scheme"
+    authors:
+      - "David Fay"
+      - "Oron Sabag"
+    id: "https://arxiv.org/abs/2609.12069"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.12069"
+    source_category: "arxiv"
+    arxiv: "2609.12069"
+    arxiv_version: "v1"
+    submitted_date: "2026-09-10"
+    updated_date: "2026-09-14"
+    venue: "arXiv cs.IT (2026)"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.18054"
+  description: "Lean 4 formalization of \"Surjectivity of the Enots Wolley Sequence\" (arXiv:2609.18054)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Surjectivity of the Enots Wolley Sequence"
+    authors:
+      - "Nathan Myles Nichols"
+    id: "https://arxiv.org/abs/2609.18054"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.18054"
+    source_category: "arxiv"
+    arxiv: "2609.18054"
+    arxiv_version: "v5"
+    submitted_date: "2026-11-02"
+    updated_date: "2026-11-03"
+    note: "source_tarball_sha256=02d08d2a387bc784a6e3fd6eb64c7a44a73a27ae163585faa601f6a299e2723a"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

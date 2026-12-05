@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.00151"
+  description: "Lean 4 formalization of \"Reinforcement Learning with Function Approximation for Non-Markov Processes\" (arXiv:2601.00151)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reinforcement Learning with Function Approximation for Non-Markov Processes"
+    authors:
+      - "Ali Devran Kara"
+    id: "https://arxiv.org/abs/2601.00151"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.00151"
+    source_category: "arxiv"
+    arxiv: "2601.00151"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-01"
+    updated_date: "2026-01-05"
+    venue: "arXiv cs.LG (2026)"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete Lean 4 formalization of Kara (2026), arXiv:2601.00151v1, covering non-Markov stochastic approximation (Proposition 1, Lemmas 1-4), TD(0) policy evaluation (Theorem 1, Propositions 2-4, Lemma 5), linear and discretized Q-learning (Section 3, Proposition 5 counterexample and subspace repair, Theorem 2 counterexample and bounded-cost repair), and finite-memory POMDPs (Section 4, Proposition 6, Lemma 6 (N+1)-step minorization repair, Corollary 1, Theorem 3 N>=1 counterexample and repair, Theorem 4 Part 1 and Part 2 counterexample and repair) under standard Lean axioms."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2601_00151.key_prop"
+      file: "Papers/arxiv_2601_00151/StochasticApproxMain.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.main_thm"
+      file: "Papers/arxiv_2601_00151/PolicyEvaluation.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.l2_bound_prop"
+      file: "Papers/arxiv_2601_00151/PolicyEvaluation.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.uni_bound"
+      file: "Papers/arxiv_2601_00151/PolicyEvaluation.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.contractingWith_projectedOptQBellman_subspace"
+      file: "Papers/arxiv_2601_00151/QLearningSubspace.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.tabularQIter_ae_tendsto"
+      file: "Papers/arxiv_2601_00151/QLearningTabular.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.integral_belOptValue_eq_integral_pomdpOptValue"
+      file: "Papers/arxiv_2601_00151/POMDPBeliefOptimality.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.cont_bound_opt"
+      file: "Papers/arxiv_2601_00151/POMDPFilterStability.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.pomdp_tdZero_ae_tendsto_of_minor"
+      file: "Papers/arxiv_2601_00151/POMDPEvaluationMixing.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.thm3_repaired_general"
+      file: "Papers/arxiv_2601_00151/POMDPEvaluation.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.pomdp_tabularQ_ae_tendsto"
+      file: "Papers/arxiv_2601_00151/POMDPDiscretization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_00151.thm4_part2_repaired"
+      file: "Papers/arxiv_2601_00151/POMDPDiscretizationPerturb.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Four Case-1 mathematical refinements in arXiv:2601.00151v1 are witnessed via explicit counterexamples and proved in sharply repaired form: (1) Proposition 5 fails on full L^2 (not_contracting_projectedOptQBellman_full_L2) and is proved on the feature subspace (contractingWith_projectedOptQBellman_subspace); (2) Theorem 2 fails for unbounded costs (exists_not_tendsto_tabularQIter_unbounded_cost) and is proved under uniform cost bounds |C_t| <= M_c (tabularQIter_ae_tendsto); (3) Theorem 3 approximation bound fails for N >= 1 without the stationary-vs-open-loop model discrepancy (exists_counterexample_thm3_N_ge_one) and is proved in general and N=0 forms (thm3_repaired_general, thm3_repaired_zero_memory); (4) Theorem 4 Part 2 fails as stated (exists_counterexample_thm4_part2) and is proved with exact reference-measure mass, (N+1)-window perturbation, and stationary suboptimality terms (thm4_part2_repaired). Additionally, Lemma 6 is proved via (N+1)-step Doeblin minorization rather than the 2-step sketch."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

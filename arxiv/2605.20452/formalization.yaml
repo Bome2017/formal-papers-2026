@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.20452"
+  description: "Lean 4 formalization of \"On the Limits of Recursive Characterizations in the Refined $A$-Translation\" (arXiv:2605.20452)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Limits of Recursive Characterizations in the Refined $A$-Translation"
+    authors:
+      - "Franziskus Wiesnet"
+    id: "https://arxiv.org/abs/2605.20452"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.20452"
+    source_category: "arxiv"
+    arxiv: "2605.20452"
+    arxiv_version: "v3"
+    updated_date: "2026-07-14"
+    venue: "arXiv math.LO (2026)"
+    note: "source_tarball_sha256=94dcb06a06d2ff9c2f9ca5beb47833a6168afba11d83c99efb36cf9ff177aec3"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

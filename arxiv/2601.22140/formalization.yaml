@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.22140"
+  description: "Lean 4 formalization of \"Quantum fluctuations in hydrodynamics and quantum long-time tails\" (arXiv:2601.22140)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantum fluctuations in hydrodynamics and quantum long-time tails"
+    authors:
+      - "Akash Jain"
+    id: "https://arxiv.org/abs/2601.22140"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.22140"
+    source_category: "arxiv"
+    arxiv: "2601.22140"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-29"
+    updated_date: "2026-10-07"
+    doi: "10.21468/SciPostPhys.21.4.083"
+    venue: "SciPost Phys. 21, 083 (2026)"
+    note: "source_tarball_sha256=5ee60ed16992e0992729d532c4cd1d2f31bb1122923df7f94a76611e9f79ff56"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "cond-mat.stat-mech"
+    - "hep-ph"
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

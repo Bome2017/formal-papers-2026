@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.21034"
+  description: "Lean 4 formalization of \"A proof of Spence's formula using the reciprocity law for Dedekind sums\" (arXiv:2601.21034)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A proof of Spence's formula using the reciprocity law for Dedekind sums"
+    authors:
+      - "Steven Brown"
+    id: "https://arxiv.org/abs/2601.21034"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.21034"
+    source_category: "arxiv"
+    arxiv: "2601.21034"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-28"
+    updated_date: "2026-01-30"
+    venue: "arXiv math.NT (2026)"
+
+classification:
+  arxiv:
+    - "math.NT"
+  msc2020:
+    - "11A25"
+    - "11F20"
+    - "11A99"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Formalizes all definitions, propositions (Propositions 3.1-3.6), Lemma 3.1, Delange's gcd identity, Dedekind-sum evaluation S(n), Theorem 1.1 (Spence's formula), and a counterexample and repair for printed Equation (16) from arXiv:2601.21034v1."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2601_21034.spence_formula"
+      file: "Papers/arxiv_2601_21034/SpenceFormula.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_21034.spence_formula_general"
+      file: "Papers/arxiv_2601_21034/SpenceFormula.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_21034.spenceDedekindSum_eq"
+      file: "Papers/arxiv_2601_21034/SpenceFormula.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_21034.sum_divisors_moebius_mul_gcd_div_sq"
+      file: "Papers/arxiv_2601_21034/DelangeSum.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2601_21034.not_literal_eq_main_at_three"
+      file: "Papers/arxiv_2601_21034/ErrataCounterexamples.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Printed Equation (16) (line 344 of Spence_proof_Arxiv.tex) omits the factor a in the left-hand side sum \\sum_{a \\in U(n)} \\theta_n(a); the literal printed statement is disproved at n = 3 in Papers.arxiv_2601_21034.not_literal_eq_main_at_three, while the repaired identity (with \\theta_n(a) * a) is proved in Papers.arxiv_2601_21034.sum_coprimeResidues_thetaSum_mul and used for all downstream results. Throughout the paper, the square-free part m of n is formalized as the radical (squarefree kernel) UniqueFactorizationMonoid.radical n (and also parameterized via Squarefree m and m.primeFactors = n.primeFactors)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero sorrys."

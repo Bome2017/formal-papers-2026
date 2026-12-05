@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.08180"
+  description: "Lean 4 formalization of \"Information Density as a Quantitative Measure for AI-enabled Virtual Sensing: Feasibility and Limits\" (arXiv:2605.08180)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Information Density as a Quantitative Measure for AI-enabled Virtual Sensing: Feasibility and Limits"
+    authors:
+      - "Hrishikesh Dutta"
+      - "Roberto Minerva"
+      - "Reza Farahbakhsh"
+      - "Noel Crespi"
+    id: "https://arxiv.org/abs/2605.08180"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.08180"
+    source_category: "arxiv"
+    arxiv: "2605.08180"
+    arxiv_version: "v1"
+    submitted_date: "2026-05-05"
+    updated_date: "2026-05-12"
+    doi: "10.1109/TSUSC.2026.3688833"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.AI"
+    - "cs.IR"
+    - "cs.LG"
+    - "cs.NI"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Four compiled-source typographical/convention adjustments in arXiv:2605.08180v1 (Eq. (5) repeated transpose, Theorem 1 proof collinearity vs. linear-independence remark, Eq. (17) slice direction, and Eq. (23) unsigned cosine similarity); see README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

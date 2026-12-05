@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.08453"
+  description: "Lean 4 formalization of \"Beta distribution and associated Stirling numbers of the second kind\" (arXiv:2601.08453)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Beta distribution and associated Stirling numbers of the second kind"
+    authors:
+      - "Jakub Gismatullin"
+      - "Patrick Tardivel"
+    id: "https://arxiv.org/abs/2601.08453"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.08453"
+    source_category: "arxiv"
+    arxiv: "2601.08453"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-13"
+    updated_date: "2026-01-14"
+    doi: "10.37190/0208-4147.00156"
+    venue: "Probability and Mathematical Statistics, 2024, Vol. 44, Fasc. 1, 119--132"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.CO"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

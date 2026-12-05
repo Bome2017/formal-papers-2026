@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.08610"
+  description: "Lean 4 formalization of \"Finite-sample Valid Permutation Inference under Multi-way Clustering\" (arXiv:2601.08610)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Finite-sample Valid Permutation Inference under Multi-way Clustering"
+    authors:
+      - "Wenxuan Guo"
+      - "Panos Toulis"
+      - "Yuhao Wang"
+    id: "https://arxiv.org/abs/2601.08610"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.08610"
+    source_category: "arxiv"
+    arxiv: "2601.08610"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-11"
+    updated_date: "2026-03-11"
+    venue: "arXiv stat.ME (2026)"
+    note: "source_tarball_sha256=32e74eb721155baf36ba0ed7814f8cb5ec1972b3d2035de0bdf9d9395b45f152"
+
+classification:
+  arxiv:
+    - "stat.ME"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

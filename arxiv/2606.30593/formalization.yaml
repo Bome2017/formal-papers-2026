@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.30593"
+  description: "Lean 4 formalization of \"A Polynomial Improvement of Naslund--Sawin Bound for Sunflower-Free Families Using Triangular Tensors\" (arXiv:2606.30593)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Polynomial Improvement of Naslund--Sawin Bound for Sunflower-Free Families Using Triangular Tensors"
+    authors:
+      - "Omran Ahmadi"
+      - "Hassan Norouzi"
+    id: "https://arxiv.org/abs/2606.30593"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.30593"
+    source_category: "arxiv"
+    arxiv: "2606.30593"
+    submitted_date: "2026-06-29"
+    updated_date: "2026-06-30"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,46 @@
+# Unbounded Length Minimal Synchronizing Words for Quantum Channels over Qutrits
+
+- **Authors**: Bjørn Kjos-Hanssen, Swarnalakshmi Lakshmanan
+- **Source**: `arXiv:2603.00861v1` ([https://arxiv.org/abs/2603.00861](https://arxiv.org/abs/2603.00861))
+
+## Overview & Scope
+
+This directory contains a Lean 4 formalization of `arXiv:2603.00861v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+Motivated by Černý's conjecture for deterministic finite automata and building on the qutrit synchronizing-word construction of Grudka et al. (2025) of length `3`, the authors construct for each positive integer `n` a two-letter deterministic automaton `ℳ_n` whose states are `3 × 3` qutrit density matrices and whose transitions are the quantum channels `A` and `B_n` (together with its countable reachable subautomaton `ℳ_n'` generated from `|e₁⟩⟨e₁|`) whose minimal synchronizing word length is unbounded in `n`:
+
+- For `n = 1`, `ℳ_1'` has exactly `3` states `{|e₁⟩⟨e₁|, |e₂⟩⟨e₂|, |e₃⟩⟨e₃|}` (`reachableSet_one_eq`) and its minimal synchronizing word is `A B₁ A` of length `3` (`resetThreshold_qutritDA_one`, `resetThreshold_qutritSubDA_one`). For `n = 2`, `ℳ_2'` is infinite (`infinite_reachableState_two`) and `A B₂ A` is not synchronizing (`not_isSynchronizingWord_qutritDA_two_wordABA`).
+- By Lemma 12 (`evalFrom_qutritDA_syncWord`, `isSynchronizingWord_qutritDA_syncWord`, `isSynchronizingWord_qutritSubDA_syncWord`), for every `n ≥ 1`, the word `A B_n^n A` of length `n + 2` is synchronizing for both `ℳ_n` and `ℳ_n'`, sending every qutrit density matrix to `|e₂⟩⟨e₂|`.
+- By Theorem 11 (`not_isSynchronizingWord_qutritDA_of_thetaN_le`, `not_isSynchronizingWord_qutritSubDA_of_thetaN_le`, `exists_no_synchronizingWord_le_length`), for every length bound `l : ℕ`, whenever `|θ_n| ≤ 2 / 9` and `4 |θ_n| l < 1 / 2` (in particular for any integer `n > 6 π (l + 1)`), neither `ℳ_n` nor `ℳ_n'` admits a synchronizing word of length at most `l`.
+- Combining Theorem 11 and Lemma 12 (`exists_qutritDA_synchronizing_not_le_length`, `exists_qutritDA_resetThreshold_gt`) shows that for every `l : ℕ`, there exists `n > 0` such that both `ℳ_n` and `ℳ_n'` admit a synchronizing word while having minimal synchronizing word length (`DFA.resetThreshold`) strictly greater than `l`.
+
+All definitions, equations, lemmas, theorems, the infinitude of `ℳ_2'`, and the `n = 2` transition identities of Figure 1 are formalized on canonical shared carriers (`DFA`, `DFA.IsSynchronizingWord`, `DFA.IsSynchronizing`, `DFA.resetThreshold`, `Matrix.IsDensityMatrix`, `Matrix.IsQuantumChannel`, `Matrix.krausChannel`, `Matrix.unitaryChannel`, `Matrix.traceDist`, `Matrix.schattenNorm`, and `Matrix.traceNorm`) under standard Lean axioms.
+
+## Section-to-Module Mapping
+
+| Paper Location | Mathematical Content | Lean Module & Declarations |
+|:--- |:--- |:--- |
+| Section 1, Definition 1 | Deterministic automata `(Q, Σ, δ)` and word transition map `δ*` | `Papers.arxiv_2603_00861.Automaton` (`DFA`, `DFA.evalFrom`) |
+| Section 1, Definition 2 | Synchronizing words, concatenation closure, injectivity obstruction, minimal synchronizing word length | `Papers.arxiv_2603_00861.Automaton` (`DFA.IsSynchronizingWord`, `DFA.IsSynchronizing`, `DFA.resetThreshold`, `isSynchronizingWord_iff_forall_evalFrom_eq`, `isSynchronizingWord_append_left`, `isSynchronizingWord_append_right`, `not_isSynchronizingWord_of_injective`) |
+| Section 2, Equation (1) | Qutrit basis states `|e_i⟩⟨e_i|`, Kraus operators `A₁, A₂`, rotation matrix `B_n`, trace-preservation `∑ A_i^* A_i = I = B_n^* B_n`, and quantum channels `A, B_n` | `Papers.arxiv_2603_00861.Defs` (`qutritBasisState`, `krausA1`, `krausA2`, `krausAFamily`, `sum_conjTranspose_mul_krausA`, `channelA`, `isQuantumChannel_channelA`, `realRotMatrixB`, `rotMatrixB`, `matrixBn`, `conjTranspose_mul_matrixBn`, `channelB`, `channelBn`, `isQuantumChannel_channelBn`) |
+| Section 2, Definition 3 & `ℳ_1'` | Qutrit deterministic automaton `ℳ_n`, countable reachable subautomaton `ℳ_n'`, non-injectivity of `A`, and `3`-state `ℳ_1'` with minimal synchronizing word `A B₁ A` | `Papers.arxiv_2603_00861.Defs`, `Papers.arxiv_2603_00861.Automaton` (`QutritLetter`, `QutritDensityMatrix`, `qutritDA`, `ReachableSet`, `ReachableState`, `countable_reachableState`, `qutritSubDA`, `channelA_not_injective`, `qutritDA_step_letterA_not_injective`, `reachableSet_one_eq`, `wordABA`, `isSynchronizingWord_qutritDA_wordABA_one`, `isSynchronizingWord_qutritSubDA_wordABA_one`, `resetThreshold_qutritDA_one`, `resetThreshold_qutritSubDA_one`) |
+| Section 3, Definition 4 | Trace distance `D_tr(ρ, σ) = (1/2) ‖ρ - σ‖₁ = (1/2) tr(√((ρ - σ)²))` and `D_tr(|e₂⟩⟨e₂|, |e₃⟩⟨e₃|) = 1` | `Papers.arxiv_2603_00861.TraceDistance` (`Matrix.traceDist`, `traceDist_eq_half_traceNorm`, `traceDist_eq_half_re_trace_sqrt_sq`, `traceDist_qutritBasisState_one_two`, `traceDist_iterate_channelA_qutritBasisState_one_two`) |
+| Section 3, Lemma 5 | Contractivity of trace distance under quantum channels `D_tr(Φ(ρ), Φ(σ)) ≤ D_tr(ρ, σ)` | `Papers.arxiv_2603_00861.TraceDistance` (`traceNorm_map_le_of_isQuantumChannel`, `traceDist_map_le_of_isQuantumChannel_isHermitian`, `traceDist_map_le_of_isQuantumChannel`, `traceDist_iterate_map_le_of_isQuantumChannel`) |
+| Section 3, Lemma 6 | Hölder inequality for matrix Schatten norms `‖A B‖_r ≤ ‖A‖_p ‖B‖_q` (`1 ≤ p, q, r ≤ ∞`, `1/r ≤ 1/p + 1/q`) and `‖A B‖₁ ≤ ‖A‖_∞ ‖B‖₁` | `Papers.arxiv_2603_00861.TraceDistance` (`matrixSchatten`, `matrixSchatten_mul_le`, `traceNorm_mul_le_opNorm_mul_traceNorm`, `traceNorm_mul_le_traceNorm_mul_opNorm`, `traceNorm_mul_mul_le`) |
+| Section 3, Lemma 7 | Perturbation bound `D_tr(ρ, B ρ Bᵀ) ≤ 4 ε` for `3 × 3` real `B = I + E` with `|E_{i,j}| ≤ ε ≤ 2/9` | `Papers.arxiv_2603_00861.TraceDistance` (`traceNorm_conj_sub_le_opNorm_mul`, `l2_opNorm_fin_three_le_frobenius_le_three_mul`, `traceDist_unitaryChannel_real_le_four_mul`) |
+| Section 3, Lemma 8 | Entrywise bound `|(B_n - I)_{i,j}| ≤ |θ_n|` and `D_tr(B_n(ρ), ρ) ≤ 4 |θ_n|` | `Papers.arxiv_2603_00861.TraceDistance` (`abs_cos_sub_one_le`, `abs_realRotMatrixB_sub_one_le`, `abs_realMatrixBn_sub_one_le`, `traceDist_channelB_le_four_mul_abs`, `traceDist_channelBn_le_four_mul`) |
+| Section 3, Lemma 9 | Iterated channel bound `D_tr(B^s(ρ), ρ) ≤ s δ` | `Papers.arxiv_2603_00861.MainResults` (`traceDist_iterate_le_mul`, `traceDist_iterate_quantumChannel_le_mul`) |
+| Section 3, Lemma 10 | Alternating product perturbation bound `D_tr((∏_{i=1}^t A^{a_i} B^{b_i}) ρ, A^{∑ a_i} ρ) ≤ δ ∑ b_i` | `Papers.arxiv_2603_00861.MainResults` (`evalAlternatingBlocks`, `traceDist_evalAlternatingBlocks_le`, `traceDist_evalAlternatingBlocks_ofFn_le`, `traceDist_evalFrom_qutritDA_le`, `traceDist_evalFrom_qutritDA_le_mul_length`) |
+| Section 3, Theorem 11 | Arbitrary lower bound on synchronizing word length in `ℳ_n` and `ℳ_n'` | `Papers.arxiv_2603_00861.MainResults` (`evalFrom_qutritDA_one_ne_two_of_thetaN_le`, `not_isSynchronizingWord_qutritDA_of_thetaN_le`, `not_isSynchronizingWord_qutritSubDA_of_thetaN_le`, `exists_no_synchronizingWord_le_length`) |
+| Section 3, Lemma 12 & Figure 1 | Synchronizing word `A B_n^n A` of length `n + 2`, unbounded `DFA.resetThreshold`, infinitude of `ℳ_2'`, and Figure 1 transition states | `Papers.arxiv_2603_00861.MainResults` (`iterate_channelBn_self`, `syncWord`, `evalFrom_qutritDA_syncWord`, `evalFrom_qutritSubDA_syncWord`, `isSynchronizingWord_qutritDA_syncWord`, `isSynchronizingWord_qutritSubDA_syncWord`, `resetThreshold_qutritDA_le`, `resetThreshold_qutritSubDA_le`, `exists_qutritDA_synchronizing_not_le_length`, `exists_qutritDA_resetThreshold_gt`, `infinite_reachableState_two`, `fig1StatePlus`, `fig1StateMinus`, `fig1StateMixed23`, `fig1DiagState`, `channelA_channelBn_two_fig1DiagState`, `not_isSynchronizingWord_qutritDA_two_wordABA`) |
+
+## Source & Attribution
+
+- **Title**: *Unbounded length minimal synchronizing words for quantum channels over qutrits*
+- **Authors**: Bjørn Kjos-Hanssen, Swarnalakshmi Lakshmanan
+- **Copyright**: Copyright © 2026 Bjørn Kjos-Hanssen, Swarnalakshmi Lakshmanan (retained under the Creative Commons Attribution 4.0 International license)
+- **Source**: [https://arxiv.org/abs/2603.00861](https://arxiv.org/abs/2603.00861) (`arXiv:2603.00861v1`, submitted 2026-03-01)
+- **License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
+- **Disclaimer of Warranties**: The source work and this adaptation are provided as-is and as-available, without representations or warranties of any kind, in accordance with Section 5 of the CC BY 4.0 license ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
+- **Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2603_00861.lean` and `Papers/arxiv_2603_00861/*.lean`, together with `Papers/arxiv_2603_00861/README.md`, constitute an AI-generated mathematical formalization adapted from the source preprint `arXiv:2603.00861v1`.
+- **Non-Endorsement**: Nothing in this formalization constitutes or implies permission to assert or imply that the original authors or any attribution parties endorse this adaptation or its use.

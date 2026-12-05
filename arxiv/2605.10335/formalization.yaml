@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.10335"
+  description: "Lean 4 formalization of \"PowerStep: Memory-Efficient Adaptive Optimization via $\\ell_p$-Norm Steepest Descent\" (arXiv:2605.10335)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "PowerStep: Memory-Efficient Adaptive Optimization via $\\ell_p$-Norm Steepest Descent"
+    authors:
+      - "Yao Lu"
+      - "Dengdong Fan"
+      - "Shixun Zhang"
+      - "Yonghong Tian"
+    id: "https://arxiv.org/abs/2605.10335"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.10335"
+    source_category: "arxiv"
+    arxiv: "2605.10335"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-29"
+    updated_date: "2026-09-30"
+    note: "source_tarball_sha256=7498c504ddebbf002fc864308839c06a71589054997b20ec1f734ecee4676e15"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.AI"
+    - "cs.CL"
+    - "cs.NA"
+    - "math.NA"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

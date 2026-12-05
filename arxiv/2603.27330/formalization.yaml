@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.27330"
+  description: "Lean 4 formalization of \"Continuity and openness of maps on locales by way of Galois adjunctions\" (arXiv:2603.27330)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Continuity and openness of maps on locales by way of Galois adjunctions"
+    authors:
+      - "João Areias"
+      - "Jorge Picado"
+    id: "https://arxiv.org/abs/2603.27330"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.27330"
+    source_category: "arxiv"
+    arxiv: "2603.27330"
+    arxiv_version: "v1"
+    submitted_date: "2026-03-28"
+    updated_date: "2026-03-31"
+
+classification:
+  arxiv:
+    - "math.GN"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

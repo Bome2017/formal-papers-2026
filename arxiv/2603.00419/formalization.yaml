@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.00419"
+  description: "Lean 4 formalization of \"Inexact versions of several block-splitting preconditioners for indefinite least squares problems\" (arXiv:2603.00419)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Inexact versions of several block-splitting preconditioners for indefinite least squares problems"
+    authors:
+      - "Mohaddese Kaveh Shaldehi"
+      - "Davod Khojasteh Salkuyeh"
+    id: "https://arxiv.org/abs/2603.00419"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.00419"
+    source_category: "arxiv"
+    arxiv: "2603.00419"
+    arxiv_version: "v3"
+    submitted_date: "2026-05-23"
+    updated_date: "2026-08-11"
+    doi: "10.1007/s40065-026-00656-x"
+    venue: "Arabian Journal of Mathematics, 2026"
+    note: "source_tarball_sha256=647434dfaa5a52416579334609fccb528650e5569aa48825ea8350f636d31078"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

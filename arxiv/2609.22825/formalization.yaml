@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.22825"
+  description: "Lean 4 formalization of \"The $ϕ$-conjugation of quaternionic matrices and generalized Autonne-Takagi factorization\" (arXiv:2609.22825)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The $ϕ$-conjugation of quaternionic matrices and generalized Autonne-Takagi factorization"
+    authors:
+      - "Cailing Yao"
+      - "Bingzhe Hou"
+      - "Yue Xin"
+    id: "https://arxiv.org/abs/2609.22825"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.22825"
+    source_category: "arxiv"
+    arxiv: "2609.22825"
+    arxiv_version: "v3"
+    submitted_date: "2026-10-15"
+    updated_date: "2026-10-16"
+    note: "source_tarball_sha256=47ef7a7a6de67663040e7f8529c0841470e83acefb7876f3dbed9e4c1fd2e329"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.21394"
+  description: "Lean 4 formalization of \"Similarity Solutions for the Flux limited Keller Segel System with Time Varying Chemical Decay Rate\" (arXiv:2605.21394)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Similarity Solutions for the Flux limited Keller Segel System with Time Varying Chemical Decay Rate"
+    authors:
+      - "Ahmed Abbas Jaber Al Furaiji"
+      - "Ghorbanali Haghighatdoost"
+      - "Mustafa Bazghandi"
+    id: "https://arxiv.org/abs/2605.21394"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.21394"
+    source_category: "arxiv"
+    arxiv: "2605.21394"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-17"
+    updated_date: "2026-08-18"
+    note: "source_tarball_sha256=9b969d92b52aeb3f3aa1f66461b80a9030fae1f866ff77ad937616655f08ec57"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

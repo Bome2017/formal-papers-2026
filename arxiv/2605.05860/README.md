@@ -1,0 +1,58 @@
+# A Closer Target Setting Approach to Boundary Problems with the Russell Graph Measure
+
+Lean 4 formalization of **Atsushi Hori and Kazuyuki Sekitani**, *"A closer target setting approach to boundary problems with the Russell graph measure"*, `arXiv:2605.05860v1`.
+
+## Formalization Notes
+
+Paper: Atsushi Hori and Kazuyuki Sekitani, *"A closer target setting approach to boundary problems with the Russell graph measure"*, `arXiv:2605.05860v1` (https://arxiv.org/abs/2605.05860).
+
+### 1. Non-triviality of the Polyhedral Superset ($P \ne \mathbb{R}^{m+s}$ / Feasible Multiplier Simplex)
+
+- **Compiled source locations (`manuscript_arxiv.tex`, `arXiv:2605.05860v1`)**:
+  - Section 2, equation `(3)` (lines 326–339): facet half-space representation $P = \{(\bm{x}, \bm{y}) \mid \bm{v}^l \bm{x} - \bm{u}^l \bm{y} - \sigma^l \ge 0,\ l = 1, \dots, L\}$.
+  - Section 3 (classical RGM program and frontier reduction, lines 631–652): existence of an optimal solution and frontier reduction on $T_{\mathrm{VRS\text{-}TO}} \cap (\mathbb{R}^m_{++} \times \mathbb{R}^s_{++})$.
+  - Section 4, Lemma 4.1 (lines 823–835; proof line 886), Theorem 4.1 (lines 1129–1137), Theorem 4.2 (lines 1179–1183), and Theorem 4.3 (lines 1311–1353).
+  - Section 5, Theorem 5.1 (coordinate-weight LPs, lines 1487–1508) and Theorem 5.2 (free-lunch LP, lines 1597–1632; proof line 1614).
+- **Note**:
+  Section 2 defines the Tone polyhedral superset $P$ and technology set $T_{\mathrm{VRS\text{-}TO}}$ for arbitrary production trade-off matrices $(R^-, R^+) \in \mathbb{R}^{m \times K} \times \mathbb{R}^{s \times K}$, and writes $l = 1, \dots, L$ in equation `(3)` under the implicit assumption that $P$ has at least one facet ($L \ge 1$, i.e., $P \ne \mathbb{R}^m \times \mathbb{R}^s$). As the authors themselves observe in the empirical trade-off check of Section 6 (lines 1777–1786), certain choices of trade-off directions $(R^-, R^+)$ leave the normalized dual multiplier system
+  $$\{\,(\bm{v}, \bm{u}) \ge (\bm{0}, \bm{0}) \mid \bm{v}\bm{1}_m + \bm{u}\bm{1}_s = 1,\ \bm{v}R^- - \bm{u}R^+ \ge \bm{0}\,\}$$
+  infeasible. Whenever this multiplier simplex is empty (for instance, with $n = m = s = 1$, $K = 2$, observed DMU $(x_1, y_1) = (1, 1) \in \bar{\mathbb{R}}^1_+ \times \bar{\mathbb{R}}^1_+$, $R^- = [-1\ \ 0]$, and $R^+ = [0\ \ 1]$), the polyhedral set $P$ equals the entire space $\mathbb{R}^m \times \mathbb{R}^s$ ($L = 0$ facets). In that degenerate case:
+  1. Both efficient frontiers of $P$ are empty ($\partial^s(P) = \emptyset = \partial^w(P)$), so the frontier hypothesis $\partial^s(P) = \partial^w(P)$ of Lemma 4.1 and Theorems 4.1–4.3 holds vacuously.
+  2. However, $T_{\mathrm{VRS\text{-}TO}} = \mathbb{R}^m_+ \times \bar{\mathbb{R}}^s_+$ also satisfies $\partial^s(T_{\mathrm{VRS\text{-}TO}}) = \emptyset$ (every $(x, y) \in T_{\mathrm{VRS\text{-}TO}}$ is strictly dominated in outputs by $(x, y + \bm{1}_s) \in T_{\mathrm{VRS\text{-}TO}}$). Consequently, at $(x_1, y_1) = (1, 1) \in T_{\mathrm{VRS\text{-}TO}}$, the maximization problem `(maxRM)` has an empty feasible set and admits no optimal solution (contrary to Lemma 4.1, whose proof at line 886 selects an active facet $\bar{l} \in \{1, \dots, L\}$), the induced score fails strong monotonicity `(SM)` (Theorem 4.2), and the single-output expansion set in Theorem 4.3 is unbounded above.
+  3. Similarly, in Theorem 5.1 and Theorem 5.2 (proof line 1614), the coordinate-weight LPs require the dual multiplier simplex to be nonempty so that $v_i^*$ and $u_r^*$ are finite attained minima; when the multiplier simplex is empty, $(0, \bm{1}_s) \in T_{\mathrm{VRS\text{-}TO}}$ exists while the free-lunch LP `(Free)` is unbounded above rather than attaining a finite optimal value.
+- **Compiling counterexample**:
+  `Papers.arxiv_2605_05860.exists_observedData_polyhedralPPS_eq_univ_strongEffFrontier_empty` in `Papers/arxiv-2605.05860/DomainWitnesses.lean` constructs the genuine observed-data instance above (`IsObservedData X Y`, `polyhedralPPS X Y Rminus Rplus = Set.univ`, `strongEffFrontier P = weakEffFrontier P`) and proves that `strongEffFrontier Tvrs = ∅`, `IsExtMaxRgmFeasible` is empty at `(X 0, Y 0)`, `extMaxRgmScore` violates `IsStronglyMonotoneEff`, and `freeLunchFeasible` is unbounded above.
+- **Formalization**:
+  - In `ClassicalRgm.lean`, `ExtendedMaxRgm.lean`, `ExtendedMaxAxioms.lean`, and `ClosestTargetLP.lean`, attainment, positivity, axiomatic, and single-coordinate LP theorems carry the explicit non-degeneracy hypothesis `hP : polyhedralPPS X Y Rminus Rplus ≠ Set.univ` (equivalently $L \ge 1$ facets via `FacetPresentation.numFacets_pos_iff_ne_univ`).
+  - In `FrontierFreeLunch.lean`, `strongEffFrontier_eq_weakEffFrontier_of_pos_optWeights` and `exists_pos_isGreatest_freeLunch_iff` carry `hFeas : (multiplierSimplex Rminus Rplus).Nonempty`, and `polyhedralPPS_ne_univ_iff_multiplierSimplex_nonempty` proves the exact equivalence `polyhedralPPS X Y Rminus Rplus ≠ Set.univ ↔ (multiplierSimplex Rminus Rplus).Nonempty` whenever `[NeZero n]`. Thus, whenever the LP sufficient condition of Section 5 holds on a feasible multiplier simplex, `hP` is discharged automatically.
+
+## Source & Attribution
+
+- **Title**: *A closer target setting approach to boundary problems with the Russell graph measure*
+- **Author(s)**: Atsushi Hori, Kazuyuki Sekitani
+- **Copyright**: Copyright © 2026 Atsushi Hori, Kazuyuki Sekitani (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2605.05860 (`arXiv:2605.05860v1`); arXiv math.OC (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+Every mathematical definition, lemma, theorem, and proof in Sections 2, 3, 4, 5, and 7 of `arXiv:2605.05860v1`, together with the Section 6 reference-set production trade-off formulation and theoretical comparison between $E_{\mathrm{FGL}}$, $\bar{E}_{\mathrm{FGL}}$, $H$, and $\hat{F}$, is formalized inside `namespace Papers.arxiv_2605_05860` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or conditional conjecture hypotheses.
+
+- **Empirical tables boundary**: Tables 1–4 in Section 6 report numerical LP evaluations on the 90-country Paris 2024 Summer Olympic Games medal dataset; those empirical benchmark tables are not mathematical theorems, whereas the Section 6 reference-set trade-off construction (the Olympic $T_{\mathrm{VRS\text{-}TO}}$ formulation and silver–bronze trade-off), the initial multiplier feasibility system, and the free-lunch strong-monotonicity failure mechanism are formalized in `Papers/arxiv-2605.05860/DomainWitnesses.lean`.
+- **Statement refinement**: Attainment and boundedness results in Sections 3–5 make explicit the implicit non-degeneracy condition $P \ne \mathbb{R}^{m+s}$ (equivalently at least one facet $L \ge 1$ in equation `(3)`, or nonemptiness of the normalized trade-off multiplier simplex); see `## Formalization Notes` for details and a compiling counterexample.
+
+## Module Structure
+
+- `Papers/arxiv-2605.05860.lean`: top-level umbrella module exporting the formalization.
+- `Papers/arxiv-2605.05860/Orthants.lean`: nonnegative, strictly positive, and semipositive orthants ($\mathbb{R}^d_+$, $\mathbb{R}^d_{++}$, $\bar{\mathbb{R}}^d_+$), all-ones vectors, Hadamard scaling $\otimes$, positive index sets $I^+(\bm{z})$, and observed DMU condition `IsObservedData` (Section 2).
+- `Papers/arxiv-2605.05860/Defs.lean`: Podinovski's production trade-offs axiom, Tone polyhedral superset $P$ (`polyhedralPPS`), VRS-with-trade-offs technology $T_{\mathrm{VRS\text{-}TO}}$ (`vrsTradeOffPPS`), conventional VRS/CRS reductions (`vrsPPS`, `crsPPS`), irredundant `FacetPresentation`, strongly and weakly efficient frontiers $\partial^s(T)$ and $\partial^w(T)$ bridged to `Multiobjective.IsEfficient` and `Multiobjective.IsWeaklyEfficient`, and efficiency axioms `(I)`, `(SM)`, `(WM)` (Sections 2–3).
+- `Papers/arxiv-2605.05860/FacetDuality.lean`: existence of an irredundant finite facet presentation of $P$ via Minkowski–Weyl cone duality (`Submodule.FG.cone_dualFG`), bridge to `TauCeti.IsConvexPolyhedron`, Lemma 2.1 (`strongEffFrontier_eq_weakEffFrontier_iff_normals_pos`), and Lemma 2.2 (`mem_strongEffFrontier_vrsTradeOffPPS_iff` and `mem_weakEffFrontier_sdiff_strongEffFrontier_iff`) (Section 2).
+- `Papers/arxiv-2605.05860/ClassicalRgm.lean`: classical Russell graph measure objective $f(\bm{\theta}, \bm{\phi})$ and score $H$, envelopment LP equivalence, `(minRM)` frontier reduction (`classicalRgmScore_eq_sInf_strongEffFrontier`), zero-output boundary non-attainment (`not_exists_isClassicalRgmOptimal_of_output_zero`), and `(SM)` failure under zero input projections (Section 3).
+- `Papers/arxiv-2605.05860/FareLovellLevkoff.lean`: Färe–Lovell measure $E_{\mathrm{FGL}}$ and Levkoff–Russell–Schworm modified measure $\bar{E}_{\mathrm{FGL}}$, positive-domain coincidences, CRS boundary failure of `(I)` and `(WM)` for $E_{\mathrm{FGL}}$, and boundary target non-attainment for $\bar{E}_{\mathrm{FGL}}$ (Section 3).
+- `Papers/arxiv-2605.05860/ExtendedMaxRgm.lean`: extended max RGM $\hat{F}$ (`extMaxRgmScore`), single-output facet bound $\phi^\natural_r$, Lemma 4.1 (`exists_isExtMaxRgmOptimal` and `one_sub_inv_dim_lt_extMaxRgmScore`), and Theorem 4.1 (`IsExtMaxRgmOptimal.theta_mem_posOrthant_and_pos` and `IsExtMaxRgmOptimal.hadamard_theta_mem_nonnegNonzero`) (Section 4).
+- `Papers/arxiv-2605.05860/ExtendedMaxAxioms.lean`: Theorem 4.2 (`hasIndication_extMaxRgmScore` and `isStronglyMonotoneEff_extMaxRgmScore`) and the dimension-independent Section 7 rescaled score `rescaledExtMaxRgmScore` (Sections 4 and 7).
+- `Papers/arxiv-2605.05860/ClosestTargetLP.lean`: Theorem 4.3 (`extMaxRgmScore_eq_closestTarget`) reducing $\hat{F}$ to $m + s$ single-coordinate linear programs, together with single-coordinate optimal target attainment (`exists_singleCoord_isExtMaxRgmOptimal`) (Sections 4 and 7).
+- `Papers/arxiv-2605.05860/FrontierFreeLunch.lean`: Theorem 5.1 (`polyhedralPPS_eq_dualWeightSet` and `strongEffFrontier_eq_weakEffFrontier_of_pos_optWeights`) and Theorem 5.2 (`exists_pos_isGreatest_freeLunch_iff`) (Section 5).
+- `Papers/arxiv-2605.05860/DomainWitnesses.lean`: Section 6 reference-set trade-off matrices, free-lunch `(SM)` failure of $E_{\mathrm{FGL}}$, $\bar{E}_{\mathrm{FGL}}$, and $H$ versus $\hat{F}$, concrete multi-DMU multi-input/output joint non-vacuity witness (`exists_joint_boundary_freeLunch_vrsTradeOffPPS`), and the degenerate $P = \mathbb{R}^{m+s}$ counterexample (`exists_observedData_polyhedralPPS_eq_univ_strongEffFrontier_empty`).

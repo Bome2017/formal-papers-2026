@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.20859"
+  description: "Lean 4 formalization of \"Betting on Moments: Legendre Jumper Martingales for Online Exchangeability Testing\" (arXiv:2606.20859)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Betting on Moments: Legendre Jumper Martingales for Online Exchangeability Testing"
+    authors:
+      - "Johan Hallberg Szabadváry"
+    id: "https://arxiv.org/abs/2606.20859"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.20859"
+    source_category: "arxiv"
+    arxiv: "2606.20859"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-12"
+    updated_date: "2026-07-14"
+    venue: "arXiv stat.ML (2026)"
+    note: "source_tarball_sha256=e399aec22ab9d4fe519ae4c243fb88e5ad5e06b1c85e94ab5c8ecefa6937d5fb"
+
+classification:
+  arxiv:
+    - "stat.ML"
+    - "cs.LG"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.28286"
+  description: "Lean 4 formalization of \"Norm Principles for ${\\rm Go}(q)$ and ${\\rm Spin}(q)$\" (arXiv:2608.28286)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Norm Principles for ${\\rm Go}(q)$ and ${\\rm Spin}(q)$"
+    authors:
+      - "Priyabrata Mandal"
+    id: "https://arxiv.org/abs/2608.28286"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.28286"
+    source_category: "arxiv"
+    arxiv: "2608.28286"
+    doi: "10.64837/GSA.11.3.5"
+    venue: "Global and Stochastic Analysis, 11(3), 2024"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.29769"
+  description: "Lean 4 formalization of \"Surrogate modeling for convection-dominated parametric problems based on error learning\" (arXiv:2605.29769)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Surrogate modeling for convection-dominated parametric problems based on error learning"
+    authors:
+      - "Lihong Feng"
+      - "Ali Hassan"
+      - "Shuwen Sun"
+    id: "https://arxiv.org/abs/2605.29769"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.29769"
+    source_category: "arxiv"
+    arxiv: "2605.29769"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-21"
+    updated_date: "2026-08-24"
+    note: "source_tarball_sha256=67e653b1254a2b9a70225ef36338029af06b51758c7c9d4c85ff4f090201b203"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

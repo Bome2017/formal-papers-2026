@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.22132"
+  description: "Lean 4 formalization of \"Unimodular Zeros of Selmer's Harmonic Trinomials\" (arXiv:2610.22132)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Unimodular Zeros of Selmer's Harmonic Trinomials"
+    authors:
+      - "Gerardo Barrera"
+      - "Waldemar Barrera"
+      - "Juan Pablo Navarrete"
+    id: "https://arxiv.org/abs/2610.22132"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.22132"
+    source_category: "arxiv"
+    arxiv: "2610.22132"
+    submitted_date: "2026-10-15"
+    updated_date: "2026-10-16"
+
+classification:
+  arxiv:
+    - "math.CV"
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

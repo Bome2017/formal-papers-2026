@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.17844"
+  description: "Lean 4 formalization of \"Investigation of the Asymptotic Properties of Active Impedance in Large Finite Array Antennas\" (arXiv:2608.17844)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Investigation of the Asymptotic Properties of Active Impedance in Large Finite Array Antennas"
+    authors:
+      - "Harald Hultin"
+      - "Lucas Åkerstedt"
+      - "B. L. G. Jonsson"
+    id: "https://arxiv.org/abs/2608.17844"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.17844"
+    source_category: "arxiv"
+    arxiv: "2608.17844"
+    arxiv_version: "v2"
+    updated_date: "2026-11-10"
+    venue: "arXiv physics.comp-ph (2026)"
+    note: "source_tarball_sha256=642c7c353f66d01362b6dcec1e40bba8b0f22d236e7848448a71f6cb89d50c33"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

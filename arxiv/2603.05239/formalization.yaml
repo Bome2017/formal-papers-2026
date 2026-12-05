@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.05239"
+  description: "Lean 4 formalization of \"Computing Scaled Relative Graphs of Discrete-time LTI Systems from Data\" (arXiv:2603.05239)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Computing Scaled Relative Graphs of Discrete-time LTI Systems from Data"
+    authors:
+      - "Talitha Nauta"
+      - "Richard Pates"
+    id: "https://arxiv.org/abs/2603.05239"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.05239"
+    source_category: "arxiv"
+    arxiv: "2603.05239"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-03"
+    updated_date: "2026-09-04"
+    doi: "10.1109/LCSYS.2026.3700680"
+    venue: "IEEE Control Systems Letters, vol. 10, pp. 841-846, 2026"
+    note: "source_tarball_sha256=98162bffc5b686e28d2a70928c28c57eea239cdc5510ade94a94456b03a03cd4"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

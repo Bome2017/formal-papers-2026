@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.26839"
+  description: "Lean 4 formalization of \"Lower bounds for the Hausdorff dimension of expressible sets\" (arXiv:2605.26839)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lower bounds for the Hausdorff dimension of expressible sets"
+    authors:
+      - "Maiken Gravgaard"
+      - "Simon Kristensen"
+      - "Jaroslav Hančl"
+    id: "https://arxiv.org/abs/2605.26839"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.26839"
+    source_category: "arxiv"
+    arxiv: "2605.26839"
+    arxiv_version: "v2"
+    submitted_date: "2026-11-19"
+    updated_date: "2026-11-20"
+    note: "source_tarball_sha256=9f1cbe18c610ae7259539f3633df70c26bbc72f1eb103fe28abdbdf2f289e324"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

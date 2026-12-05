@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.17400"
+  description: "Lean 4 formalization of \"Coarse Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency\" (arXiv:2606.17400v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Coarse Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency"
+    authors:
+      - "Takara Sakai"
+      - "Riki Kawase"
+    id: "https://arxiv.org/abs/2606.17400"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.17400"
+    source_category: "arxiv"
+    arxiv: "2606.17400"
+    arxiv_version: "v1"
+    submitted_date: "2026-06-16"
+    updated_date: "2026-06-17"
+    venue: "arXiv math.OC"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "All formalizable definitions, lemmas, propositions, corollaries, and theorems in Sections 2-5, Section 6.1, Section 7, and Appendices B-C of arXiv:2606.17400v1 under binding capacity, plus analytical baseline primitives, non-vacuity witnesses, and counterexamples/repairs for four source statement refinements."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.sortedFlow_isOptimal"
+      file: "Papers/arxiv-2606.17400/Mechanism.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.optimal_flow_sorted_ae"
+      file: "Papers/arxiv-2606.17400/Mechanism.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.toll_lipschitz_window"
+      file: "Papers/arxiv-2606.17400/DecisionCost.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.within_slot_mean_error_delta_sq"
+      file: "Papers/arxiv-2606.17400/DecisionCost.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.toll_slotOptStart_end"
+      file: "Papers/arxiv-2606.17400/StartTime.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.contDecisionCost_le"
+      file: "Papers/arxiv-2606.17400/ContinuousLimit.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.contDecisionCost_lt_of_nu_pos"
+      file: "Papers/arxiv-2606.17400/ContinuousLimit.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.epsStrategyproofParam_le_quarter_quadratic"
+      file: "Papers/arxiv-2606.17400/Strategyproofness.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.epsStrategyproofParam_le_quadratic"
+      file: "Papers/arxiv-2606.17400/DiscreteConcavity.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.efficiencyLoss_quadratic"
+      file: "Papers/arxiv-2606.17400/Efficiency.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.noTollEpsParam_lower_bound_of_peakRate_gt_mu"
+      file: "Papers/arxiv-2606.17400/NoTolling.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Four minor source statement refinements documented in Papers/arxiv-2606.17400/README.md (Formalization Notes): lem:FIFW sorting uniqueness requires strict convexity; prop:continuous_SP strict inequality requires positive interior density or distinct arrival times; lem:width_smoothness holds on interior slots away from support boundary jumps; lem:g_concavity positivity requires congested slots W >= Delta."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel strictly under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorem axioms and zero sorrys."

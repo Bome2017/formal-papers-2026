@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.07851"
+  description: "Lean 4 formalization of \"Best Approximation Optimal Control for Infeasible Double Integrator and Douglas--Rachford Algorithm\" (arXiv:2602.07851)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Best Approximation Optimal Control for Infeasible Double Integrator and Douglas--Rachford Algorithm"
+    authors:
+      - "Regina S. Burachik"
+      - "Bethany I. Caldwell"
+      - "C. Yalçın Kaya"
+      - "Walaa M. Moursi"
+    id: "https://arxiv.org/abs/2602.07851"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.07851v2"
+    source_category: "arxiv"
+    arxiv: "2602.07851"
+    arxiv_version: "v2"
+    note: "source_tarball_sha256=376d5471cd4139a287d6684dc691fb8154c6abdae33c6dac1b72fee1a03f64f1"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

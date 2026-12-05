@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.15054"
+  description: "Lean 4 formalization of \"A note on an inequality involving the sides and medians in a triangle\" (arXiv:2602.15054)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A note on an inequality involving the sides and medians in a triangle"
+    authors:
+      - "Peter Vassilev"
+    id: "https://arxiv.org/abs/2602.15054"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.15054"
+    source_category: "arxiv"
+    arxiv: "2602.15054"
+    arxiv_version: "v2"
+    submitted_date: "2026-03-18"
+    updated_date: "2026-03-19"
+    note: "source_tarball_sha256=72955175e6932967b86dac65ab7abea3b6b0a687e3efb81db36410772b0ec31a"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

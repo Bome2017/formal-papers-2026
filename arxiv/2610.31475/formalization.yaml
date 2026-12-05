@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2610.31475"
+  description: "Lean 4 formalization of \"Prime Nullspace Matrices and Even Dominating Sets\" (arXiv:2610.31475v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Prime Nullspace Matrices and Even Dominating Sets"
+    authors:
+      - "William F. Klostermeyer"
+    id: "https://arxiv.org/abs/2610.31475v3"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2610.31475v3"
+    source_category: "arxiv"
+    arxiv: "2610.31475"
+    arxiv_version: "v3"
+    submitted_date: "2026-11-09"
+    updated_date: "2026-11-10"
+    note: "source_tarball_sha256=cd383ca636ac05eb2fe68119f5def63b3c5937ffcaa74198de66e5ffe0d2c368"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

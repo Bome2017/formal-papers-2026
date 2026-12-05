@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2602_19469"
+  description: "Lean 4 formalization of \"A Class of Gaussian Fields on $\\mathbb{Z}_q^d$\" (arxiv:2602.19469)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Class of Gaussian Fields on $\\mathbb{Z}_q^d$"
+    authors:
+      - "Robert Griffiths"
+      - "Shuhei Mano"
+    id: "arxiv:2602.19469"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.19469"
+    source_category: "arxiv"
+    arxiv: "2602.19469"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-29"
+    updated_date: "2026-10-30"
+    note: "source_tarball_sha256=e333d7053086451005222cf63121f0be5331b80ed9246e732ed86407cbcb966a"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2602.02106"
+  description: "Lean 4 formalization of \"A Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics\" (arXiv:2602.02106)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Schwinger-Keldysh Formulation of Semiclassical Operator Dynamics"
+    authors:
+      - "Jeff Murugan"
+      - "Hendrik J. R. van Zyl"
+    id: "https://arxiv.org/abs/2602.02106"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2602.02106"
+    source_category: "arxiv"
+    arxiv: "2602.02106"
+    arxiv_version: "v2"
+    venue: "arXiv quant-ph (2026)"
+    note: "source_tarball_sha256=0bff34cff1c44ec7b6064ea538c3419dce2c36e3f2b7bdb80d3dc00ddff0ff1c"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cond-mat.str-el"
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero megatheorems."

@@ -1,0 +1,32 @@
+# Formalization of *A Proof of the Szegő Conjecture on Jacobi Extrema* (`arXiv:2608.01404`)
+
+## Source & Attribution
+
+- **Title**: *A Proof of the Szegő Conjecture on Jacobi Extrema*
+- **Author(s)**: K. Castillo
+- **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
+- **Source**: https://arxiv.org/abs/2608.01404 (`arXiv:2608.01404`); arXiv math.CA (2026)
+- **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Scope
+
+This formalization covers the complete mathematical content of `SzegoConj.tex` (`arXiv:2608.01404`), including Sections 1–3, Figure 1 (equal-phase schematic comparison), Remark 2.1, Proposition 3.1, and Corollary 3.1. Every definition, lemma, proposition, theorem, and corollary is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with all declarations scoped inside `namespace Papers.arxiv_2608_01404`.
+
+## Section-to-Module Mapping
+
+| Source Location (`SzegoConj.tex`) | Lean Module | Key Declarations |
+|---|---|---|
+| Section 1 (Conjecture 1.1, Chebyshev corner, relative maxima enumeration) | [`Papers/arxiv_2608_01404/AngularPrufer.lean`](Papers/arxiv_2608_01404/AngularPrufer.lean) | `Polynomial.normalizedJacobiPoly`, `Polynomial.eval_cos_normalizedJacobiPoly_neg_half`, `Polynomial.jacobiLocalMaxSet`, `Polynomial.jacobiExtremum`, `Polynomial.abs_eval_normalizedJacobiPoly_neg_half_jacobiExtremum` |
+| Section 2, *The angular equation* & *Prüfer variables* | [`Papers/arxiv_2608_01404/AngularPrufer.lean`](Papers/arxiv_2608_01404/AngularPrufer.lean) | `Polynomial.jacobiAngularY`, `Polynomial.jacobiFreq`, `Polynomial.jacobiAngularCoeff`, `Polynomial.jacobiAngularY_ode`, `Polynomial.jacobiPruferAmp`, `Polynomial.jacobiPruferPhase`, `Polynomial.hasDerivAt_jacobiPruferPhase_on_Ioo`, `Polynomial.deriv_jacobiPruferAmp_div_self` |
+| Section 2, Remark 2.1 | [`Papers/arxiv_2608_01404/AngularPrufer.lean`](Papers/arxiv_2608_01404/AngularPrufer.lean) | `Polynomial.abs_eval_normalizedJacobiPoly_one_jacobiExtremum_one`, `Polynomial.abs_eval_normalizedJacobiPoly_two_jacobiExtremum_one`, `Polynomial.normalizedJacobiPoly_extremum_reversed_zero_neg_three_quarters` |
+| Section 2, Lemma 2.1 & Lemma 2.2 | [`Papers/arxiv_2608_01404/PhaseComparison.lean`](Papers/arxiv_2608_01404/PhaseComparison.lean) | `Polynomial.deriv_jacobiPruferPhase_pos`, `Polynomial.strictMonoOn_jacobiPruferPhase`, `Polynomial.jacobiPruferPhase_pi`, `Polynomial.jacobiInvPhase`, `Polynomial.jacobiExtremum_eq_cos_jacobiInvPhase`, `Polynomial.abs_eval_normalizedJacobiPoly_jacobiExtremum_eq_amp` |
+| Section 2, Lemma 2.3 & Lemma 2.4 | [`Papers/arxiv_2608_01404/PhaseComparison.lean`](Papers/arxiv_2608_01404/PhaseComparison.lean) | `Polynomial.jacobiPruferPhase_lt_succ`, `Polynomial.jacobiInvPhase_succ_lt`, `Polynomial.jacobiNormCoeff`, `Polynomial.jacobiNormCoeff_lt_succ` |
+| Section 2, Proposition 2.1 & Theorem 1.1 | [`Papers/arxiv_2608_01404/PhaseComparison.lean`](Papers/arxiv_2608_01404/PhaseComparison.lean) | `Polynomial.jacobiPhaseAmp`, `Polynomial.jacobiPhaseAmp_succ_lt`, `Polynomial.abs_eval_normalizedJacobiPoly_jacobiExtremum_succ_lt`, `Polynomial.abs_eval_jacobiPoly_div_eval_one_succ_lt`, `Polynomial.szego_conjecture_jacobi_extrema`, `Polynomial.jacobiPoly_extremum_unordered_witness` |
+| Section 3, quadratic transformation & de Oliveira Filho reduction | [`Papers/arxiv_2608_01404/QuadraticReduction.lean`](Papers/arxiv_2608_01404/QuadraticReduction.lean) | `Polynomial.normalizedJacobiPoly_comp_two_mul_sq_sub_one`, `Polynomial.jacobiExtremum_neg_half_eq`, `Polynomial.abs_eval_normalizedJacobiPoly_neg_half_jacobiExtremum_eq`, `Polynomial.sphericalLegendrePoly_eq_normalizedJacobiPoly`, `Polynomial.eval_normalizedJacobiPoly_ultraspherical_le_max_endpoints`, `Polynomial.exists_mem_Icc_jacobiExtremum_sub_one` |
+| Section 3, Proposition 3.1 & Corollary 3.1 | [`Papers/arxiv_2608_01404/SphericalConsequence.lean`](Papers/arxiv_2608_01404/SphericalConsequence.lean) | `Polynomial.abs_eval_normalizedJacobiPoly_neg_half_jacobiExtremum_succ_lt`, `Polynomial.abs_eval_jacobiPoly_neg_half_div_eval_one_succ_lt`, `Polynomial.abs_eval_jacobiPoly_spherical_param_div_eval_one_succ_lt`, `eventually_sphericalLegendreInf_le_of_four_le`, `SimpleGraph.tendsto_compactLovaszTheta_sphericalDistanceGraph_le_of_four_le`, `SimpleGraph.limsup_compactLovaszTheta_sphericalDistanceGraph_le_of_four_le`, `SimpleGraph.compactLovaszTheta_sphericalDistanceGraph_three_jump_contrast` |
+
+## Shared Mathematical Infrastructure
+
+The spherical consequence in Section 3 builds directly on the spherical distance-graph Lovász theta theory in `PaperLib.Geometry.SphericalDistanceGraph.{CompactTheta,SliceFunkHecke,HarmonicFormula,MehlerHeine}`, orthogonal polynomial infrastructure in `PaperLib.Analysis.OrthogonalPolynomials.{Jacobi,JacobiZeros,JacobiShift,JacobiBernstein,GegenbauerClassical}`, spherical zonal harmonics in `PaperLib.Analysis.MvPolynomial.SphericalZonal`, and Euler–Rayleigh root bounds in `PaperLib.Analysis.Polynomial.EulerRayleigh`.

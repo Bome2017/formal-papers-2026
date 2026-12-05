@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2606.03484"
+  description: "Lean 4 formalization of \"Optimizing Proof-Search via Linearization for Gödel-Löb Logic with Tree-Hypersequents\" (arXiv:2606.03484)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Optimizing Proof-Search via Linearization for Gödel-Löb Logic with Tree-Hypersequents"
+    authors:
+      - "Tim S. Lyon"
+      - "Omar Y. A. A. Taher"
+    id: "https://arxiv.org/abs/2606.03484"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.03484"
+    source_category: "arxiv"
+    arxiv: "2606.03484"
+    arxiv_version: "v3"
+    submitted_date: "2026-10-11"
+    updated_date: "2026-10-14"
+    doi: "10.4204/EPTCS.454.11"
+    venue: "EPTCS 454, 2026, pp. 148-164"
+    note: "source_tarball_sha256=3249d83bc415dc40f3231f9015996c5d30c002746d3f9d33c806f8df7aedf90e"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.14250"
+  description: "Lean 4 formalization of \"Lower and Upper Bounds for Sums of Eigenvalues of the Fractional-Logarithmic Laplacian\" (arXiv:2603.14250v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lower and Upper Bounds for Sums of Eigenvalues of the Fractional-Logarithmic Laplacian"
+    authors:
+      - "Maha Daoud"
+      - "Hichem Hajaiej"
+    id: "https://arxiv.org/abs/2603.14250"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.14250"
+    source_category: "arxiv"
+    arxiv: "2603.14250"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-26"
+    updated_date: "2026-08-27"
+    note: "source_tarball_sha256=aa84ec8781499419a52a2753b07e1598180c334cfe5d74a26e665a71f8d62ed1"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

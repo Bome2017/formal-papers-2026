@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2603.23364"
+  description: "Lean 4 formalization of \"Canonical Byte-String Encoding for Finite-Ring Cryptosystems\" (arxiv:2603.23364)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Canonical Byte-String Encoding for Finite-Ring Cryptosystems"
+    authors:
+      - "Kyrylo Riabov"
+      - "Serhii Kryvyi"
+    id: "arxiv:2603.23364"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.23364"
+    source_category: "arxiv"
+    arxiv: "2603.23364"
+    arxiv_version: "v2"
+    submitted_date: "2026-05-11"
+    updated_date: "2026-05-12"
+    note: "source_tarball_sha256=b49259495737ca19aa3b758a627170d9c7f9ddb1779b615bc296ca0d9d944033"
+
+classification:
+  arxiv:
+    - "cs.CR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

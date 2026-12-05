@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2601.01902"
+  description: "Lean 4 formalization of \"An Energy Stable Approach for Learning Derivative Operators from Noisy Data for Maxwells Equations\" (arXiv:2601.01902)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An Energy Stable Approach for Learning Derivative Operators from Noisy Data for Maxwells Equations"
+    authors:
+      - "Victory C. Obieke"
+      - "Ameh Emmanuel Sunday"
+    id: "https://arxiv.org/abs/2601.01902"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.01902"
+    source_category: "arxiv"
+    arxiv: "2601.01902"
+    arxiv_version: "v7"
+    submitted_date: "2026-06-04"
+    updated_date: "2026-06-08"
+    venue: "arXiv math.NA (2026)"
+    note: "source_tarball_sha256=f3aa0ff98b35f2ec139736127aa07f1683af1b9d79614c3a89430f5f9b8ccc37"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (zero megatheorems)."

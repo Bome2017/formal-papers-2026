@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A cubic refinement of Jackson's Chvátal–Erdős condition for Hamilton cycles in digraphs"
+  description: "Lean 4 formalization of Ai and Shi's cubic bound f_2(a) <= 2a^3 + 2 for Jackson's directed Chvátal–Erdős condition, including fixed-threshold decomposition, path-cover contraction, Jackson's symmetric-cover linking lemma (with counterexamples and sharp repair for Lemma 2.1), and Theorem 1.1."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A cubic refinement of Jackson's Chvátal--Erdős condition for Hamilton cycles in digraphs"
+    authors:
+      - "Jiangdong Ai"
+      - "Yongtang Shi"
+    id: "arXiv:2606.08401"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.08401"
+    source_category: "arxiv"
+    arxiv: "2606.08401"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "All definitions, lemmas, and Theorem 1.1 of arXiv:2606.08401, with a sharp repair and counterexamples for Lemma 2.1."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2606_08401.theorem_1_1_hamiltonian"
+      file: "Papers/arxiv-2606.08401/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_08401.theorem_1_1_f2_le"
+      file: "Papers/arxiv-2606.08401/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_08401.lemma_3_1_fixed_threshold_decomposition"
+      file: "Papers/arxiv-2606.08401/Decomposition.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_08401.lemma_4_1_contraction_connectivity"
+      file: "Papers/arxiv-2606.08401/Contraction.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_08401.lemma_2_1_jackson_linking"
+      file: "Papers/arxiv-2606.08401/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Lemma 2.1 (BJ1.tex:70-84) is repaired by adding 2 <= m and replacing (m - 1 - i) with max(m - 1 - i, 0) in condition (iv); counterexamples to the literal integer statement are formalized in JacksonCounterexamples.lean. Theorem 1.1 and all remaining results are formalized with exact fidelity."
+
+review:
+  status: "agent-reviewed"

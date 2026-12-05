@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.26019"
+  description: "Lean 4 formalization of \"Converting an Integer to a Decimal String in Under Two Nanoseconds\" (arXiv:2604.26019v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Converting an Integer to a Decimal String in Under Two Nanoseconds"
+    authors:
+      - "Jaël Champagne Gareau"
+      - "Daniel Lemire"
+    id: "https://arxiv.org/abs/2604.26019v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.26019v1"
+    source_category: "arxiv"
+    arxiv: "2604.26019"
+    arxiv_version: "v1"
+    submitted_date: "2026-04-28"
+    updated_date: "2026-04-28"
+    doi: "10.1002/spe.70079"
+    venue: "Software: Practice and Experience 56 (8), 2026"
+    note: "source_tarball_sha256=b871f896b7ef48ff97db5d82c7aee7db48f5ff289fca169d224beaf21433d0cb; arXiv v1 bibliographic record (2026-04-28) lists DOI 10.1002/spe.70079 and venue Software: Practice and Experience 56 (8), 2026, while main.tex uses wiley-article with an empty \\date{} and links https://www.jaelgareau.com/en/publication/gareau_lemire-spe26/."
+
+classification:
+  arxiv:
+    - "cs.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

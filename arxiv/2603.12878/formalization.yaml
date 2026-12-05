@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2603.12878"
+  description: "Lean 4 formalization of \"Pulse desynchronization of neural populations by targeting the centroid of the limit cycle in phase space\" (arXiv:2603.12878)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Pulse desynchronization of neural populations by targeting the centroid of the limit cycle in phase space"
+    authors:
+      - "Ramón Guevara"
+      - "Marco Zenari"
+      - "Giorgio Nicoletti"
+      - "Elisa Marini"
+      - "Samir Suweis"
+      - "Sandro Azaele"
+      - "Marco Formentin"
+    id: "https://arxiv.org/abs/2603.12878"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.12878"
+    source_category: "arxiv"
+    arxiv: "2603.12878"
+    arxiv_version: "v1"
+    submitted_date: "2026-03-13"
+    updated_date: "2026-03-16"
+
+classification:
+  arxiv:
+    - "q-bio.NC"
+    - "math.DS"
+    - "nlin.AO"
+    - "nlin.CD"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

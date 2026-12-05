@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2605.14846"
+  description: "Lean 4 formalization of \"Successive convex optimization for transformer encoder model predictive control\" (arXiv:2605.14846)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Successive convex optimization for transformer encoder model predictive control"
+    authors:
+      - "Xingxiao Chen"
+      - "Mark Cannon"
+    id: "https://arxiv.org/abs/2605.14846"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2605.14846"
+    source_category: "arxiv"
+    arxiv: "2605.14846"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-30"
+    updated_date: "2026-07-31"
+    note: "source_tarball_sha256=9e9a54c240c3ef3c94628416af452de1b8cd8c3c48f84191882b0b10a42b01ec"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): Algorithm 1 converges to first-order stationary points rather than necessarily local minimizers."
+
+review:
+  status: "agent-reviewed"

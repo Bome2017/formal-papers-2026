@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.15502"
+  description: "Lean 4 formalization of \"Sharp Bounds for Discrete Cube Skeletons\" (arXiv:2607.15502)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sharp Bounds for Discrete Cube Skeletons"
+    authors:
+      - "Dean Menezes"
+    id: "https://arxiv.org/abs/2607.15502"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.15502"
+    source_category: "arxiv"
+    arxiv: "2607.15502"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-25"
+    updated_date: "2026-08-26"
+    note: "source_tarball_sha256=fb512b3ff5cbfcc9af4ab7a6ae9c127c83d1dc273f5438b1f5b5b62a72e76bb1"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.IT"
+    - "math.IT"
+    - "math.MG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

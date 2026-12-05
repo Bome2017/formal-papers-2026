@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.21770"
+  description: "Lean 4 formalization of \"Accelerating scaling solutions from dark matter particle creation\" (arXiv:2604.21770)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Accelerating scaling solutions from dark matter particle creation"
+    authors:
+      - "Sudip Halder"
+      - "Jaume de Haro"
+      - "Supriya Pan"
+      - "Emmanuel N. Saridakis"
+      - "Tapan Saha"
+      - "Subenoy Chakraborty"
+    id: "https://arxiv.org/abs/2604.21770"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.21770"
+    source_category: "arxiv"
+    arxiv: "2604.21770"
+    arxiv_version: "v2"
+    submitted_date: "2026-06-05"
+    updated_date: "2026-06-30"
+    doi: "10.1016/j.physletb.2026.140483"
+    venue: "Phys. Lett. B 877 (2026) 140483"
+    note: "source_tarball_sha256=be7c16ce288da8ca3131a8da53fe753e886ba6337cf0e8cad36c5ae4084efafc"
+
+classification:
+  arxiv:
+    - "gr-qc"
+    - "astro-ph.CO"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

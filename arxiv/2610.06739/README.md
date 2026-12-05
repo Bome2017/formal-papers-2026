@@ -1,0 +1,36 @@
+# Symmetric Grassmann Formulas: Monotone Dimension-Defect Hierarchies
+
+Formalization in Lean 4 of Masoud Gharahi and Diego Ponterio, *Symmetric Grassmann Formulas: Monotone Dimension-Defect Hierarchies* (`arXiv:2610.06739v1`), proving all results in Sections 2–4 and Appendices A–B under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+None.
+
+Source: Masoud Gharahi, Diego Ponterio, *Symmetric Grassmann Formulas: Monotone Dimension-Defect Hierarchies*, `arXiv:2610.06739v1` (`Sym-Grassmann.tex`).
+
+## Source & Attribution
+
+- **Title**: *Symmetric Grassmann Formulas: Monotone Dimension-Defect Hierarchies*
+- **Author(s)**: Masoud Gharahi, Diego Ponterio
+- **Copyright**: Copyright © 2026 Masoud Gharahi, Diego Ponterio (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2610.06739 (`arXiv:2610.06739v1`); arXiv math.CO (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- All definitions, lemmas, propositions, theorems, corollaries, and worked examples in Sections 2–4 and Appendices A–B of `Sym-Grassmann.tex` are formalized without `sorry` under standard Lean axioms only.
+- Figures 1 and 2 (`Grassmann_Shapley_polymatroid.png` and `Grassmann_defect_profiles.png`) are illustrative plots of Examples 15 and 31 (`\label{ex:polymatroid-Shapley}` and `\label{ex:same-defect-different-profiles}`); the underlying geometric objects and numerical profiles are formalized directly in `ShapleyPolymatroid.lean` and `AverageRankDual.lean`.
+- General cooperative-game random-order value theory (Weber's representation of the Shapley value, predecessor-coalition combinatorics, and telescoping efficiency) is formalized in the reusable library module `PaperLib.Optimization.GameTheory.RandomOrderValue`.
+
+## Module Map
+
+- `Papers/arxiv_2610_06739.lean`: umbrella module re-exporting the full formalization.
+- `Papers/arxiv_2610_06739/Defs.lean`: core subspace-arrangement invariants (`subspaceSum`, `subspaceInter`, `properSum`, `subspaceRank`, `subspaceRankReal`, `grassmannCoeff`, `predSet`, `predProb`, `dimDefect`, `gradedDefect`, `defectGap`, `avgPairwiseInter`, `avgAllOthersInter`, `quotientSubspace`, `commonCore`, `avgRankProfile`, `avgRankIncrement`, `subspaceCodim`, `dualDimDefect`, `dualGradedDefect`, `dualAvgPairwiseCodim`, `dualAvgAllOthersCodim`, `dualDefectGap`, `relDim`, `kinserCore`, `kinserSlack`, `permutedKinserSlack`, `contractedKinserSlack`, `threeLines`).
+- `Papers/arxiv_2610_06739/GrassmannFormulas.lean`: Section 2 and Appendix A — ordered Grassmann expansion (`finrank_iSup_eq_sum_ordered`), symmetric Grassmann-type formula (`finrank_iSup_eq_symmetric_grassmann`), weighted Grassmann-type formula (`finrank_iSup_eq_weighted_grassmann`), dual symmetric Grassmann-type formula (`finrank_iInf_eq_dual_symmetric_grassmann`), comparison with the Tian–Makrides–Szemberg formula (`tian_makrides_szemberg_sum`, `symmetric_grassmann_correction_eq_tms`), inductive proof (`finrank_iSup_eq_symmetric_grassmann_inductive`), and worked examples (`threeLines`, `weightedExampleSubspaces`).
+- `Papers/arxiv_2610_06739/ShapleyPolymatroid.lean`: Section 3 — representable subspace polymatroids (`isPolymatroidFn_subspaceRankReal`, `subspacePolymatroid`), Shapley–Grassmann correspondence (`shapleyValue_subspaceRankReal`, `sum_shapleyValue_subspaceRankReal`, `finrank_iSup_eq_sum_via_shapley`), expected marginal dimension and base-polyhedron membership (`shapleyValue_subspaceRankReal_eq_perm_avg`, `shapleyValue_subspaceRankReal_mem_basePolyhedron`), and the three-lines and three-planes examples (`shapleyValue_threeLines`, `threePlanes`, `finrank_iSup_threePlanes`, `threePlanes_inclusion_exclusion_eq_four`, `threePlanes_inclusion_exclusion_ne_finrank_iSup`, `threePlanes_grassmann_contribution`, `shapleyValue_threePlanes`, `polymatroid_threePlanes`, `basePolyhedron_threePlanes`, `marginalReturn_threePlanes_mem_extremePoints_basePolyhedron`, `extremePoints_basePolyhedron_threePlanes_eq_range`, `extremePoints_basePolyhedron_threePlanes_eq_permutations`, `card_image_marginalReturn_threePlanes`, `basePolyhedron_threePlanes_eq_convexHull_extremePoints`, `ones_mem_convexHull_extremePoints_basePolyhedron_threePlanes`).
+- `Papers/arxiv_2610_06739/DefectHierarchy.lean`: Section 4 (through Common-Core Rigidity) — exact defect decomposition (`dimDefect_eq_sum_gradedDefect`), monotonicity of graded defects (`gradedDefect_le_succ`, `gradedDefect_mono`), endpoint bounds (`mul_avgPairwiseInter_le_dimDefect`, `dimDefect_le_mul_avgAllOthersInter`), direct-sum criterion (`direct_sum_tfae`), local and quotient representations of `B_k` (`defectGap_eq_local_sum`, `defectGap_eq_quotient_sum`, `defectGap_eq_zero_iff_sup_inf_eq`), exact gap formulas (`dimDefect_eq_lower_gap_sum`, `dimDefect_eq_upper_gap_sum`), and six-way common-core rigidity (`common_core_rigidity_tfae`).
+- `Papers/arxiv_2610_06739/AverageRankDual.lean`: Section 4.1 (Average-Rank & Dual Hierarchy) — average-rank representation and discrete concavity (`gradedDefect_eq_avgRankProfile`, `defectGap_eq_avgRankProfile`, `avgRankProfile_concave`, `dimDefect_eq_mul_avgRankProfile_one_sub_last`, `avgRankProfile_eq_of_commonCore`), same-defect benchmark arrangements `U` and `W` (`profileArrangementU`, `profileArrangementW`), and the dual defect hierarchy (`dualDimDefect_eq_sum_dualGradedDefect`, `dualGradedDefect_mono`, `mul_dualAvgPairwiseCodim_le_dualDimDefect`, `dualDimDefect_le_mul_dualAvgAllOthersCodim`, `dualDimDefect_eq_lower_dualGap_sum`, `dualDimDefect_eq_upper_dualGap_sum`, `dualDimDefect_eq_lower_bound_iff`, `dualDimDefect_eq_upper_bound_iff`).
+- `Papers/arxiv_2610_06739/KinserSlacks.lean`: Section 4.2 — geometric decomposition and equality characterization of the Kinser slack (`kinserSlack_eq_relDim_decomposition`, `kinserSlack_nonneg`, `kinserSlack_eq_zero_iff`), Ingleton `n = 4` specialization (`kinserSlack_four_eq_ingleton`), symmetrized Kinser slack (`perm_avg_permutedKinserSlack_eq_defectGap`), conditioned Kinser representation of `B_k` (`defectGap_eq_conditioned_kinser_avg`), vanishing-curvature rigidity (`defectGap_eq_zero_iff_contractedKinserSlack_eq_zero`), and the final-curvature arrangement (`finalCurvatureArrangement`).
+- `Papers/arxiv_2610_06739/EntropyCorrespondence.lean`: Appendix B — base-2 Shannon entropy correspondence (`entropyGradedDefect_eq_avg_mutualInfo`, `entropyDefectGap_eq_avg_condMutualInfo`, `sum_entropyBase2_sub_joint_eq_sum_entropyGradedDefect`, `sum_entropyBase2_sub_joint_eq_multiInfo`, `avgEntropyProfile_concave`) and the finite-field linear-source bridge (`subsetEntropyBase2_linearSource`, `condMutualInfoBase2_linearSource`, `entropyGradedDefect_linearSource`, `entropyDefectGap_linearSource`, `entropyDefect_threeLinesGenerator_zmod2`).

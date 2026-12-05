@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.20801"
+  description: "Lean 4 formalization of \"Imprecise Probabilistic Programming, Precisely: Credal Sets via Graded Monads, BDDs, and Semiring-Parametric Inference (Functional Pearl)\" (arXiv:2607.20801)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Imprecise Probabilistic Programming, Precisely: Credal Sets via Graded Monads, BDDs, and Semiring-Parametric Inference (Functional Pearl)"
+    authors:
+      - "Jack Liell-Cock"
+      - "Sam Staton"
+    id: "https://arxiv.org/abs/2607.20801"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.20801"
+    source_category: "arxiv"
+    arxiv: "2607.20801"
+    arxiv_version: "v1"
+    submitted_date: "2026-07-23"
+    updated_date: "2026-08-21"
+    doi: "10.1145/3828698"
+    venue: "Proc. ACM Program. Lang. 10, ICFP, Article 300 (2026)"
+    note: "source_tarball_sha256=5ed6a800304644cbc1e5cfb48f098fd5d2f17d64789d6d91ea666caf1d410612"
+
+classification:
+  arxiv:
+    - "cs.PL"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Two numerical/geometric discrepancies in arXiv:2607.20801v1 (pearl.tex §2.1.2 table score 4.5 vs. -1.0 / min -2.5, and Fig. 1 complexRobot P(P2) <= 0.64 / 5 hull vertices vs. 6) are refuted and documented in README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

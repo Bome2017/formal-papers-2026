@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2607.22350"
+  description: "Lean 4 formalization of \"Weight-constrained universal sequences\" (arXiv:2607.22350v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Weight-constrained universal sequences"
+    authors:
+      - "Chris J Mitchell"
+      - "Peter R Wild"
+    id: "https://arxiv.org/abs/2607.22350"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2607.22350"
+    source_category: "arxiv"
+    arxiv: "2607.22350"
+    arxiv_version: "v4"
+    updated_date: "2026-11-03"
+    venue: "arXiv math.CO (2026)"
+    note: "source_tarball_sha256=84186ee3c943bb448609737a26372fe928a128de4be3b26930774e5c9a08683b"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

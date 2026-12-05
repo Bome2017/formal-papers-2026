@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2604.23548"
+  description: "Lean 4 formalization of \"Unsupervised Learning for AC Optimal Power Flow with Fast Physics-Aware Layer\" (arXiv:2604.23548)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Unsupervised Learning for AC Optimal Power Flow with Fast Physics-Aware Layer"
+    authors:
+      - "Jiebao Zhang"
+      - "Haoyu Yan"
+      - "Zhichao Sheng"
+      - "Hongwen Yu"
+      - "Shuang Ye"
+      - "Haoyu Wang"
+      - "Ye Shi"
+    id: "https://arxiv.org/abs/2604.23548"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2604.23548"
+    source_category: "arxiv"
+    arxiv: "2604.23548"
+    arxiv_version: "v2"
+    submitted_date: "2026-05-09"
+    updated_date: "2026-05-12"
+    doi: "10.1145/3744255.3811718"
+    venue: "arXiv cs.CE (2026)"
+    note: "source_tarball_sha256=b3ddb14ace879906403c0d67656c625d3718429a994b619e42232db09ca8a6a1"
+
+classification:
+  arxiv:
+    - "cs.CE"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

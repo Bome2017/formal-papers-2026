@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2611.12688"
+  description: "Lean 4 formalization of \"Second-Order Linear $q$-Difference Equations\" (arXiv:2611.12688)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Second-Order Linear $q$-Difference Equations"
+    authors:
+      - "Daniel Meikle"
+      - "Adri Olde Daalhuis"
+    id: "https://arxiv.org/abs/2611.12688"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.12688"
+    source_category: "arxiv"
+    arxiv: "2611.12688"
+    arxiv_version: "v1"
+    submitted_date: "2026-11-09"
+    updated_date: "2026-11-10"
+    note: "source_tarball_sha256=4d783fd35f41059888ef52f6bfe1bb8da573d15d96f1652fb5370d242398cc5d"
+
+classification:
+  arxiv:
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes (sign correction in eq. (cnCH), main.tex L884-888)."
+
+review:
+  status: "agent-reviewed"

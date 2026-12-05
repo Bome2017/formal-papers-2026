@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2609.20385"
+  description: "Lean 4 formalization of \"A problem of Yang and Chen on weighted representation functions\" (arXiv:2609.20385)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A problem of Yang and Chen on weighted representation functions"
+    authors:
+      - "Shuang-Shuang Li"
+      - "Ya-Ting Xu"
+      - "Xiao-Hui Yan"
+    id: "https://arxiv.org/abs/2609.20385"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2609.20385"
+    source_category: "arxiv"
+    arxiv: "2609.20385"
+    arxiv_version: "v1"
+    submitted_date: "2026-09-17"
+    updated_date: "2026-10-14"
+    note: "source_tarball_sha256=d6f7c14b10e4e8ff207d7d97bc87a6ddf1de387877fac264457c4eb0b1582c03"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2608.16501"
+  description: "Lean 4 formalization of \"Symmetry-Fixed Holonomies and Spectral Isolation in Two-Cycle Photonic Geometries A Square Parent Manifold for a Qubit and a Hexagonal Qutrit Manifold\" (arXiv:2608.16501)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Symmetry-Fixed Holonomies and Spectral Isolation in Two-Cycle Photonic Geometries A Square Parent Manifold for a Qubit and a Hexagonal Qutrit Manifold"
+    authors:
+      - "Michel Planat"
+    id: "https://arxiv.org/abs/2608.16501"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.16501"
+    source_category: "arxiv"
+    arxiv: "2608.16501"
+    arxiv_version: "v1"
+    submitted_date: "2026-08-17"
+    updated_date: "2026-10-14"
+    doi: "10.3390/quantum8030088"
+    venue: "Quantum Rep. 2026, 8(3), 88"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

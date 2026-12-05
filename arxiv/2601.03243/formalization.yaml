@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2601.03243"
+  description: "Lean 4 formalization of \"$\\mathsf{QAC}^0$ Contains $\\mathsf{TC}^0$ (with Many Copies of the Input)\" (arxiv:2601.03243)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "$\\mathsf{QAC}^0$ Contains $\\mathsf{TC}^0$ (with Many Copies of the Input)"
+    authors:
+      - "Daniel Grier"
+      - "Jackson Morris"
+      - "Kewen Wu"
+    id: "arxiv:2601.03243"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2601.03243"
+    source_category: "arxiv"
+    arxiv: "2601.03243"
+    submitted_date: "2026-01-06"
+    updated_date: "2026-01-07"
+
+classification:
+  arxiv:
+    - "cs.CC"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
